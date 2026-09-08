@@ -6,7 +6,7 @@ function App() {
   return (
         <Routes>
           <Route path="/" element={<h1 className="text-4xl font-bold">React + Tailwind CSS</h1>} />
-          <Route path="/Login" element={Login} />
+          <Route path="/login" element={<Login />} />
         </Routes>
   )
 }
