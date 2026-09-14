@@ -92,9 +92,9 @@ export default function Signup({ onSignup, onCheckId }) {
 
   return (
     <main className="flex min-h-dvh items-center justify-center bg-[#F6F6F6] px-4 py-6 text-[#454545] sm:px-6 sm:py-10">
-      <section aria-label="회원가입" className="w-full min-w-0 max-w-130 rounded-2xl border border-[#EAEAEA] bg-white px-5 pb-6 pt-7 shadow-[0_3px_3px_rgba(0,0,0,0.18)] sm:rounded-3xl sm:px-9 sm:pb-8 sm:pt-9">
-        <header className="mb-7 text-center">
-          <img src={Logo} alt="잇다" className="mx-auto h-20 w-25 object-contain sm:h-24 sm:w-30" />
+      <section aria-label="회원가입" className="w-full min-w-0 max-w-120 rounded-2xl border border-[#EAEAEA] bg-white px-5 pb-6 pt-7 shadow-[0_3px_3px_rgba(0,0,0,0.18)] sm:rounded-3xl sm:px-8 sm:pb-7 sm:pt-7">
+        <header className="mb-5 text-center">
+          <img src={Logo} alt="잇다" className="mx-auto h-18 w-22.5 object-contain sm:h-20 sm:w-25" />
           <h1 className="mt-2 text-sm font-normal">회원가입을 통해 잇다를 시작하세요!</h1>
         </header>
         <form noValidate onSubmit={submit} aria-busy={pending}>
@@ -132,7 +132,7 @@ export default function Signup({ onSignup, onCheckId }) {
               </div>
               <p id="birth-error" className="min-h-8 px-2 pt-1 text-xs text-red-400">{errors.birth}</p>
             </fieldset>
-            <button type="submit" disabled={pending || checking} className={`h-12 w-full cursor-pointer rounded-lg text-sm font-medium text-white transition hover:brightness-95 disabled:cursor-wait disabled:opacity-60 sm:h-15 ${gradient} ${focus}`}>{pending ? '가입 중…' : '가입하기'}</button>
+            <button type="submit" disabled={pending || checking} className={`h-12 w-full cursor-pointer rounded-lg text-sm font-medium text-white transition hover:brightness-95 disabled:cursor-wait disabled:opacity-60 sm:h-13 ${gradient} ${focus}`}>{pending ? '가입 중…' : '가입하기'}</button>
           </fieldset>
           <p role="status" className="mt-2 text-center text-xs text-orange-600">{message}</p>
         </form>
