@@ -74,14 +74,14 @@ function Login({ onLogin, onSocialLogin, onSignup }) {
 
   return (
     <main className="flex min-h-dvh items-center justify-center bg-[#F6F6F6] px-4 py-6 sm:px-6 sm:py-10 text-[#454545]">
-      <section aria-label="로그인" className="w-full min-w-0 max-w-130 rounded-2xl sm:rounded-3xl border border-[#EAEAEA] bg-white px-5 pb-8 pt-7 shadow-[0_3px_3px_rgba(0,0,0,0.18)] sm:px-9 sm:pb-12 sm:pt-9">
+      <section aria-label="로그인" className="w-full min-w-0 max-w-120 rounded-2xl sm:rounded-3xl border border-[#EAEAEA] bg-white px-5 pb-8 pt-7 shadow-[0_3px_3px_rgba(0,0,0,0.18)] sm:px-8 sm:pb-9 sm:pt-7">
         <header className="text-center">
-          <img src={Logo} alt="잇다" className="mx-auto h-20 w-25 object-contain sm:h-24 sm:w-30" />
+          <img src={Logo} alt="잇다" className="mx-auto h-18 w-22.5 object-contain sm:h-20 sm:w-25" />
           <h1 className="mt-1 text-sm font-normal">모든 반려동물을 따뜻한 품으로</h1>
         </header>
 
         <form noValidate onSubmit={submit} className="mt-5" aria-busy={pending}>
-          <div className="min-h-22 sm:min-h-25">
+          <div className="min-h-22 sm:min-h-23">
             <div className="relative">
             <input id="userId" name="id" autoComplete="username" autoCapitalize="none" spellCheck={false} required placeholder=" " value={id} aria-invalid={Boolean(errors.id)} aria-describedby={errors.id ? 'id-error' : undefined}
               onChange={(event) => { setId(event.target.value); setErrors((previous) => ({ ...previous, id: '' })); setMessage('') }} className={inputClass(errors.id)} />
@@ -90,7 +90,7 @@ function Login({ onLogin, onSocialLogin, onSignup }) {
             </div>
             {errors.id && <p id="id-error" className="mt-2 px-2 text-xs text-[#EF7171]">{errors.id}</p>}
           </div>
-          <div className="min-h-22 sm:min-h-25">
+          <div className="min-h-22 sm:min-h-23">
             <div className="relative">
               <input id="password" name="password" type={showPassword ? 'text' : 'password'} autoComplete="current-password" required placeholder=" " value={password} aria-invalid={Boolean(errors.password)} aria-describedby={errors.password ? 'password-error' : undefined}
                 onChange={(event) => { setPassword(event.target.value); setErrors((previous) => ({ ...previous, password: '' })); setMessage('') }} className={`${inputClass(errors.password)} pr-14`} />
@@ -103,7 +103,7 @@ function Login({ onLogin, onSocialLogin, onSignup }) {
             </div>
             {errors.password && <p id="password-error" className="mt-2 px-2 text-xs text-[#EF7171]">{errors.password}</p>}
           </div>
-          <button type="submit" disabled={pending} className="h-12 w-full sm:h-15 cursor-pointer rounded-lg bg-linear-to-r from-[#FBCD7F] to-[#F58342] text-sm font-medium text-white transition hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-orange-400 disabled:cursor-wait disabled:opacity-60">
+          <button type="submit" disabled={pending} className="h-12 w-full sm:h-13 cursor-pointer rounded-lg bg-linear-to-r from-[#FBCD7F] to-[#F58342] text-sm font-medium text-white transition hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-orange-400 disabled:cursor-wait disabled:opacity-60">
             {pending ? '로그인 중…' : '로그인'}
           </button>
           <div aria-live="polite" role="status">
