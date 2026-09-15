@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
 import Logo from '../assets/ui/Logo.svg'
 import eyeOpen from '../assets/ui/eye_open.svg'
 import Google from '../assets/ui/google.svg'
@@ -8,7 +7,6 @@ import Naver from '../assets/ui/naver.svg'
 
 
 function Login({ onLogin, onSocialLogin, onSignup }) {
-  const navigate = useNavigate()
   const [id, setId] = useState('')
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
@@ -163,7 +161,7 @@ function Login({ onLogin, onSocialLogin, onSignup }) {
         </div>
         
         <p className="mt-6 text-center text-xs leading-5 text-[#777]">아직 회원이 아니신가요?{' '}
-          <button type="button" onClick={() => onSignup ? onSignup() : navigate('/signup')} className="cursor-pointer text-[#F58A48] hover:underline focus-visible:outline-2 focus-visible:outline-orange-400">회원가입</button>
+          <button type="button" onClick={() => onSignup ? onSignup() : setMessage('회원가입 서비스 연결 준비 중입니다.')} className="cursor-pointer text-[#F58A48] hover:underline focus-visible:outline-2 focus-visible:outline-orange-400">회원가입</button>
         </p>
       </section>
     </main>
