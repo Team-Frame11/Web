@@ -1,15 +1,30 @@
-import { Route, Routes } from 'react-router-dom'
+import { Route, Routes, useLocation } from 'react-router-dom'
 import Login from './pages/Login.jsx'
 import Signup from './pages/Signup.jsx'
-
+import Header from './components/Header/Header.jsx'
+import Footer from './components/Footer/Footer.jsx'
 
 function App() {
-  return (
-        <Routes>
-          <Route path="/" element={<h1 className="text-4xl font-bold">React + Tailwind CSS</h1>} />
-          <Route path="/login" element={<Login />} />
-          <Route path="/signup" element={<Signup />} />
-        </Routes>
-  )
+    const location = useLocation();
+
+    // 로그인이나 회원가입 페이지일 때는 true가 됩니다.
+    const isAuthPage = location.pathname === '/login' || location.pathname === '/signup';
+
+    return (
+        <div className="flex flex-col min-h-screen">
+            {!isAuthPage && <Header />}
+
+            <main className="flex-1">
+                <Routes>
+                    <Route path="/" element={null} />
+                    <Route path="/login" element={<Login />} />
+                    <Route path="/signup" element={<Signup />} />
+                </Routes>
+            </main>
+
+            {!isAuthPage && <Footer />}
+        </div>
+    )
 }
+
 export default App
