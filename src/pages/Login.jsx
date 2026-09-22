@@ -6,7 +6,7 @@ import Kakao from '../assets/ui/kakao.svg'
 import Naver from '../assets/ui/naver.svg'
 
 function Login({ onLogin, onSocialLogin,  onSignup }) {
-  const [id, setId] = useState('')
+  const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [errors, setErrors] = useState({})
@@ -17,13 +17,13 @@ function Login({ onLogin, onSocialLogin,  onSignup }) {
       event.preventDefault()
       if (pending) return
       const nextErrors = {
-        id: id.trim() ? '' : '아이디를 입력해 주세요.',
+        username: username.trim() ? '' : '아이디를 입력해 주세요.',
         password: password ? '' : '비밀번호를 입력해 주세요.',
       }
       setErrors(nextErrors)
       setMessage('')
-      if (nextErrors.id || nextErrors.password) {
-        event.currentTarget.elements.namedItem(nextErrors.id ? 'id' : 'password').focus()
+      if (nextErrors.username || nextErrors.password) {
+        event.currentTarget.elements.namedItem(nextErrors.username ? 'username' : 'password').focus()
         return
       }
       if (!onLogin) {
@@ -32,7 +32,7 @@ function Login({ onLogin, onSocialLogin,  onSignup }) {
       }
       setPending(true)
       try {
-        await onLogin({ id: id.trim(), password })
+        await onLogin({ username: username.trim(), password })
       } catch {
         setMessage('로그인에 실패했습니다. 아이디와 비밀번호를 확인해 주세요.')
       } finally {
@@ -82,21 +82,21 @@ function Login({ onLogin, onSocialLogin,  onSignup }) {
             <div className="relative">
             <input 
                   id="userId" 
-                  name="id" 
+                  name="username" 
                   autoComplete="username" 
                   autoCapitalize="none" 
                   spellCheck={false} 
                   required 
                   placeholder=" " 
-                  value={id} 
-                  aria-invalid={Boolean(errors.id)} 
-                  aria-describedby={errors.id ? 'id-error' : undefined}
-                  onChange={(event) => { setId(event.target.value); setErrors((previous) => ({ ...previous, id: '' })); setMessage('') }} 
-                  className={inputClass(errors.id)} 
+                  value={username} 
+                  aria-invalid={Boolean(errors.username)} 
+                  aria-describedby={errors.username ? 'username-error' : undefined}
+                  onChange={(event) => { setUsername(event.target.value); setErrors((previous) => ({ ...previous, username: '' })); setMessage('') }} 
+                  className={inputClass(errors.username)} 
               />
-              <label htmlFor="userId" className={labelClass(errors.id)}>아이디</label>
+              <label htmlFor="userId" className={labelClass(errors.username)}>아이디</label>
             </div>
-            {errors.id && <p id="id-error" className="mt-2 px-2 text-xs text-[#EF7171]">{errors.id}</p>}
+            {errors.username && <p id="username-error" className="mt-2 px-2 text-xs text-[#EF7171]">{errors.username}</p>}
           </div>
           <div className="min-h-22 sm:min-h-25">
             <div className="relative">
