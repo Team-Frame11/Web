@@ -23,15 +23,12 @@ function Field({ name, label, value, onChange, error, type = 'text', children, a
   )
 }
 
-export default function Signup({ onSignup, onCheckId }) {
-  const [form, setForm] = useState({ name: '', gender: '', id: '', password: '', email: '', domain: 'gmail.com', year: '', month: '', day: '' })
+export default function Signup({ onSignup }) {
+  const [form, setForm] = useState({ name: '', gender: '', username: '', password: '', email: '', domain: 'gmail.com', year: '', month: '', day: '' })
   const [errors, setErrors] = useState({})
   const [showPassword, setShowPassword] = useState(false)
   const [customDomain, setCustomDomain] = useState(false)
-  const [checkedId, setCheckedId] = useState('')
-  const [idStatus, setIdStatus] = useState('')
   const [pending, setPending] = useState(false)
-  const [checking, setChecking] = useState(false)
   const [message, setMessage] = useState('')
   const currentYear = new Date().getFullYear()
   const days = form.year && form.month ? new Date(Number(form.year), Number(form.month), 0).getDate() : 31
@@ -41,35 +38,15 @@ export default function Signup({ onSignup, onCheckId }) {
     setForm((previous) => ({ ...previous, [name]: value, ...(['year', 'month'].includes(name) ? { day: '' } : {}) }))
     setErrors((previous) => ({ ...previous, [name]: '', ...(name === 'domain' ? { email: '' } : {}), ...(['year', 'month', 'day'].includes(name) ? { birth: '' } : {}) }))
     setMessage('')
-    if (name === 'id') { setCheckedId(''); setIdStatus('') }
-  }
-
-  async function checkId() {
-    if (checking) return
-    if (!/^[a-zA-Z0-9]{3,20}$/.test(form.id)) {
-      setErrors((previous) => ({ ...previous, id: '영문, 숫자 3~20자로 입력해 주세요.' }))
-      return
-    }
-    if (!onCheckId) { setIdStatus('중복 확인 서비스 연결 준비 중입니다.'); return }
-    const candidate = form.id
-    setChecking(true)
-    setIdStatus('')
-    try {
-      const available = await onCheckId(candidate)
-      setCheckedId(available === true ? candidate : '')
-      setIdStatus(available === true ? '사용 가능한 아이디입니다.' : '이미 사용 중인 아이디입니다.')
-    } catch { setIdStatus('중복 확인에 실패했습니다. 다시 시도해 주세요.') }
-    finally { setChecking(false) }
   }
 
   async function submit(event) {
     event.preventDefault()
-    if (pending || checking) return
+    if (pending) return
     const next = {}
     if (form.name.trim().length < 2 || form.name.trim().length > 20) next.name = '이름을 2~20자로 입력해 주세요.'
     if (!form.gender) next.gender = '성별을 선택해 주세요.'
-    if (!/^[a-zA-Z0-9]{3,20}$/.test(form.id)) next.id = '영문, 숫자 3~20자로 입력해 주세요.'
-    else if (checkedId !== form.id) next.id = '아이디 중복 확인을 진행해 주세요.'
+    if (!/^[a-zA-Z0-9]{3,20}$/.test(form.username)) next.username = '영문, 숫자 3~20자로 입력해 주세요.'
     if (!/^(?=.*[A-Za-z])(?=.*\d)(?=.*[^A-Za-z0-9\s])\S{8,20}$/.test(form.password)) next.password = '영문, 숫자, 특수문자를 포함한 8~20자로 입력해 주세요.'
     if (!/^[^\s@]+$/.test(form.email) || !/^[^\s@.]+(?:\.[^\s@.]+)+$/.test(form.domain)) next.email = '올바른 이메일 주소를 입력해 주세요.'
     const birth = new Date(Number(form.year), Number(form.month) - 1, Number(form.day))
@@ -84,9 +61,18 @@ export default function Signup({ onSignup, onCheckId }) {
     if (!onSignup) { setMessage('회원가입 서비스 연결 준비 중입니다.'); return }
     setPending(true)
     try {
-      await onSignup({ name: form.name.trim(), gender: form.gender, id: form.id, password: form.password, email: `${form.email}@${form.domain}`, birthDate: `${form.year}-${form.month.padStart(2, '0')}-${form.day.padStart(2, '0')}` })
+      await onSignup({ name: form.name.trim(), gender: form.gender, username: form.username, password: form.password, email: `${form.email}@${form.domain}`, birth: `${form.year}-${form.month.padStart(2, '0')}-${form.day.padStart(2, '0')}` })
       setMessage('회원가입이 완료되었습니다. 로그인해 주세요.')
-    } catch { setMessage('회원가입에 실패했습니다. 다시 시도해 주세요.') }
+    } catch (error) {
+      const serverMessage = error.response?.data?.message
+      if (error.response?.status === 409) {
+        setMessage(typeof serverMessage === 'string' && serverMessage.trim()
+          ? serverMessage
+          : '이미 사용 중인 가입 정보입니다. 아이디나 이메일을 확인해 주세요.')
+      } else {
+        setMessage('회원가입에 실패했습니다. 다시 시도해 주세요.')
+      }
+    }
     finally { setPending(false) }
   }
 
@@ -126,10 +112,7 @@ export default function Signup({ onSignup, onCheckId }) {
                 <p id="gender-error" className="min-h-6 px-2 text-xs text-red-400">{errors.gender}</p>
               </fieldset>
             </div>
-            <Field name="id" label="아이디 (3~20자)" value={form.id} onChange={change} error={errors.id} autoComplete="username" trailing disabled={checking}>
-              <button type="button" disabled={checking} onClick={checkId} className={`absolute right-2 top-3 h-10 cursor-pointer rounded-md px-3 text-xs text-white disabled:opacity-60 ${gradient} ${focus}`}>{checking ? '확인 중…' : '중복 확인'}</button>
-            </Field>
-            {idStatus && <p role="status" className={`mb-3 px-2 text-xs leading-5 break-words ${checkedId === form.id ? 'text-green-600' : 'text-orange-600'}`}>{idStatus}</p>}
+            <Field name="username" label="아이디 (3~20자)" value={form.username} onChange={change} error={errors.username} autoComplete="username" />
             <Field name="password" label="비밀번호 (영문·숫자·특수문자 8~20자)" value={form.password} onChange={change} error={errors.password} autoComplete="new-password" type={showPassword ? 'text' : 'password'}>
               <button type="button" onClick={() => setShowPassword((previous) => !previous)} aria-label={showPassword ? '비밀번호 숨기기' : '비밀번호 보기'} aria-pressed={showPassword} className={`absolute right-0 top-3 flex h-11 w-11 cursor-pointer items-center justify-center rounded ${focus}`}><img src={eyeOpen} alt="" className="h-5 w-5" />{showPassword && <span aria-hidden="true" className="absolute h-px w-6 -rotate-45 bg-gray-400" />}</button>
             </Field>
@@ -166,7 +149,7 @@ export default function Signup({ onSignup, onCheckId }) {
               </div>
               <p id="birth-error" className="min-h-8 px-2 pt-1 text-xs text-red-400">{errors.birth}</p>
             </fieldset>
-            <button type="submit" disabled={pending || checking} className={`h-12 w-full cursor-pointer rounded-lg text-sm font-medium text-white transition hover:brightness-95 disabled:cursor-wait disabled:opacity-60 sm:h-13 ${gradient} ${focus}`}>
+            <button type="submit" disabled={pending} className={`h-12 w-full cursor-pointer rounded-lg text-sm font-medium text-white transition hover:brightness-95 disabled:cursor-wait disabled:opacity-60 sm:h-13 ${gradient} ${focus}`}>
               {pending ? '가입 중…' : '가입하기'}
             </button>
           </fieldset>
