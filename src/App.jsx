@@ -1,13 +1,18 @@
-import { Route, Routes } from 'react-router-dom'
+import { Route, Routes, useLocation } from 'react-router-dom'
 import Login from './pages/Login.jsx'
 import Signup from './pages/Signup.jsx'
 import Header from './components/Header/Header.jsx'
 import Footer from './components/Footer/Footer.jsx'
 
 function App() {
+    const location = useLocation();
+
+    // 로그인이나 회원가입 페이지일 때는 true가 됩니다.
+    const isAuthPage = location.pathname === '/login' || location.pathname === '/signup';
+
     return (
         <div className="flex flex-col min-h-screen">
-            <Header />
+            {!isAuthPage && <Header />}
 
             <main className="flex-1">
                 <Routes>
@@ -17,7 +22,7 @@ function App() {
                 </Routes>
             </main>
 
-            <Footer />
+            {!isAuthPage && <Footer />}
         </div>
     )
 }
