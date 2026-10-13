@@ -11,7 +11,7 @@ function App() {
             <Route path="/" element={<h1 className="text-4xl font-bold">React + Tailwind CSS</h1>} />
             <Route path="/login" element={<Login />} />
             <Route path="/signup" element={<Signup />} />
-            <Route path="*" element={<div><Button text={"페이지를 불러올 수 없습니다."}/></div>} />
+            <Route path="*" element={<div><Button text={"이전으로"}/></div>} />
             <Route path="/survey" element={<Survey/>}/>
         </Routes>
   )
