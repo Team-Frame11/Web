@@ -9,12 +9,12 @@ export const OptionItem = ({
     className = "",
 }) => {
     return (
-        <div
+        <button
             onClick={!disabled ? onClick : undefined}
             className={`w-120 h-16.25 rounded-[10px] border-2 flex items-center justify-between px-6 cursor-pointer select-none transition-all duration-150 ${
                 selected
-                    ? "bg-[#FFEBD4] border-FF8D1B"
-                    : "bg-F4F4F4 border-D9D9D9 hover:border-BFBFBF"
+                    ? "bg-[#FFDDC3] border-[#FF8D1B]"
+                    : "bg-F4F4F4 border-white "
             } ${disabled ? "opacity-50 cursor-not-allowed" : ""} ${className}`}
         >
             <span className="text-black text-lg font-medium leading-none">
@@ -22,10 +22,10 @@ export const OptionItem = ({
             </span>
 
             {/* 우측 체크 박스 */}
-            <div className="w-6.5 h-6.5 bg-white rounded-[3px] flex items-center justify-center shadow-xs">
+            <div className="w-6.25 h-6.25 bg-white rounded-[3px] flex items-center justify-center shadow-xs cursor-pointer">
                 {selected && <img src={Check} alt=""/>}
             </div>
-        </div>
+        </button>
     );
 };
 
@@ -40,7 +40,7 @@ const Option = ({
     onClick,
     disabled = false,
     className = "",
-    gap = "gap-3.5",
+    gap = "gap-[30px]",
 }) => {
     // 1. 단일 옵션 아이템으로 직접 호출된 경우 (<Option text="..." selected={...} onClick={...} />)
     if (!options) {
