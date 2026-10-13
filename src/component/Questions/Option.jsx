@@ -17,7 +17,7 @@ export const OptionItem = ({
                     : "bg-F4F4F4 border-white "
             } ${disabled ? "opacity-50 cursor-not-allowed" : ""} ${className}`}
         >
-            <span className="text-black text-lg font-medium leading-none">
+            <span className="text-black text-xl font-normal leading-none">
                 {text}
             </span>
 
@@ -34,7 +34,7 @@ const Option = ({
     multiple = false,
     selected: controlledSelected,
     onChange,
-    // 개별 아이템으로 직접 사용할 때를 위한 props
+
     text,
     selected: singleSelected,
     onClick,
@@ -42,7 +42,7 @@ const Option = ({
     className = "",
     gap = "gap-[30px]",
 }) => {
-    // 1. 단일 옵션 아이템으로 직접 호출된 경우 (<Option text="..." selected={...} onClick={...} />)
+
     if (!options) {
         return (
             <OptionItem
@@ -55,8 +55,6 @@ const Option = ({
         );
     }
 
-    // 2. 옵션 목록 리스트로 호출된 경우
-    // 내부 state (controlled가 아닐 때 동작)
     const [internalSelected, setInternalSelected] = useState(
         multiple ? [] : null
     );
@@ -64,7 +62,6 @@ const Option = ({
     const isControlled = controlledSelected !== undefined;
     const currentSelected = isControlled ? controlledSelected : internalSelected;
 
-    // 아이템의 고유 식별자 및 텍스트 추출 헬퍼
     const getItemInfo = (item, index) => {
         if (typeof item === "string" || typeof item === "number") {
             return { id: item, label: item, value: item };
@@ -75,7 +72,6 @@ const Option = ({
         return { id, label, value };
     };
 
-    // 선택 여부 판별
     const checkIsSelected = (value) => {
         if (multiple) {
             return Array.isArray(currentSelected) && currentSelected.includes(value);
@@ -83,7 +79,6 @@ const Option = ({
         return currentSelected === value;
     };
 
-    // 옵션 클릭 핸들러
     const handleSelect = (value) => {
         let nextSelected;
 
@@ -91,13 +86,12 @@ const Option = ({
             const list = Array.isArray(currentSelected) ? [...currentSelected] : [];
             const index = list.indexOf(value);
             if (index > -1) {
-                list.splice(index, 1); // 이미 선택되어 있으면 해제
+                list.splice(index, 1);
             } else {
-                list.push(value); // 미선택 상태면 추가
+                list.push(value);
             }
             nextSelected = list;
         } else {
-            // 단일 선택의 경우 (다시 클릭해도 유지 or 해제: 라디오 방식이므로 해당 값으로 설정)
             nextSelected = value;
         }
 

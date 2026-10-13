@@ -1,6 +1,6 @@
 import { useState } from "react";
-import Questions from "../component/Questions/Questions.jsx";
-import Popup from "../component/Popup/Popup.jsx";
+import Questions from "../../component/Questions/Questions.jsx";
+import Popup from "../../component/Popup/Popup.jsx";
 
 const Survey = () => {
     const [currentStep, setCurrentStep] = useState(2);
@@ -8,7 +8,7 @@ const Survey = () => {
 
     return (
         <div className="w-full h-full flex flex-col items-center">
-            <div className="flex items-center gap-3 pt-10 pb-6">
+            <div className="flex items-center gap-3 pt-6 pb-6">
                 {Array.from({ length: totalSteps }).map((_, index) => (
                     <div
                         key={index}
@@ -24,7 +24,10 @@ const Survey = () => {
                 </span>
             </div>
 
+            <div>
+            </div>
             <Questions
+                question={"야르"}
                 currentStep={currentStep}
                 setCurrentStep={setCurrentStep}
                 totalSteps={totalSteps}

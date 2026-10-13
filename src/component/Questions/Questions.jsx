@@ -2,10 +2,11 @@ import { useState } from "react";
 import Option from "./Option.jsx";
 
 const defaultOptions = [
-    "A. 1마리",
-    "A. 2~3마리",
-    "A. 4마리 이상",
-    "A. 없음",
+    "전혀 그렇지 않다",
+    "그렇지 않다",
+    "보통이다",
+    "그렇다",
+    "매우 그렇다",
 ];
 
 const Questions = ({
@@ -32,19 +33,19 @@ const Questions = ({
     };
 
     return (
-        <div className="flex flex-col items-center justify-center">
-            {question && (
-                <h1 className="text-2xl font-bold mb-8 text-neutral-800 text-center">
-                    {question}
-                </h1>
-            )}
-            <Option
-                options={options}
-                multiple={multiple}
-                selected={selected}
-                onChange={handleChange}
-            />
-        </div>
+            <div className="flex flex-col items-center justify-center">
+                {question && (
+                    <h1 className="text-[2.5rem] mb-8 text-neutral-800 text-center">
+                        {question}
+                    </h1>
+                )}
+                <Option
+                    options={options}
+                    multiple={multiple}
+                    selected={selected}
+                    onChange={handleChange}
+                />
+            </div>
     );
 };
 
