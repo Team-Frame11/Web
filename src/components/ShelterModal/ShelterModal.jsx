@@ -65,7 +65,7 @@ const ShelterModal = ({ shelterId, onClose }) => {
                                 </dl>
                             </div>
 
-                            <a href="#sm-animals" className="mx-auto block w-[min(720px,80%)] rounded-[10px] bg-[#f4a340] py-4 text-center text-white no-underline">
+                            <a href="#sm-animals" className="mx-auto block w-[min(720px,80%)] rounded-[10px] bg-[#FF8D1B] py-4 text-center text-white no-underline">
                                 기관 보호 동물
                             </a>
                         </>
