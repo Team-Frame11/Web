@@ -16,10 +16,7 @@ const ImageCarousel = ({
     useEffect(() => setIndex(0), [list.length]);
 
     const move = (d) => setIndex((i) => (i + d + list.length) % list.length);
-    const arrow = "cursor-pointer text-5xl font-extralight text-gray-500";
-    const dotBase = dark ? "border-gray-400" : "border-white";
-    const dotOn = dark ? "bg-gray-400" : "bg-white";
-    const dotOff = dark ? "bg-white" : "bg-white/30";
+    const arrow = "cursor-pointer text-5xl font-extralight text-gray-500 outline-none focus:outline-none select-none";
 
     return (
         <div className={`flex items-center justify-center ${gap}`}>
@@ -29,16 +26,18 @@ const ImageCarousel = ({
 
             <div className={`relative overflow-hidden ${frameClassName}`}>
                 <div
-                    className="flex h-full transition-transform duration-300"
+                    className="flex h-full w-full transition-transform duration-300 ease-out"
                     style={{ transform: `translateX(-${index * 100}%)` }}
                 >
                     {list.map((src, i) => (
-                        <SafeImage key={i} src={src} alt={`${alt} ${i + 1}`} className={`h-full w-full shrink-0 ${imgClassName}`} />
+                        <div key={i} className="h-full w-full shrink-0 overflow-hidden">
+                            <SafeImage src={src} alt={`${alt} ${i + 1}`} className={`h-full w-full ${imgClassName}`} />
+                        </div>
                     ))}
                 </div>
 
                 {many && (
-                    <div className="absolute inset-x-0 bottom-2 flex justify-center gap-1.5">
+                    <div className="absolute inset-x-0 bottom-3 z-10 flex justify-center gap-2">
                         {list.map((_, i) => (
                             <button
                                 key={i}
@@ -46,7 +45,11 @@ const ImageCarousel = ({
                                 aria-label={`${i + 1}번째 사진`}
                                 aria-current={i === index}
                                 onClick={() => setIndex(i)}
-                                className={`h-3 w-3 cursor-pointer rounded-full border ${dotBase} ${i === index ? dotOn : dotOff}`}
+                                className={`h-2.5 w-2.5 cursor-pointer rounded-full border border-white outline-none focus:outline-none transition-colors ${
+                                    i === index
+                                        ? "bg-white"
+                                        : "bg-white/40"
+                                }`}
                             />
                         ))}
                     </div>

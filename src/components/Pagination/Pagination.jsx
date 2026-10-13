@@ -22,7 +22,7 @@ const Pagination = ({ page, totalPages, onChange }) => (
                     key={p}
                     onClick={() => onChange(p)}
                     className={`h-7 w-7 cursor-pointer rounded-full ${
-                        p === page ? "bg-[#f2943a] text-white" : "text-[#333]"
+                        p === page ? "bg-[#FF8D1B] text-white" : "text-[#333]"
                     }`}
                 >
                     {p}
