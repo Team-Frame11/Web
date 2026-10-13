@@ -7,7 +7,6 @@ const ImageCarousel = ({
                            gap = "gap-4",
                            frameClassName = "",
                            imgClassName = "object-cover",
-                           dark = false,
                        }) => {
     const list = images?.length ? images : [null];
     const many = list.length > 1;
@@ -17,9 +16,6 @@ const ImageCarousel = ({
 
     const move = (d) => setIndex((i) => (i + d + list.length) % list.length);
     const arrow = "cursor-pointer text-5xl font-extralight text-gray-500";
-    const dotBase = dark ? "border-gray-400" : "border-white";
-    const dotOn = dark ? "bg-gray-400" : "bg-white";
-    const dotOff = dark ? "bg-white" : "bg-white/30";
 
     return (
         <div className={`flex items-center justify-center ${gap}`}>
@@ -46,7 +42,9 @@ const ImageCarousel = ({
                                 aria-label={`${i + 1}번째 사진`}
                                 aria-current={i === index}
                                 onClick={() => setIndex(i)}
-                                className={`h-3 w-3 cursor-pointer rounded-full border ${dotBase} ${i === index ? dotOn : dotOff}`}
+                                className={`h-3 w-3 cursor-pointer rounded-full border border-white shadow-sm ${
+                                    i === index ? "bg-white" : "bg-white/30"
+                                }`}
                             />
                         ))}
                     </div>
