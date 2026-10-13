@@ -1,6 +1,9 @@
 import { Route, Routes, useLocation } from 'react-router-dom'
 import Login from './pages/Login.jsx'
 import Signup from './pages/Signup.jsx'
+import ShelterList from './pages/ShelterList.jsx'
+import AdoptList from './pages/AdoptList.jsx'
+import AdoptDetail from './pages/AdoptDetail.jsx'
 import Header from './components/Header/Header.jsx'
 import Footer from './components/Footer/Footer.jsx'
 
@@ -19,6 +22,9 @@ function App() {
                     <Route path="/" element={null} />
                     <Route path="/login" element={<Login />} />
                     <Route path="/signup" element={<Signup />} />
+                    <Route path="/shelter/:id?" element={<ShelterList />} />
+                    <Route path="/adopt" element={<AdoptList />} />
+                    <Route path="/adopt/:id" element={<AdoptDetail />} />
                 </Routes>
             </main>
 
