@@ -4,7 +4,7 @@ import {useEffect} from "react";
 const Popup = ({text}) => {
     return (
         <>
-            <div className='w-full h-full fixed bg-[#666666]/30'>
+            <div className='w-full h-full absolute bg-[#666666]/30'>
                 <div className='w-full h-full bg-mist-700-300/30 flex justify-center '>
                     <div
                         className="w-100 h-35 mt-13 rounded-[20px] font-medium bg-white border border-solid border-BFBFBF flex flex-col items-center gap-4">
