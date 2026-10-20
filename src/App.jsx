@@ -4,7 +4,7 @@ import Login from './pages/Login.jsx'
 import Signup from './pages/Signup.jsx'
 import Header from './components/Header/Header.jsx'
 import Footer from './components/Footer/Footer.jsx'
-import { login as loginApi, logout as logoutApi } from './api/authApi'
+import { login as loginApi, logout as logoutApi, signup as signupApi } from './api/authApi'
 import { useAuth } from './auth/AuthContext'
 
 
@@ -69,7 +69,7 @@ function App() {
               onLogin={handleLogin}
               onSignup={() => navigate('/signup')}/>
           }/>
-          <Route path="/signup" element={<Signup />} />
+          <Route path="/signup" element={<Signup onSignup={signupApi} />} />
         </Routes>
       </main>
       {!isAuthPage && <Footer />}
