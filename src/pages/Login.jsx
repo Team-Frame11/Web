@@ -33,8 +33,8 @@ function Login({ onLogin, onSocialLogin,  onSignup }) {
       setPending(true)
       try {
         await onLogin({ username: username.trim(), password })
-      } catch {
-        setMessage('로그인에 실패했습니다. 아이디와 비밀번호를 확인해 주세요.')
+      } catch (error) {
+        setMessage(error.response?.data?.message || '로그인에 실패했습니다. 아이디와 비밀번호를 확인해 주세요.')
       } finally {
         setPending(false)
       }
