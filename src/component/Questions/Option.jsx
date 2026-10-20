@@ -21,7 +21,6 @@ export const OptionItem = ({
                 {text}
             </span>
 
-            {/* 우측 체크 박스 */}
             <div className="w-6.25 h-6.25 bg-white rounded-[3px] flex items-center justify-center shadow-xs cursor-pointer">
                 {selected && <img src={Check} alt=""/>}
             </div>
