@@ -2,6 +2,8 @@ import { useEffect, useLayoutEffect, useRef, useState, useCallback } from "react
 import { NavLink, useLocation } from "react-router-dom";
 import logoImg from "../../assets/logo_width.png";
 import profileImg from "../../assets/profile.png";
+import menuIcon from "../../assets/ui/icon_menu.png";
+import closeIcon from "../../assets/ui/icon_close.png";
 import { ProfileDropdown, MobileProfileItems } from "./ProfileMenu.jsx";
 
 const NAV_ITEMS = [
@@ -126,22 +128,16 @@ const Header = ({ isLoggedIn = false, userName = "", onLogout }) => {
                 </div>
 
                 <button
+                    type="button"
                     onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                    className="md:hidden flex items-center justify-center p-2 text-[#1a1a1a] focus:outline-none"
+                    className="md:hidden flex items-center justify-center p-2 focus:outline-none"
                     aria-label="메뉴 열기/닫기"
                 >
-                    {mobileMenuOpen ? (
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                            <line x1="18" y1="6" x2="6" y2="18"></line>
-                            <line x1="6" y1="6" x2="18" y2="18"></line>
-                        </svg>
-                    ) : (
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                            <line x1="3" y1="12" x2="21" y2="12"></line>
-                            <line x1="3" y1="6" x2="21" y2="6"></line>
-                            <line x1="3" y1="18" x2="21" y2="18"></line>
-                        </svg>
-                    )}
+                    <img
+                        src={mobileMenuOpen ? closeIcon : menuIcon}
+                        alt=""
+                        className="w-6 h-6 object-contain"
+                    />
                 </button>
             </div>
 
