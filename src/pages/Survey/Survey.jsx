@@ -1,8 +1,8 @@
 import { useState } from "react";
-import Questions from "../../component/Questions/Questions.jsx";
-import Popup from "../../component/Popup/Popup.jsx";
+import Questions from "../../components/Questions/Questions.jsx";
+import Popup from "../../components/Popup/Popup.jsx";
 import surveyData from "./surveyData.js";
-import Button from "../../component/Button/Button.jsx";
+import Button from "../../components/Button/Button.jsx";
 
 const Survey = () => {
     const [currentStep, setCurrentStep] = useState(1);
