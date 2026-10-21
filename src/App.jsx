@@ -1,17 +1,17 @@
-import { Route, Routes } from 'react-router-dom'
-import Login from './pages/Login.jsx'
-import Signup from './pages/Signup.jsx'
+import { Route, Routes } from 'react-router-dom';
+import Login from './pages/Login.jsx';
+import Signup from './pages/Signup.jsx';
 import Survey from "./pages/Survey/Survey.jsx";
-
 
 function App() {
   return (
-        <Routes>
-            <Route path="/" element={<h1 className="text-4xl font-bold">React + Tailwind CSS</h1>} />
-            <Route path="/login" element={<Login />} />
-            <Route path="/signup" element={<Signup />} />
-            <Route path="/survey" element={<Survey/>}/>
-        </Routes>
-  )
+    <Routes>
+      <Route path="/" element={<h1 className="text-4xl font-bold p-8">React + Tailwind CSS</h1>} />
+      <Route path="/login" element={<Login />} />
+      <Route path="/signup" element={<Signup />} />
+      <Route path="/survey" element={<Survey />} />
+    </Routes>
+  );
 }
-export default App
+
+export default App;

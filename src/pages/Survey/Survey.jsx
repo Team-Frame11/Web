@@ -109,7 +109,7 @@ const Survey = () => {
             {/* 현재 문항 */}
             {currentQuestion && (
                 <Questions
-                    question={currentQuestion.question}
+                    question={"Q" + currentQuestion.id + ". " + currentQuestion.question}
                     options={currentQuestion.options}
                     multiple={currentQuestion.multiple}
                     selected={answers[currentQuestion.id]}

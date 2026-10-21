@@ -25,9 +25,7 @@ const Button = ({
             : arrowDirection;
 
     const getColorClass = () => {
-        if (
-            color === "#D9D9D9"
-        ) {
+        if (color === "#D9D9D9") {
             return "bg-[#D9D9D9] hover:bg-[#C9C9C9]";
         }
         if (color === "#FF8D1B") {
@@ -40,7 +38,13 @@ const Button = ({
     };
 
     const handleNext = () => {
-        if (currentQuestion && answers && !answers[currentQuestion.id]) {
+        // 문항에 답변이 선택되었는지 확인 (0값도 유효한 선택지이므로 null/undefined만 체크)
+        const isNotSelected =
+            currentQuestion &&
+            answers &&
+            (answers[currentQuestion.id] === undefined || answers[currentQuestion.id] === null);
+
+        if (isNotSelected) {
             if (setPopupText) setPopupText("답변을 선택해주세요.");
             if (setShowPopup) setShowPopup(true);
             return;
@@ -50,11 +54,7 @@ const Button = ({
             if (currentStep < totalSteps) {
                 setCurrentStep((prev) => prev + 1);
             } else {
-                if (setPopupText) setPopupText("설문이 모두 완료되었습니다!");
-                if (setShowPopup) setShowPopup(true);
-                if (answers) {
-                    console.log("설문 최종 답변:", answers);
-                }
+                // 마지막 단계에서는 Survey 컴포넌트의 onComplete를 호출하여 API 연동 처리
                 if (onComplete) {
                     onComplete(answers);
                 }
