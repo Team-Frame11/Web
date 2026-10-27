@@ -13,7 +13,6 @@ const SurveyScreen = ({ onComplete }) => {
     const [showPopup, setShowPopup] = useState(false);
     const [popupText, setPopupText] = useState("");
     const [submitting, setSubmitting] = useState(false);
-    const [result, setResult] = useState(null);
 
     const currentQuestion = surveyData[currentStep - 1];
 
@@ -57,7 +56,6 @@ const SurveyScreen = ({ onComplete }) => {
         setSubmitting(true);
         try {
             const data = await createAssessment(targetAnswers);
-            setResult(data);
 
             if (data?.session_id) {
                 sessionStorage.setItem("assessment_session_id", data.session_id);
