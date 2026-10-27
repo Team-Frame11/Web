@@ -6,12 +6,11 @@ import { tokenStore } from "./tokenStore";
 const AuthContext = createContext(null);
 
 function normalizeUser(userInfo) {
-  if (typeof userInfo === "number" && Number.isFinite(userInfo)) {
-    return { id: userInfo };
-  }
-
   if (userInfo && typeof userInfo === "object" && !Array.isArray(userInfo)) {
-    return userInfo;
+    const profile = { ...userInfo };
+    delete profile.password;
+    delete profile.passwrd;
+    return profile;
   }
 
   return null;
@@ -39,14 +38,15 @@ export function AuthProvider({ children }) {
     async function restoreSession() {
       try {
         await refreshAccessToken();
+        if (!isActive || versionAtStart !== authVersion.current) return;
         const userInfo = normalizeUser(await getMe());
 
         if (isActive && versionAtStart === authVersion.current) {
           setUser(userInfo);
         }
       } catch {
-        tokenStore.clear();
         if (isActive && versionAtStart === authVersion.current) {
+          tokenStore.clear();
           setUser(null);
         }
       } finally {
