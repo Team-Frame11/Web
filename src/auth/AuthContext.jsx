@@ -1,5 +1,21 @@
-import { createContext, useContext, useState } from "react";
+import { createContext, useContext, useEffect, useRef, useState } from "react";
+import { getMe } from "../api/authApi";
+import { refreshAccessToken } from "./refreshToken";
+import { tokenStore } from "./tokenStore";
+
 const AuthContext = createContext(null);
+
+function normalizeUser(userInfo) {
+  if (userInfo && typeof userInfo === "object" && !Array.isArray(userInfo)) {
+    const profile = { ...userInfo };
+    delete profile.password;
+    delete profile.passwrd;
+    return profile;
+  }
+
+  return null;
+}
+
 export function useAuth() {
   const context = useContext(AuthContext);
   if (context === null) {
@@ -7,24 +23,24 @@ export function useAuth() {
   }
   return context;
 }
+
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
-  function login(userInfo) {
-    setUser(userInfo);
-  }
-  function logout() {
-    setUser(null);
-  }
-  return (
-    <AuthContext.Provider
-      value={{
-        user,
-        isLoggedIn: user !== null,
-        login,
-        logout,
-      }}
-    >
-      {children}
-    </AuthContext.Provider>
-  );
-}
+  const [isAuthLoading, setIsAuthLoading] = useState(true);
+  const authVersion = useRef(0);
+
+  useEffect(() => {
+    let isActive = true;
+    const versionAtStart = authVersion.current;
+
+    async function restoreSession() {
+      try {
+        await refreshAccessToken();
+        if (!isActive || versionAtStart !== authVersion.current) return;
+        const userInfo = normalizeUser(await getMe());
+
+        if (isActive && versionAtStart === authVersion.current) {
+          setUser(userInfo);
+        }
+      } catch {
+        if (isActive && versionAtStart === auth
