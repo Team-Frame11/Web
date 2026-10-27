@@ -1,5 +1,4 @@
 export const surveyData = [
-    // NEO-PI (Q1 ~ Q5) - 5지선다형
     {
         id: 1,
         category: "NEO-PI",
@@ -66,7 +65,6 @@ export const surveyData = [
         ],
     },
 
-    // PREF (1) (Q6 ~ Q8) - 5지선다형 (개별 선택지)
     {
         id: 6,
         category: "PREF",
@@ -107,7 +105,6 @@ export const surveyData = [
         ],
     },
 
-    // PREF (2) (Q9 ~ Q11) - 3지선다형 및 4지선다형
     {
         id: 9,
         category: "PREF",
@@ -143,7 +140,6 @@ export const surveyData = [
         ],
     },
 
-    // ANGER (Q12 ~ Q16) - 4지선다형
     {
         id: 12,
         category: "ANGER",
@@ -205,16 +201,15 @@ export const surveyData = [
         ],
     },
 
-    // PCLR (Q17 ~ Q21) - 3지선다형 (0, 1, 2)
     {
         id: 17,
         category: "PCLR",
         question: "타인의 고통에 진심으로 공감하고 미안함을 느낀다.",
         multiple: false,
         options: [
-            { id: 0, value: 0, text: "0. 전혀 그렇지 않다" },
-            { id: 1, value: 1, text: "1. 보통이다" },
-            { id: 2, value: 2, text: "2. 매우 그렇다" },
+            { id: 0, value: 0, text: "1. 전혀 그렇지 않다" },
+            { id: 1, value: 1, text: "2. 보통이다" },
+            { id: 2, value: 2, text: "3. 매우 그렇다" },
         ],
     },
     {
@@ -223,9 +218,9 @@ export const surveyData = [
         question: "관리 소홀 시 강한 양심의 가책을 느낀다.",
         multiple: false,
         options: [
-            { id: 0, value: 0, text: "0. 전혀 그렇지 않다" },
-            { id: 1, value: 1, text: "1. 보통이다" },
-            { id: 2, value: 2, text: "2. 매우 그렇다" },
+            { id: 0, value: 0, text: "1. 전혀 그렇지 않다" },
+            { id: 1, value: 1, text: "2. 보통이다" },
+            { id: 2, value: 2, text: "3. 매우 그렇다" },
         ],
     },
     {
@@ -234,9 +229,9 @@ export const surveyData = [
         question: "충동으로 무책임한 행동을 하지 않는다.",
         multiple: false,
         options: [
-            { id: 0, value: 0, text: "0. 전혀 그렇지 않다" },
-            { id: 1, value: 1, text: "1. 보통이다" },
-            { id: 2, value: 2, text: "2. 매우 그렇다" },
+            { id: 0, value: 0, text: "1. 전혀 그렇지 않다" },
+            { id: 1, value: 1, text: "2. 보통이다" },
+            { id: 2, value: 2, text: "3. 매우 그렇다" },
         ],
     },
     {
@@ -245,9 +240,9 @@ export const surveyData = [
         question: "생애 전체 의무에 대한 약속을 잘 지킨다.",
         multiple: false,
         options: [
-            { id: 0, value: 0, text: "0. 전혀 그렇지 않다" },
-            { id: 1, value: 1, text: "1. 보통이다" },
-            { id: 2, value: 2, text: "2. 매우 그렇다" },
+            { id: 0, value: 0, text: "1. 전혀 그렇지 않다" },
+            { id: 1, value: 1, text: "2. 보통이다" },
+            { id: 2, value: 2, text: "3. 매우 그렇다" },
         ],
     },
     {
@@ -256,9 +251,9 @@ export const surveyData = [
         question: "대상을 자신의 이익을 위한 도구로 이용하지 않는다.",
         multiple: false,
         options: [
-            { id: 0, value: 0, text: "0. 전혀 그렇지 않다" },
-            { id: 1, value: 1, text: "1. 보통이다" },
-            { id: 2, value: 2, text: "2. 매우 그렇다" },
+            { id: 0, value: 0, text: "1. 전혀 그렇지 않다" },
+            { id: 1, value: 1, text: "2. 보통이다" },
+            { id: 2, value: 2, text: "3. 매우 그렇다" },
         ],
     },
 ];
