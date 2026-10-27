@@ -55,7 +55,7 @@ const AdoptList = () => {
                         <Link to={`/adopt/${p.id}`} className="block text-inherit no-underline">
                             <SafeImage src={p.thumbnail} alt={p.name} className="aspect-[190/184] w-full rounded-md border border-gray-300 object-cover" />
                             <p className="mt-2.5 mb-1 text-base">
-                                <b>{p.name}</b> <time className="ml-1.5 text-xs text-gray-500">{p.registeredAt}</time>
+                                <b>{p.name}</b>
                             </p>
                             <p className="text-xs text-gray-600">{petSummary(p)}</p>
                         </Link>

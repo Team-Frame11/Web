@@ -94,6 +94,11 @@ export const fetchPet = async (id) => {
 };
 
 const wait = (v) => new Promise((r) => setTimeout(() => r(v), 200));
+const paginate = (list, page, size) => ({
+    items: list.slice((page - 1) * size, page * size),
+    totalPages: Math.max(1, Math.ceil(list.length / size)),
+});
+
 
 export const fetchShelters = () => wait(shelters);
 
