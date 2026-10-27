@@ -1,6 +1,8 @@
 import client from "./client";
 import { tokenStore } from "../auth/tokenStore";
 
+
+
 export async function login(credentials) {
   const { data } = await client.post("/auth/login", credentials, {
     skipAuth: true,
@@ -15,14 +17,8 @@ export async function login(credentials) {
 
   tokenStore.set(data.accessToken);
   try {
-    const userInfo = data.user ?? await getMe();
-    if (typeof userInfo === "number" && Number.isFinite(userInfo)) {
-      return { id: userInfo };
-    }
-    if (!userInfo || typeof userInfo !== "object" || Array.isArray(userInfo)) {
-      throw new Error("로그인한 사용자 정보를 가져오지 못했습니다.");
-    }
-    return userInfo;
+    // 로그인 응답의 user에는 PK만 있을 수 있으므로 프로필은 항상 /auth/me에서 조회합니다.
+    return await getMe();
   } catch (error) {
     tokenStore.clear();
     throw error;
@@ -47,5 +43,16 @@ export async function logout() {
 
 export async function getMe() {
   const { data } = await client.get("/auth/me");
+  if (!data || typeof data !== "object" || Array.isArray(data)) {
+    throw new Error("사용자 정보 응답 형식을 확인해 주세요. (/auth/me)");
+  }
+
+  const missingFields = ["name", "username", "email"].filter(
+    (field) => typeof data[field] !== "string" || !data[field].trim(),
+  );
+  if (data.userId == null) missingFields.unshift("userId");
+  if (missingFields.length) {
+    throw new Error(`사용자 정보 응답에 ${missingFields.join(", ")} 값이 없습니다. (/auth/me)`);
+  }
   return data;
 }

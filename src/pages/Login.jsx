@@ -1,11 +1,8 @@
 import { useState } from 'react'
 import Logo from '../assets/ui/Logo.svg'
 import eyeOpen from '../assets/ui/eye_open.svg'
-import Google from '../assets/ui/google.svg'
-import Kakao from '../assets/ui/kakao.svg'
-import Naver from '../assets/ui/naver.svg'
 
-function Login({ onLogin, onSocialLogin,  onSignup }) {
+function Login({ onLogin, onSignup }) {
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
@@ -39,24 +36,6 @@ function Login({ onLogin, onSocialLogin,  onSignup }) {
         setPending(false)
       }
     }
-    
-    // 구글,네이버,카카오톡 로그인
-    async function socialLogin(provider) {
-      if (pending) return
-      setMessage('')
-      if (!onSocialLogin) {
-        setMessage(`${provider} 로그인 서비스 연결 준비 중입니다.`)
-        return
-      }
-      setPending(true)
-      try {
-        await onSocialLogin(provider)
-      } catch {
-        setMessage('소셜 로그인에 실패했습니다. 다시 시도해 주세요.')
-      } finally {
-        setPending(false)
-      }
-    }
 
 
     const inputClass = (error) => `peer h-20 w-full border-b-2 bg-transparent px-2 pt-9 pb-3 text-base text-[#333] outline-none transition-colors placeholder:text-transparent 
@@ -64,9 +43,6 @@ function Login({ onLogin, onSocialLogin,  onSignup }) {
 
     const labelClass = (error) => `absolute left-2 top-2 origin-left scale-90 cursor-text text-base transition-all duration-150 motion-reduce:transition-none peer-placeholder-shown:top-9 peer-placeholder-shown:scale-100 peer-focus:top-2 peer-focus:scale-90
           ${error ? 'text-[#EF7171]' : 'text-[#6B7280] peer-focus:text-[#FF6B00]'}`
-
-    const socialClass = 'flex h-11 w-11 cursor-pointer items-center justify-center rounded-full transition-transform focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-orange-400 disabled:cursor-wait disabled:opacity-50'
-
   return (
     <main className="flex min-h-dvh items-center justify-center bg-[#F6F6F6] px-4 py-6 sm:px-6 sm:py-10 text-[#454545]">
       <section aria-label="로그인" 
@@ -140,18 +116,6 @@ function Login({ onLogin, onSocialLogin,  onSignup }) {
             {message && <p className="mt-3 text-center text-xs leading-5 text-[#E47756]">{message}</p>}
           </div>
         </form>
-        <p className="mt-5 text-center text-sm">간편 로그인</p>
-        <div className="mx-auto mt-6 flex w-full max-w-85 items-center justify-between gap-4 px-2 sm:mt-7 sm:px-3">
-          <button type="button" aria-label="Google로 로그인" disabled={pending} onClick={() => socialLogin('Google')} className={`${socialClass}bg-white`}>
-            <img src={Google} alt="구글 이미지" className="mx-auto h-8 w-8 object-contain sm:h-10 sm:w-10" />
-          </button>
-          <button type="button" aria-label="카카오로 로그인" disabled={pending} onClick={() => socialLogin('카카오')} className={`${socialClass} bg-[#FEE500]`}>
-            <img src={Kakao} alt="카카오 이미지" className="mx-auto h-8 w-8 object-contain sm:h-10 sm:w-10" />
-          </button>
-          <button type="button" aria-label="네이버로 로그인" disabled={pending} onClick={() => socialLogin('네이버')} className={`${socialClass}`}>
-            <img src={Naver} alt="네이버 이미지" className="mx-auto h-8 w-8 object-contain sm:h-10 sm:w-10" />
-          </button> 
-        </div>
         <p className="mt-6 text-center text-xs leading-5 text-[#777]">아직 회원이 아니신가요?{' '}
           <button type="button" onClick={() => onSignup ? onSignup() : setMessage('회원가입 서비스 연결 준비 중입니다.')} className="cursor-pointer text-[#F58A48] hover:underline focus-visible:outline-2 focus-visible:outline-orange-400">
             회원가입
