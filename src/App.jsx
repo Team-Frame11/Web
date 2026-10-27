@@ -1,15 +1,45 @@
-import { Route, Routes } from 'react-router-dom'
+import { Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import Login from './pages/Login.jsx'
 import Signup from './pages/Signup.jsx'
-
+import AdoptList from './pages/AdoptList.jsx'
+import AdoptDetail from './pages/AdoptDetail.jsx'
+import ShelterList from './pages/ShelterList.jsx'
+import Header from './components/Header/Header.jsx'
+import Footer from './components/Footer/Footer.jsx'
+import { login as loginApi, signup as signupApi } from './api/authApi'
+import { useAuth } from './auth/AuthContext'
 
 function App() {
-  return (
-        <Routes>
-          <Route path="/" element={<h1 className="text-4xl font-bold">React + Tailwind CSS</h1>} />
-          <Route path="/login" element={<Login />} />
-          <Route path="/signup" element={<Signup />} />
-        </Routes>
-  )
+    const location = useLocation();
+    const navigate = useNavigate();
+    const { user, login, isLoggedIn } = useAuth();
+
+    async function handleLogin(credentials) {
+        const userInfo = await loginApi(credentials);
+        login(userInfo);
+        navigate('/');
+    }
+
+    const isAuthPage = location.pathname === '/login' || location.pathname === '/signup';
+
+    return (
+        <div className="flex flex-col min-h-screen">
+            {!isAuthPage && <Header isLoggedIn={isLoggedIn} userName={user?.name || ''} />}
+
+            <main className="flex-1">
+                <Routes>
+                    <Route path="/" element={null} />
+                    <Route path="/login" element={<Login onLogin={handleLogin} onSignup={() => navigate('/signup')} />} />
+                    <Route path="/signup" element={<Signup onSignup={signupApi} />} />
+                    <Route path="/adopt" element={<AdoptList />} />
+                    <Route path="/adopt/:id" element={<AdoptDetail />} />
+                    <Route path="/shelter/:id?" element={<ShelterList />} />
+                </Routes>
+            </main>
+
+            {!isAuthPage && <Footer />}
+        </div>
+    )
 }
+
 export default App
