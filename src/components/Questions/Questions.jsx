@@ -12,13 +12,10 @@ const defaultOptions = [
 const Questions = ({
     question,
     options = defaultOptions,
-    multiple = false,
     selected: controlledSelected,
     onChange,
 }) => {
-    const [internalSelected, setInternalSelected] = useState(
-        multiple ? [] : null
-    );
+    const [internalSelected, setInternalSelected] = useState();
 
     const selected =
         controlledSelected !== undefined ? controlledSelected : internalSelected;
@@ -35,13 +32,12 @@ const Questions = ({
     return (
             <div className="flex flex-col items-center justify-center">
                 {question && (
-                    <h1 className="text-[2.5rem] mb-8 text-neutral-800 text-center">
+                    <h1 className="text-[2rem] mb-10 text-neutral-800 text-center">
                         {question}
                     </h1>
                 )}
                 <Option
                     options={options}
-                    multiple={multiple}
                     selected={selected}
                     onChange={handleChange}
                 />

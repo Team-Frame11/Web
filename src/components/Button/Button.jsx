@@ -25,8 +25,8 @@ const Button = ({
             : arrowDirection;
 
     const getColorClass = () => {
-        if (color === "#D9D9D9") {
-            return "bg-[#D9D9D9] hover:bg-[#C9C9C9]";
+        if (color === "#CDCDCD") {
+            return "bg-[#CDCDCD] hover:bg-[#BEBEBE]";
         }
         if (color === "#FF8D1B") {
             return "bg-[#FF8D1B] hover:bg-[#FF9F13]";
@@ -38,7 +38,6 @@ const Button = ({
     };
 
     const handleNext = () => {
-        // 문항에 답변이 선택되었는지 확인 (0값도 유효한 선택지이므로 null/undefined만 체크)
         const isNotSelected =
             currentQuestion &&
             answers &&
@@ -75,7 +74,7 @@ const Button = ({
             type={type}
             onClick={handleClick}
             disabled={disabled}
-            className={`w-50 h-15 ${getColorClass()} disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-[10px] cursor-pointer transition-colors ${className}`}
+            className={`w-50 h-15 ${getColorClass()} disabled:cursor-not-allowed text-white rounded-[10px]transition-colors ${className}`}
         >
             <div className="flex gap-4 justify-center items-center">
                 {hasArrow && direction === "left" && (

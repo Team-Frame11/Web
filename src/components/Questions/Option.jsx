@@ -13,7 +13,7 @@ export const OptionItem = ({
             onClick={!disabled ? onClick : undefined}
             className={`w-120 h-16.25 rounded-[10px] border-2 flex items-center justify-between px-6 cursor-pointer select-none transition-all duration-150 ${
                 selected
-                    ? "bg-[#FFDDC3] border-[#FF8D1B]"
+                    ? "bg-[#FFDDC3] border-[#FF8D1B]"   
                     : "bg-F4F4F4 border-white "
             } ${disabled ? "opacity-50 cursor-not-allowed" : ""} ${className}`}
         >
@@ -30,12 +30,9 @@ export const OptionItem = ({
 
 const Option = ({
     options,
-    multiple = false,
     selected: controlledSelected,
     onChange,
-
     text,
-    selected: singleSelected,
     onClick,
     disabled = false,
     className = "",
@@ -46,7 +43,6 @@ const Option = ({
         return (
             <OptionItem
                 text={text}
-                selected={singleSelected}
                 onClick={onClick}
                 disabled={disabled}
                 className={className}
@@ -54,9 +50,7 @@ const Option = ({
         );
     }
 
-    const [internalSelected, setInternalSelected] = useState(
-        multiple ? [] : null
-    );
+    const [internalSelected, setInternalSelected] = useState();
 
     const isControlled = controlledSelected !== undefined;
     const currentSelected = isControlled ? controlledSelected : internalSelected;
@@ -72,27 +66,11 @@ const Option = ({
     };
 
     const checkIsSelected = (value) => {
-        if (multiple) {
-            return Array.isArray(currentSelected) && currentSelected.includes(value);
-        }
         return currentSelected === value;
     };
 
     const handleSelect = (value) => {
-        let nextSelected;
-
-        if (multiple) {
-            const list = Array.isArray(currentSelected) ? [...currentSelected] : [];
-            const index = list.indexOf(value);
-            if (index > -1) {
-                list.splice(index, 1);
-            } else {
-                list.push(value);
-            }
-            nextSelected = list;
-        } else {
-            nextSelected = value;
-        }
+        let nextSelected = value;
 
         if (!isControlled) {
             setInternalSelected(nextSelected);
