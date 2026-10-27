@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { logout as logoutApi } from "../api/authApi";
+import { changePassword, logout as logoutApi } from "../api/authApi";
 import { useAuth } from "../auth/AuthContext";
 
 function Profile({ onSave }) {
   const navigate = useNavigate();
   const { user, isLoggedIn, isAuthLoading, logout } = useAuth();
   const imageInputRef = useRef(null);
+  const passwordRequestRef = useRef(false);
   const [profileImage, setProfileImage] = useState("");
   const [profileOverrides, setProfileOverrides] = useState({});
   const [activeField, setActiveField] = useState("");
@@ -18,15 +19,18 @@ function Profile({ onSave }) {
     email: user?.email ?? "",
   };
   const [passwordOpen, setPasswordOpen] = useState(false);
+  const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [passwordConfirmation, setPasswordConfirmation] = useState("");
+  const [passwordPending, setPasswordPending] = useState(false);
+  const [passwordFeedback, setPasswordFeedback] = useState(null);
   const [pending, setPending] = useState(false);
   const [logoutPending, setLogoutPending] = useState(false);
   const [logoutMessage, setLogoutMessage] = useState("");
   const [message, setMessage] = useState("");
-  const busy = pending || logoutPending;
+  const busy = pending || logoutPending || passwordPending;
   const hasChanges =
-    profile.name !== originalName || Boolean(newPassword) || Boolean(profileImage);
+    profile.name !== originalName || Boolean(profileImage);
 
   // 선택한 미리보기 이미지 URL은 교체되거나 페이지를 나갈 때 해제합니다.
   useEffect(() => {
@@ -51,9 +55,6 @@ function Profile({ onSave }) {
 
   function handleCancel() {
     setProfileOverrides({});
-    setPasswordOpen(false);
-    setNewPassword("");
-    setPasswordConfirmation("");
     setProfileImage("");
     setActiveField("");
     if (imageInputRef.current) imageInputRef.current.value = "";
@@ -67,14 +68,6 @@ function Profile({ onSave }) {
       setMessage("이름을 2~20자로 입력해 주세요.");
       return;
     }
-    if (newPassword && !/^(?=.*[A-Za-z])(?=.*\d)(?=.*[^A-Za-z0-9\s])\S{8,20}$/.test(newPassword)) {
-      setMessage("비밀번호는 영문, 숫자, 특수문자를 포함한 8~20자로 입력해 주세요.");
-      return;
-    }
-    if (newPassword !== passwordConfirmation) {
-      setMessage("새 비밀번호와 비밀번호 확인이 일치하지 않습니다.");
-      return;
-    }
     if (!onSave) {
       setMessage("프로필 수정 API가 연결되면 저장할 수 있습니다.");
       return;
@@ -82,13 +75,8 @@ function Profile({ onSave }) {
 
     setPending(true);
     try {
-      // 기존 비밀번호·해시는 사용하지 않고 사용자가 입력한 새 비밀번호만 전달합니다.
       const changes = { ...profile, name: profile.name.trim() };
-      if (newPassword) changes.password = newPassword;
       await onSave(changes);
-      setNewPassword("");
-      setPasswordConfirmation("");
-      setPasswordOpen(false);
       setMessage("프로필을 저장했습니다.");
     } catch (error) {
       setMessage(
@@ -96,6 +84,65 @@ function Profile({ onSave }) {
       );
     } finally {
       setPending(false);
+    }
+  }
+
+  function togglePasswordForm() {
+    if (busy) return;
+    setPasswordOpen((open) => !open);
+    setCurrentPassword("");
+    setNewPassword("");
+    setPasswordConfirmation("");
+    setPasswordFeedback(null);
+    setActiveField("");
+  }
+
+  async function handlePasswordSubmit(event) {
+    event.preventDefault();
+    if (busy || passwordRequestRef.current) return;
+
+    let validationMessage = "";
+    if (!currentPassword || /\s/u.test(currentPassword)) {
+      validationMessage = "현재 비밀번호를 공백 없이 입력해 주세요.";
+    } else if (!newPassword || /\s/u.test(newPassword)) {
+      validationMessage = "새 비밀번호를 공백 없이 입력해 주세요.";
+    } else if (newPassword.length < 8 || newPassword.length > 72) {
+      validationMessage = "새 비밀번호는 8~72자로 입력해 주세요.";
+    } else if (new TextEncoder().encode(newPassword).length > 72) {
+      validationMessage = "새 비밀번호는 UTF-8 기준 72바이트 이하여야 합니다.";
+    } else if (newPassword !== passwordConfirmation) {
+      validationMessage = "새 비밀번호와 비밀번호 확인이 일치하지 않습니다.";
+    }
+    if (validationMessage) {
+      setPasswordFeedback({ type: "error", message: validationMessage });
+      return;
+    }
+
+    passwordRequestRef.current = true;
+    setPasswordPending(true);
+    setPasswordFeedback(null);
+    try {
+      // 요청 규격에 따라 현재 비밀번호는 password로 보내고, 확인 입력값은 보내지 않습니다.
+      const result = await changePassword({ password: currentPassword, newPassword });
+      setCurrentPassword("");
+      setNewPassword("");
+      setPasswordConfirmation("");
+      setPasswordOpen(false);
+      setPasswordFeedback({
+        type: "success",
+        message: typeof result?.message === "string" ? result.message : "비밀번호가 변경되었습니다.",
+      });
+    } catch (error) {
+      setPasswordFeedback({
+        type: "error",
+        message: error.response?.data?.message ||
+          (error.response?.status === 401
+            ? "로그인 상태를 확인할 수 없습니다. 다시 로그인해 주세요."
+            : "비밀번호를 변경하지 못했습니다. 잠시 후 다시 시도해 주세요."),
+      });
+    } finally {
+      passwordRequestRef.current = false;
+      setPasswordPending(false);
     }
   }
 
@@ -131,7 +178,7 @@ function Profile({ onSave }) {
 
   return (
     <main className="min-h-[70vh] bg-white px-4 py-10 text-[#333] sm:px-8 sm:py-14 lg:px-14 lg:py-16 2xl:px-20">
-      <form onSubmit={handleSubmit} className="mx-auto w-full max-w-[88rem]">
+      <div className="mx-auto w-full max-w-[88rem]">
         <div className="mb-8 flex items-center justify-between gap-4">
           <h1 className="border-l-4 border-orange-500 pl-4 text-2xl font-semibold sm:text-3xl">
             프로필 변경
@@ -182,6 +229,7 @@ function Profile({ onSave }) {
           <div className="flex flex-col justify-between space-y-6 md:space-y-0">
             <ProfileField
               id="profile-name"
+              form="profile-details-form"
               label="이름"
               value={profile.name}
               onChange={(event) =>
@@ -201,6 +249,7 @@ function Profile({ onSave }) {
 
             <ProfileField
               id="profile-username"
+              form="profile-details-form"
               label="아이디"
               value={profile.username}
               placeholder="아이디 정보 없음"
@@ -211,6 +260,7 @@ function Profile({ onSave }) {
 
             <ProfileField
               id="profile-email"
+              form="profile-details-form"
               label="이메일"
               value={profile.email}
               placeholder="이메일 정보 없음"
@@ -224,17 +274,25 @@ function Profile({ onSave }) {
                 disabled={busy}
                 aria-expanded={passwordOpen}
                 aria-controls="profile-password-fields"
-                onClick={() => {
-                  setPasswordOpen((open) => !open);
-                  setNewPassword("");
-                  setPasswordConfirmation("");
-                  setMessage("");
-                }}
+                onClick={togglePasswordForm}
                 className="rounded-lg border border-gray-300 px-5 py-3 text-base font-medium text-gray-700 transition hover:border-orange-400 hover:text-orange-500 disabled:opacity-50"
               >{passwordOpen ? "비밀번호 변경 취소" : "비밀번호 변경"}</button>
               {passwordOpen && (
-                <div id="profile-password-fields" className="mt-6 space-y-5">
-                  <p className="text-sm text-gray-500">영문, 숫자, 특수문자를 포함한 8~20자로 입력해 주세요.</p>
+                <form id="profile-password-fields" onSubmit={handlePasswordSubmit} aria-busy={passwordPending} className="mt-6 space-y-5">
+                  <p className="text-sm text-gray-500">새 비밀번호는 공백 없이 8~72자, UTF-8 기준 72바이트 이하로 입력해 주세요.</p>
+                  <ProfileField
+                    id="profile-current-password"
+                    label="현재 비밀번호"
+                    type="password"
+                    value={currentPassword}
+                    onChange={(event) => setCurrentPassword(event.target.value)}
+                    autoComplete="current-password"
+                    editable={!busy}
+                    active={activeField === "currentPassword"}
+                    onFocus={() => setActiveField("currentPassword")}
+                    onBlur={() => setActiveField("")}
+                    onValueChange={() => setPasswordFeedback(null)}
+                  />
                   <ProfileField
                     id="profile-new-password"
                     label="새 비밀번호"
@@ -242,12 +300,12 @@ function Profile({ onSave }) {
                     value={newPassword}
                     onChange={(event) => setNewPassword(event.target.value)}
                     autoComplete="new-password"
-                    maxLength={20}
+                    maxLength={72}
                     editable={!busy}
                     active={activeField === "newPassword"}
                     onFocus={() => setActiveField("newPassword")}
                     onBlur={() => setActiveField("")}
-                    onValueChange={() => setMessage("")}
+                    onValueChange={() => setPasswordFeedback(null)}
                   />
                   <ProfileField
                     id="profile-password-confirmation"
@@ -256,20 +314,30 @@ function Profile({ onSave }) {
                     value={passwordConfirmation}
                     onChange={(event) => setPasswordConfirmation(event.target.value)}
                     autoComplete="new-password"
-                    maxLength={20}
+                    maxLength={72}
                     editable={!busy}
                     active={activeField === "passwordConfirmation"}
                     onFocus={() => setActiveField("passwordConfirmation")}
                     onBlur={() => setActiveField("")}
-                    onValueChange={() => setMessage("")}
+                    onValueChange={() => setPasswordFeedback(null)}
                   />
-                </div>
+                  <button type="submit" disabled={busy} className="rounded-lg bg-[#ffad36] px-5 py-3 text-sm font-semibold text-white transition hover:bg-orange-500 disabled:cursor-wait disabled:opacity-50">
+                    {passwordPending ? "변경 중…" : "비밀번호 변경 저장"}
+                  </button>
+                </form>
+              )}
+              {passwordFeedback && (
+                <p role={passwordFeedback.type === "error" ? "alert" : "status"} className={`mt-4 text-sm ${passwordFeedback.type === "error" ? "text-red-600" : "text-green-700"}`}>
+                  {passwordFeedback.message}
+                </p>
               )}
             </div>
           </div>
         </div>
 
-        <div
+        <form
+          id="profile-details-form"
+          onSubmit={handleSubmit}
           aria-hidden={!hasChanges}
           inert={!hasChanges}
           className={`mx-auto w-full overflow-hidden transition-all duration-300 ease-out motion-reduce:transition-none ${hasChanges ? "mt-10 max-h-40 translate-y-0 opacity-100" : "mt-0 max-h-0 -translate-y-3 opacity-0"}`}
@@ -296,14 +364,15 @@ function Profile({ onSave }) {
               </button>
             </div>
           </div>
-        </div>
-      </form>
+        </form>
+      </div>
     </main>
   );
 }
 
 function ProfileField({
   id,
+  form,
   label,
   value,
   placeholder,
@@ -322,6 +391,7 @@ function ProfileField({
     <div className="relative h-20">
       <input
         id={id}
+        form={form}
         type={type}
         value={value}
         onChange={onChange}
