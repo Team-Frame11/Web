@@ -1,7 +1,7 @@
 import {useState} from "react";
 import Questions from "../../components/Questions/Questions.jsx";
 import Popup from "../../components/Popup/Popup.jsx";
-import surveyData from "./surveyData.js";
+import surveyData from "../../mock/surveyData.js";
 import Button from "../../components/Button/Button.jsx";
 import { createAssessment } from "../../api/assessmentApi.js";
 
