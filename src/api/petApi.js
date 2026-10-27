@@ -1,20 +1,85 @@
-import { pets, shelters } from "../mocks/data";
+import client from "./client";
+import { pets } from "../mocks/data";
+import { shelters } from "../mocks/shelters";
+
+const TYPE_MAP = { all: undefined, dog: "개", cat: "고양이", etc: "기타축종" };
+
+const STATUS_MESSAGES = {
+    400: "요청 값을 확인해 주세요.",
+    401: "로그인이 필요해요. 다시 로그인해 주세요.",
+    403: "접근 권한이 없어요.",
+    404: "정보를 찾을 수 없어요.",
+    500: "서버에 문제가 생겼어요. 잠시 후 다시 시도해 주세요.",
+};
+
+const INVALID_RESPONSE = "서버 응답 형식이 올바르지 않아요. 서버 주소와 프록시 설정을 확인해 주세요.";
+
+const breedName = (breed) => breed.replace(/^\[.*?\]\s*/, "");
+
+const toSummary = (a) => ({
+    id: a.animalId,
+    name: a.type,
+    breed: breedName(a.breed),
+    thumbnail: a.photoUrl,
+    type: a.type,
+    gender: a.gender,
+    age: a.age,
+    weight: a.weight,
+    center: a.center,
+    noticeNumber: a.noticeNumber,
+});
+
+const findShelter = (center) => {
+    const s = shelters.find((x) => x.name === center);
+    return s ? { id: s.id, name: s.name, logo: s.logo } : null;
+};
+
+const toDetail = (a) => ({
+    ...toSummary(a),
+    shelter: findShelter(a.center),
+    images: [a.photoUrl],
+    color: a.color,
+    foundPlace: a.location,
+    jurisdiction: a.organ,
+    neutered: a.neutering ? "O" : "X",
+    contact: a.centerNumber,
+    vaccinated: `심장사상충 ${a.heart} · 파보 ${a.parvo} · 코로나 ${a.corona} · 홍역 ${a.canine}`,
+});
+
+const request = async (promise) => {
+    try {
+        const res = await promise;
+        return res.data;
+    } catch (e) {
+        const status = e.response?.status;
+        const message = status
+            ? e.response.data?.message ?? STATUS_MESSAGES[status] ?? "요청에 실패했어요."
+            : "서버에 연결할 수 없어요. 서버가 켜져 있는지 확인해 주세요.";
+        const err = new Error(message);
+        err.status = status;
+        throw err;
+    }
+};
+
+export const fetchPets = async ({ species = "all", page = 1, size = 12 } = {}) => {
+    const data = await request(
+        client.get("/v1/animals", { params: { page, size, type: TYPE_MAP[species] } })
+    );
+    if (!Array.isArray(data?.items)) throw new Error(INVALID_RESPONSE);
+    return { ...data, items: data.items.map(toSummary) };
+};
+
+export const fetchPet = async (id) => {
+    const data = await request(client.get(`/v1/animals/${id}`));
+    if (!data || typeof data !== "object" || data.animalId === undefined) throw new Error(INVALID_RESPONSE);
+    return toDetail(data);
+};
 
 const wait = (v) => new Promise((r) => setTimeout(() => r(v), 200));
 const paginate = (list, page, size) => ({
     items: list.slice((page - 1) * size, page * size),
     totalPages: Math.max(1, Math.ceil(list.length / size)),
 });
-
-export const fetchPets = ({ species = "all", page = 1 } = {}) =>
-    wait(paginate(species === "all" ? pets : pets.filter((p) => p.species === species), page, 12));
-
-export const fetchPet = (id) => {
-    const pet = pets.find((p) => p.id === Number(id));
-    if (!pet) return Promise.reject(new Error("동물을 찾을 수 없어요."));
-    const { id: sid, name, logo } = shelters.find((s) => s.id === pet.shelterId);
-    return wait({ ...pet, shelter: { id: sid, name, logo } });
-};
 
 export const fetchShelters = () => wait(shelters);
 
