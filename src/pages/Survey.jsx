@@ -1,7 +1,7 @@
 import { useState } from "react";
-import SurveyScreen from "../../components/Survey/SurveyScreen.jsx";
-import WelcomeSurvey from "../../components/Survey/WelcomeSurvey.jsx";
-import CompleteSurvey from "../../components/Survey/CompleteSurvey.jsx";
+import SurveyScreen from "../components/Survey/SurveyScreen.jsx";
+import WelcomeSurvey from "../components/Survey/WelcomeSurvey.jsx";
+import CompleteSurvey from "../components/Survey/CompleteSurvey.jsx";
 
 const Survey = () => {
     const [surveyData, setSurveyData] = useState({});

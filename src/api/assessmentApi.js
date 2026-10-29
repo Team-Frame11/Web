@@ -2,9 +2,7 @@ import axios from "axios";
 import { tokenStore } from "../auth/tokenStore.js";
 
 const ASSESSMENT_BASE_URL =
-  import.meta.env?.VITE_ASSESSMENT_API_URL ||
-  import.meta.env?.VITE_API_BASE_URL ||
-  "https://snowflake-reputably-dreamland.ngrok-free.dev";
+  import.meta.env?.VITE_ASSESSMENT_API_URL;
 
 const assessmentClient = axios.create({
   baseURL: ASSESSMENT_BASE_URL,
