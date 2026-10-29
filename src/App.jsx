@@ -6,7 +6,7 @@ import AdoptDetail from './pages/AdoptDetail.jsx'
 import ShelterList from './pages/ShelterList.jsx'
 import Header from './components/Header/Header.jsx'
 import Footer from './components/Footer/Footer.jsx'
-import { login as loginApi } from './api/authApi'
+import { login as loginApi, signup as signupApi } from './api/authApi'
 import { useAuth } from './auth/AuthContext'
 
 function App() {
@@ -30,7 +30,7 @@ function App() {
                 <Routes>
                     <Route path="/" element={null} />
                     <Route path="/login" element={<Login onLogin={handleLogin} onSignup={() => navigate('/signup')} />} />
-                    <Route path="/signup" element={<Signup />} />
+                    <Route path="/signup" element={<Signup onSignup={signupApi} />} />
                     <Route path="/adopt" element={<AdoptList />} />
                     <Route path="/adopt/:id" element={<AdoptDetail />} />
                     <Route path="/shelter/:id?" element={<ShelterList />} />
