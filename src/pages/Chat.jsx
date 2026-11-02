@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import Logo from '../assets/ui/Logo.svg'
+import Message from '../components/Message.jsx'
 
 export default function Chat() {
   const navigate = useNavigate()
@@ -11,6 +12,7 @@ export default function Chat() {
   const [isOverlayDismissed, setIsOverlayDismissed] = useState(false)
   const messagesEndRef = useRef(null)
   const inputRef = useRef(null)
+  const isSubmittingRef = useRef(false)
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
@@ -42,7 +44,12 @@ export default function Chat() {
   const handleSendMessage = (e) => {
     e?.preventDefault()
     const trimmed = inputValue.trim()
-    if (!trimmed) return
+    if (!trimmed || isSubmittingRef.current) return
+
+    isSubmittingRef.current = true
+    setTimeout(() => {
+      isSubmittingRef.current = false
+    }, 100)
 
     const userMsg = {
       id: Date.now(),
@@ -67,6 +74,8 @@ export default function Chat() {
 
   const handleKeyDown = (e) => {
     if (e.key === 'Enter' && !e.shiftKey) {
+      // 한글 등 IME 조합 중 Enter 입력 시 마지막 음절(끝 마디) 중복 전송 방지
+      if (e.nativeEvent.isComposing) return
       e.preventDefault()
       handleSendMessage()
     }
@@ -113,35 +122,13 @@ export default function Chat() {
             )}
 
             {messages.map((msg) => (
-              <div
+              <Message
                 key={msg.id}
-                className={`flex items-start gap-3 ${
-                  msg.sender === 'user' ? 'justify-end' : 'justify-start'
-                }`}
-              >
-                {msg.sender === 'ai' && (
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-gray-200 bg-white shadow-xs">
-                    <img src={Logo} alt="잇다" className="h-5 w-auto object-contain" />
-                  </div>
-                )}
-
-                <div
-                  className={`flex flex-col ${
-                    msg.sender === 'user' ? 'items-end' : 'items-start'
-                  }`}
-                >
-                  <div
-                    className={`max-w-md whitespace-pre-wrap rounded-2xl px-4 py-3 text-sm leading-relaxed sm:text-base sm:max-w-lg ${
-                      msg.sender === 'user'
-                        ? 'bg-[#F58342] text-white shadow-xs'
-                        : 'bg-gray-100/90 text-gray-800'
-                    }`}
-                  >
-                    {msg.text}
-                  </div>
-                  <span className="mt-1 px-1 text-[11px] text-gray-400">{msg.time}</span>
-                </div>
-              </div>
+                sender={msg.sender}
+                text={msg.text}
+                time={msg.time}
+                profileImage={msg.profileImage}
+              />
             ))}
             <div ref={messagesEndRef} />
           </div>
