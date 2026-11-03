@@ -1,8 +1,6 @@
 import client from "./client";
 import { tokenStore } from "../auth/tokenStore";
 
-
-
 export async function login(credentials) {
   const { data } = await client.post("/auth/login", credentials, {
     skipAuth: true,
