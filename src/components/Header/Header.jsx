@@ -1,4 +1,3 @@
-
 import { useEffect, useLayoutEffect, useRef, useState, useCallback } from "react";
 import { NavLink, useLocation } from "react-router-dom";
 import logoImg from "../../assets/logo_width.png";
@@ -77,7 +76,6 @@ const Header = () => {
     return (
         <header className="w-full bg-white border-b border-[#f0f0f0] sticky top-0 z-50">
             <div className="w-full h-16 px-6 md:px-10 box-border flex items-center justify-between">
-
                 <NavLink to="/home" className="flex items-center no-underline">
                     <img
                         src={logoImg}
@@ -170,7 +168,6 @@ const Header = () => {
 
             {mobileMenuOpen && (
                 <div className="md:hidden absolute top-16 left-0 w-full bg-white border-b border-[#f0f0f0] shadow-lg px-6 py-6 flex flex-col gap-5 transition-all">
-
                     {isLoggedIn && (
                         <NavLink
                             to="/profile"
