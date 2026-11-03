@@ -1,5 +1,4 @@
 import client from "./client";
-import { pets } from "../mocks/data";
 import { shelters } from "../mocks/shelters";
 
 const TYPE_MAP = { all: undefined, dog: "개", cat: "고양이", etc: "기타축종" };
@@ -14,7 +13,19 @@ const STATUS_MESSAGES = {
 
 const INVALID_RESPONSE = "서버 응답 형식이 올바르지 않아요. 서버 주소와 프록시 설정을 확인해 주세요.";
 
-const breedName = (breed) => breed.replace(/^\[.*?\]\s*/, "");
+const breedName = (breed) => (breed ?? "").replace(/^\[.*?\]\s*/, "");
+
+const vaccineText = (a) => {
+    const items = [
+        ["심장사상충", a.heart],
+        ["파보", a.parvo],
+        ["코로나", a.corona],
+        ["홍역", a.canine],
+    ]
+        .filter(([, v]) => v !== undefined && v !== null && v !== "")
+        .map(([k, v]) => `${k} ${v}`);
+    return items.length ? items.join(" · ") : "정보 없음";
+};
 
 const toSummary = (a) => ({
     id: a.animalId,
@@ -27,6 +38,8 @@ const toSummary = (a) => ({
     weight: a.weight,
     center: a.center,
     noticeNumber: a.noticeNumber,
+    foundPlace: a.location,
+    state: a.state,
 });
 
 const findShelter = (center) => {
@@ -37,13 +50,13 @@ const findShelter = (center) => {
 const toDetail = (a) => ({
     ...toSummary(a),
     shelter: findShelter(a.center),
-    images: [a.photoUrl],
+    images: a.photoUrl ? [a.photoUrl] : [],
     color: a.color,
     foundPlace: a.location,
     jurisdiction: a.organ,
     neutered: a.neutering ? "O" : "X",
     contact: a.centerNumber,
-    vaccinated: `심장사상충 ${a.heart} · 파보 ${a.parvo} · 코로나 ${a.corona} · 홍역 ${a.canine}`,
+    vaccinated: vaccineText(a),
 });
 
 const request = async (promise) => {
@@ -66,7 +79,10 @@ export const fetchPets = async ({ species = "all", page = 1, size = 12 } = {}) =
         client.get("/v1/animals", { params: { page, size, type: TYPE_MAP[species] } })
     );
     if (!Array.isArray(data?.items)) throw new Error(INVALID_RESPONSE);
-    return { ...data, items: data.items.map(toSummary) };
+    return {
+        items: data.items.map(toSummary),
+        totalPages: Math.max(1, data.totalPages ?? 1),
+    };
 };
 
 export const fetchPet = async (id) => {
@@ -76,10 +92,6 @@ export const fetchPet = async (id) => {
 };
 
 const wait = (v) => new Promise((r) => setTimeout(() => r(v), 200));
-const paginate = (list, page, size) => ({
-    items: list.slice((page - 1) * size, page * size),
-    totalPages: Math.max(1, Math.ceil(list.length / size)),
-});
 
 export const fetchShelters = () => wait(shelters);
 
@@ -88,5 +100,4 @@ export const fetchShelter = (id) => {
     return s ? wait(s) : Promise.reject(new Error("보호소를 찾을 수 없어요."));
 };
 
-export const fetchShelterPets = (shelterId, page = 1) =>
-    wait(paginate(pets.filter((p) => p.shelterId === Number(shelterId)), page, 3));
+export const fetchShelterPets = () => Promise.resolve({ items: [], totalPages: 1 });
