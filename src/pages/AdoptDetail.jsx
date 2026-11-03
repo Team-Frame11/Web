@@ -5,7 +5,8 @@ import ImageCarousel from "../components/ImageCarousel/ImageCarousel";
 import SafeImage from "../components/SafeImage/SafeImage";
 import useFetch from "../hooks/useFetch";
 import { fetchPet } from "../api/petApi";
-import { noticePeriod, petSummary } from "../utils/formatPet";
+import { petSummary } from "../utils/formatPet";
+import defaultLogo from "../assets/shelter-default.png";
 
 const AdoptDetail = () => {
     const { id } = useParams();
@@ -16,16 +17,28 @@ const AdoptDetail = () => {
 
     if (loading) return <p className="py-40 text-center text-sm text-gray-500">불러오는 중...</p>;
     if (error) return <p className="py-40 text-center text-sm text-gray-500">{error.message}</p>;
+    if (!pet) return null;
 
     const rows = [
-        ["공고기간", noticePeriod(pet)],
+        ["공고번호", pet.noticeNumber],
         ["발견장소", pet.foundPlace],
         ["관할기관", pet.jurisdiction],
-        ["특이사항", pet.note],
+        ["색상", pet.color],
         ["접종유무", pet.vaccinated],
         ["중성화", pet.neutered],
-        ["입양문의", pet.contact],
+        ["입양문의", `${pet.center} ${pet.contact}`],
     ];
+
+    const shelterHeader = (
+        <>
+            <SafeImage
+                src={pet.shelter?.logo ?? defaultLogo}
+                alt=""
+                className="h-[52px] w-[52px] rounded-full border border-gray-800 object-cover"
+            />
+            <span>{pet.center}</span>
+        </>
+    );
 
     return (
         <div className="mx-auto flex max-w-[1100px] flex-col items-center justify-center gap-16 px-6 pt-12 pb-40 lg:flex-row lg:pt-[120px]">
@@ -36,14 +49,17 @@ const AdoptDetail = () => {
             />
 
             <section>
-                <button
-                    type="button"
-                    onClick={() => setShelterOpen(true)}
-                    className="flex cursor-pointer items-center gap-3.5 text-xl"
-                >
-                    <SafeImage src={pet.shelter.logo} alt="" className="h-[52px] w-[52px] rounded-full border border-gray-800 object-cover" />
-                    <span>{pet.shelter.name}</span>
-                </button>
+                {pet.shelter ? (
+                    <button
+                        type="button"
+                        onClick={() => setShelterOpen(true)}
+                        className="flex cursor-pointer items-center gap-3.5 text-xl"
+                    >
+                        {shelterHeader}
+                    </button>
+                ) : (
+                    <div className="flex items-center gap-3.5 text-xl">{shelterHeader}</div>
+                )}
                 <h1 className="mt-5 mb-1.5 text-4xl font-bold">{pet.name}</h1>
                 <p className="mb-5 text-xs">{petSummary(pet)}</p>
                 <dl className="grid gap-2">
@@ -55,7 +71,7 @@ const AdoptDetail = () => {
                     ))}
                 </dl>
             </section>
-            {shelterOpen && <ShelterModal shelterId={pet.shelter.id} onClose={() => setShelterOpen(false)} />}
+            {shelterOpen && pet.shelter && <ShelterModal shelterId={pet.shelter.id} onClose={() => setShelterOpen(false)} />}
         </div>
     );
 };
