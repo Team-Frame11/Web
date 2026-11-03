@@ -1,11 +1,8 @@
 import axios from "axios";
 import { tokenStore } from "../auth/tokenStore.js";
 
-const ASSESSMENT_BASE_URL =
-  import.meta.env?.VITE_ASSESSMENT_API_URL;
-
 const assessmentClient = axios.create({
-  baseURL: ASSESSMENT_BASE_URL,
+  baseURL: import.meta.env.VITE_API_BASE_URL,
   headers: {
     "Content-Type": "application/json",
     "ngrok-skip-browser-warning": "69420",
