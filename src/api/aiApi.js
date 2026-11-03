@@ -1,12 +1,7 @@
 import axios from "axios";
 
-const AI_URL = (
-  import.meta.env.VITE_API_AI_URL ||
-  "https://snowflake-reputably-dreamland.ngrok-free.dev/api/v1/ai"
-).replace(/\/+$/, "");
-
 const aiClient = axios.create({
-  baseURL: AI_URL,
+  baseURL: import.meta.env.VITE_API_AI_URL,
   withCredentials: false,
   timeout: 60000,
   headers: {

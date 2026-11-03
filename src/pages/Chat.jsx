@@ -1,12 +1,77 @@
 import { useState, useRef, useEffect } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useLocation } from 'react-router-dom'
+import Arrow from "../../public/"
 import Logo from '../assets/ui/Logo.svg'
 import Message from '../components/Message.jsx'
+import aiApi from '../api/aiApi.js'
+
+function parseVerdictText(rawVerdict) {
+  if (!rawVerdict || typeof rawVerdict !== 'string') return ''
+  const trimmed = rawVerdict.trim()
+  if (trimmed.startsWith('{')) {
+    try {
+      const parsed = JSON.parse(trimmed)
+      if (typeof parsed?.total_verdict === 'string') {
+        return parsed.total_verdict
+      }
+    } catch {
+    }
+  }
+  return trimmed
+}
+
+function formatGenderLabel(gender) {
+  const genderMap = {
+    male: '수컷',
+    female: '암컷',
+    neutering: '중성화',
+  }
+  return genderMap[gender] || gender || '-'
+}
+
+function formatResultMessage(result) {
+  if (!result) return '면접 결과를 불러오지 못했습니다.'
+
+  const verdict = parseVerdictText(result.total_verdict)
+  const details = []
+
+  if (result.recommendation) {
+    details.push(`• 추천 견종: ${result.recommendation}`)
+  }
+  if (result.gender) {
+    details.push(`• 추천 성별: ${formatGenderLabel(result.gender)}`)
+  }
+  if (result.min_age !== undefined && result.max_age !== undefined) {
+    details.push(`• 추천 나이: ${result.min_age}세 ~ ${result.max_age}세`)
+  }
+  if (result.min_weight !== undefined && result.max_weight !== undefined) {
+    details.push(`• 추천 체중: ${result.min_weight}kg ~ ${result.max_weight}kg`)
+  }
+
+  return [verdict, details.length > 0 ? `[추천 반려견 정보]\n${details.join('\n')}` : '']
+    .filter(Boolean)
+    .join('\n\n')
+}
 
 export default function Chat() {
   const navigate = useNavigate()
+  const location = useLocation()
+
+  const searchParams = new URLSearchParams(location.search)
+  const initialAssessmentId =
+    location.state?.assessment_id ||
+    location.state?.assessmentId ||
+    searchParams.get('assessment_id') ||
+    sessionStorage.getItem('assessment_id') ||
+    '3e95a6ff-87cc-4bf4-aa02-4edb97e19a7b'
+
+  const [assessmentId, setAssessmentId] = useState(initialAssessmentId)
   const [messages, setMessages] = useState([])
+  const [previousTurns, setPreviousTurns] = useState([])
+  const [currentQuestion, setCurrentQuestion] = useState(null)
+  const [isInterviewEnded, setIsInterviewEnded] = useState(false)
   const [inputValue, setInputValue] = useState('')
+  const [isLoading, setIsLoading] = useState(false)
   const [isExamStarted, setIsExamStarted] = useState(false)
   const [isFadingOut, setIsFadingOut] = useState(false)
   const [isOverlayDismissed, setIsOverlayDismissed] = useState(false)
@@ -14,37 +79,129 @@ export default function Chat() {
   const inputRef = useRef(null)
   const isSubmittingRef = useRef(false)
 
+  const getCurrentTime = () =>
+    new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
   }
 
   useEffect(() => {
     scrollToBottom()
-  }, [messages])
+  }, [messages, isLoading])
+
+  const fetchAndAppendInterviewResult = async (targetAssessmentId) => {
+    try {
+      const result = await aiApi.getInterviewResult(targetAssessmentId)
+      sessionStorage.setItem('interview_result', JSON.stringify(result))
+
+      const resultMsg = {
+        id: Date.now() + 2,
+        sender: 'ai',
+        text: formatResultMessage(result),
+        time: getCurrentTime(),
+      }
+      setMessages((prev) => [...prev, resultMsg])
+    } catch (resultErr) {
+      console.error('면접 결과 조회 실패:', resultErr)
+      const resultErrorMsg = {
+        id: Date.now() + 2,
+        sender: 'ai',
+        text: '면접 결과를 불러오는 중 문제가 발생했습니다. 잠시 후 다시 시도해 주세요.',
+        time: getCurrentTime(),
+      }
+      setMessages((prev) => [...prev, resultErrorMsg])
+    }
+  }
 
   const handleStartExam = () => {
     setIsFadingOut(true)
-    setTimeout(() => {
+    setTimeout(async () => {
       setIsExamStarted(true)
       setIsOverlayDismissed(true)
-      setMessages([
-        {
-          id: 1,
-          sender: 'ai',
-          text: '안녕하세요! 잇다 AI 검사를 시작하겠습니다.\n반려동물에 대해 편안하게 이야기해 주세요.',
-          time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-        },
-      ])
-      setTimeout(() => {
-        inputRef.current?.focus()
-      }, 100)
+      setIsLoading(true)
+
+      try {
+        const res = await aiApi.getFirstQuestion({
+          assessment_id: assessmentId,
+          answers: location.state?.answers,
+          profile: location.state?.profile,
+        })
+
+        const activeId = res?.assessment_id || assessmentId
+        if (res?.assessment_id) {
+          setAssessmentId(res.assessment_id)
+        }
+
+        if (res?.end && !res?.question) {
+          setIsInterviewEnded(true)
+          setMessages([
+            {
+              id: Date.now(),
+              sender: 'ai',
+              text: '모든 질문이 완료되었습니다! 최종 면접 결과를 불러오고 있습니다...',
+              time: getCurrentTime(),
+            },
+          ])
+          await fetchAndAppendInterviewResult(activeId)
+          return
+        }
+
+        const firstQuestionText =
+          res?.question ||
+          '안녕하세요! 잇다 AI 검사를 시작하겠습니다.\n반려동물에 대해 편안하게 이야기해 주세요.'
+
+        setCurrentQuestion(firstQuestionText)
+        setMessages([
+          {
+            id: Date.now(),
+            sender: 'ai',
+            text: firstQuestionText,
+            time: getCurrentTime(),
+          },
+        ])
+      } catch (err) {
+        console.error('첫 번째 질문 로드 실패:', err)
+        const detail = err?.response?.data?.detail
+
+        if (
+          err?.response?.status === 400 &&
+          typeof detail === 'string' &&
+          detail.includes('면접이 이미 끝났습니다')
+        ) {
+          setIsInterviewEnded(true)
+          setMessages([
+            {
+              id: Date.now(),
+              sender: 'ai',
+              text: '이미 완료된 면접입니다. 최종 면접 결과를 불러옵니다...',
+              time: getCurrentTime(),
+            },
+          ])
+          await fetchAndAppendInterviewResult(assessmentId)
+        } else {
+          setMessages([
+            {
+              id: Date.now(),
+              sender: 'ai',
+              text: '안녕하세요! 잇다 AI 검사를 시작하겠습니다.\n반려동물에 대해 편안하게 이야기해 주세요.',
+              time: getCurrentTime(),
+            },
+          ])
+        }
+      } finally {
+        setIsLoading(false)
+        setTimeout(() => {
+          inputRef.current?.focus()
+        }, 100)
+      }
     }, 700)
   }
 
-  const handleSendMessage = (e) => {
+  const handleSendMessage = async (e) => {
     e?.preventDefault()
     const trimmed = inputValue.trim()
-    if (!trimmed || isSubmittingRef.current) return
+    if (!trimmed || isSubmittingRef.current || isLoading || isInterviewEnded) return
 
     isSubmittingRef.current = true
     setTimeout(() => {
@@ -55,26 +212,80 @@ export default function Chat() {
       id: Date.now(),
       sender: 'user',
       text: trimmed,
-      time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      time: getCurrentTime(),
     }
 
-    setMessages((prev) => [...prev, userMsg])
-    setInputValue('')
+    const updatedTurns = currentQuestion
+      ? [...previousTurns, { question: currentQuestion, answer: trimmed }]
+      : previousTurns
 
-    setTimeout(() => {
-      const aiReply = {
-        id: Date.now() + 1,
-        sender: 'ai',
-        text: '답변해 주셔서 감사합니다. 검사 진행을 위해 다음 질문을 드릴게요. 평소 식사량이나 활동성에 최근 눈에 띄는 변화가 있었나요?',
-        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+    setMessages((prev) => [...prev, userMsg])
+    setPreviousTurns(updatedTurns)
+    setInputValue('')
+    setIsLoading(true)
+
+    try {
+      const res = await aiApi.getFollowUpQuestion({
+        assessment_id: assessmentId,
+        answer: trimmed,
+        previous_turns: updatedTurns,
+      })
+
+      const activeId = res?.assessment_id || assessmentId
+      if (res?.assessment_id) {
+        setAssessmentId(res.assessment_id)
       }
-      setMessages((prev) => [...prev, aiReply])
-    }, 800)
+
+      if (res?.question) {
+        setCurrentQuestion(res.question)
+        const aiReply = {
+          id: Date.now() + 1,
+          sender: 'ai',
+          text: res.question,
+          time: getCurrentTime(),
+        }
+        setMessages((prev) => [...prev, aiReply])
+      } else if (res?.end) {
+        setIsInterviewEnded(true)
+        const endReply = {
+          id: Date.now() + 1,
+          sender: 'ai',
+          text: '모든 질문이 완료되었습니다! 소중한 답변 감사합니다.\n최종 면접 결과를 분석하고 있습니다...',
+          time: getCurrentTime(),
+        }
+        setMessages((prev) => [...prev, endReply])
+        await fetchAndAppendInterviewResult(activeId)
+      }
+    } catch (err) {
+      console.error('후속 질문 전송 실패:', err)
+      const detail = err?.response?.data?.detail
+
+      if (
+        err?.response?.status === 400 &&
+        typeof detail === 'string' &&
+        detail.includes('면접이 이미 끝났습니다')
+      ) {
+        setIsInterviewEnded(true)
+        await fetchAndAppendInterviewResult(assessmentId)
+      } else {
+        const errorReply = {
+          id: Date.now() + 1,
+          sender: 'ai',
+          text: '답변을 처리하는 중 문제가 발생했습니다. 다시 한 번 말씀해 주시겠어요?',
+          time: getCurrentTime(),
+        }
+        setMessages((prev) => [...prev, errorReply])
+      }
+    } finally {
+      setIsLoading(false)
+      setTimeout(() => {
+        inputRef.current?.focus()
+      }, 100)
+    }
   }
 
   const handleKeyDown = (e) => {
     if (e.key === 'Enter' && !e.shiftKey) {
-      // 한글 등 IME 조합 중 Enter 입력 시 마지막 음절(끝 마디) 중복 전송 방지
       if (e.nativeEvent.isComposing) return
       e.preventDefault()
       handleSendMessage()
@@ -130,6 +341,21 @@ export default function Chat() {
                 profileImage={msg.profileImage}
               />
             ))}
+
+            {isLoading && (
+              <div className="flex items-start gap-3 justify-start">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-gray-200 bg-white shadow-xs">
+                  <img src={Logo} alt="잇다 AI" className="h-5 w-auto object-contain" />
+                </div>
+                <div className="rounded-2xl bg-gray-100/90 px-4 py-3 text-sm text-gray-500">
+                  <span className="inline-flex items-center gap-1">
+                    잇다 AI가 답변을 생각하고 있어요
+                    <span className="animate-pulse">···</span>
+                  </span>
+                </div>
+              </div>
+            )}
+
             <div ref={messagesEndRef} />
           </div>
         </div>
@@ -190,43 +416,29 @@ export default function Chat() {
             value={inputValue}
             onChange={(e) => setInputValue(e.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder="잇다 AI와 검사를 진행하세요"
-            disabled={!isExamStarted && !isOverlayDismissed}
+            placeholder={
+              isInterviewEnded
+                ? 'AI 면접 검사가 완료되었습니다.'
+                : isLoading
+                ? '잇다 AI가 답변을 준비 중입니다...'
+                : '잇다 AI와 검사를 진행하세요'
+            }
+            disabled={(!isExamStarted && !isOverlayDismissed) || isLoading || isInterviewEnded}
             className="flex-1 bg-transparent text-sm text-gray-800 placeholder:text-gray-400 outline-none disabled:cursor-not-allowed sm:text-base"
           />
 
-          {inputValue.trim() ? (
-            <button
-              type="submit"
-              aria-label="전송"
-              className="ml-2 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-[#F58342] text-white transition hover:bg-[#ea732d]"
-            >
-              <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                <line x1="22" y1="2" x2="11" y2="13" />
-                <polygon points="22 2 15 22 11 13 2 9 22 2" />
-              </svg>
-            </button>
-          ) : (
-            <button
-              type="button"
-              aria-label="음성 입력"
-              className="ml-2 p-1 text-gray-400 transition-colors hover:text-gray-600 focus-visible:outline-2 focus-visible:outline-orange-400"
-            >
-              <svg
-                className="h-5 w-5 sm:h-6 sm:w-6"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15a3 3 0 003-3V6a3 3 0 00-6 0v6a3 3 0 003 3z"
-                />
-              </svg>
-            </button>
-          )}
+          <button
+            type="submit"
+            disabled={!inputValue.trim() || isLoading || isInterviewEnded}
+            aria-label="전송"
+            className={`ml-2 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full transition ${
+              inputValue.trim() && !isLoading && !isInterviewEnded
+                ? 'bg-[#F58342] text-white hover:bg-[#ea732d]'
+                : 'bg-[#BFBFBF] text-white cursor-not-allowed opacity-60'
+            }`}
+          >
+
+          </button>
         </form>
       </footer>
     </div>
