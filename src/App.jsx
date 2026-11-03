@@ -1,6 +1,8 @@
-import { Route, Routes, useLocation, useNavigate } from 'react-router-dom'
+import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import Login from './pages/Login.jsx'
 import Signup from './pages/Signup.jsx'
+import Post from './pages/Post.jsx'
+import Profile from './pages/Profile.jsx'
 import AdoptList from './pages/AdoptList.jsx'
 import AdoptDetail from './pages/AdoptDetail.jsx'
 import ShelterList from './pages/ShelterList.jsx'
@@ -17,7 +19,7 @@ function App() {
     async function handleLogin(credentials) {
         const userInfo = await loginApi(credentials);
         login(userInfo);
-        navigate('/');
+        navigate('/home');
     }
 
     const isAuthPage = location.pathname === '/login' || location.pathname === '/signup';
@@ -28,9 +30,13 @@ function App() {
 
             <main className="flex-1">
                 <Routes>
-                    <Route path="/" element={null} />
+                    <Route path="/" element={<Navigate to="/home" replace />} />
+                    <Route path="/home" element={null} />
                     <Route path="/login" element={<Login onLogin={handleLogin} onSignup={() => navigate('/signup')} />} />
                     <Route path="/signup" element={<Signup onSignup={signupApi} />} />
+                    <Route path="/post" element={<Post />} />
+                    <Route path="/post/:id" element={<Post />} />
+                    <Route path="/profile" element={<Profile />} />
                     <Route path="/adopt" element={<AdoptList />} />
                     <Route path="/adopt/:id" element={<AdoptDetail />} />
                     <Route path="/shelter/:id?" element={<ShelterList />} />
