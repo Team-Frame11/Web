@@ -76,7 +76,9 @@ const request = async (promise) => {
 
 export const fetchPets = async ({ species = "all", page = 1, size = 12 } = {}) => {
     const data = await request(
-        client.get("/v1/animals", { params: { page, size, type: TYPE_MAP[species] } })
+        client.get("/api/v1/animals", {
+            params: { page, size, type: TYPE_MAP[species] },
+        })
     );
     if (!Array.isArray(data?.items)) throw new Error(INVALID_RESPONSE);
     return {
@@ -86,7 +88,7 @@ export const fetchPets = async ({ species = "all", page = 1, size = 12 } = {}) =
 };
 
 export const fetchPet = async (id) => {
-    const data = await request(client.get(`/v1/animals/${id}`));
+    const data = await request(client.get(`/api/v1/animals/${id}`));
     if (!data || typeof data !== "object" || data.animalId === undefined) throw new Error(INVALID_RESPONSE);
     return toDetail(data);
 };
