@@ -1,44 +1,59 @@
 import { useEffect, useLayoutEffect, useRef, useState, useCallback } from "react";
 import { NavLink, useLocation } from "react-router-dom";
 import logoImg from "../../assets/logo_width.png";
+import profileImg from "../../assets/profile.png";
+import menuIcon from "../../assets/ui/icon_menu.png";
+import closeIcon from "../../assets/ui/icon_close.png";
+import { useAuth } from "../../auth/AuthContext.jsx";
+import { ProfileDropdown, MobileProfileItems } from "./ProfileMenu.jsx";
 
 const NAV_ITEMS = [
-    { label: "홈", path: "/" },
+    { label: "홈", path: "/home" },
     { label: "입양", path: "/adopt" },
     { label: "보호소", path: "/shelter" },
-    { label: "실종/발견", path: "/lost-found" },
+    { label: "실종/발견", path: "/post" },
 ];
 
-const Header = ({ isLoggedIn = false, userName = "" }) => {
+const Header = () => {
     const location = useLocation();
+    const { user, isLoggedIn, logout } = useAuth();
+
+    const userName = user?.name ?? user?.nickname ?? "";
+    const profileSrc = user?.profileImage ?? user?.profileImageUrl ?? profileImg;
+
     const navRef = useRef(null);
     const itemRefs = useRef([]);
-    const [underlineStyle, setUnderlineStyle] = useState({ left: 0, width: 0, opacity: 0 });
-    const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+    const underlineRef = useRef(null);
+
+    const [menuLocation, setMenuLocation] = useState(null);
+    const mobileMenuOpen = menuLocation === location.pathname;
 
     const activeIndex = NAV_ITEMS.findIndex(item =>
-        item.path === "/" ? location.pathname === "/" : location.pathname.startsWith(item.path)
+        item.path === "/home"
+            ? location.pathname === "/home"
+            : location.pathname.startsWith(item.path)
     );
 
     const updateUnderline = useCallback(() => {
         const navEl = navRef.current;
-        if (!navEl) return;
+        const underline = underlineRef.current;
 
-        if (activeIndex === -1) {
-            setUnderlineStyle(prev => ({ ...prev, opacity: 0 }));
-            return;
-        }
+        if (!navEl || !underline) return;
 
         const activeEl = itemRefs.current[activeIndex];
-        if (!activeEl) return;
+
+        if (activeIndex === -1 || !activeEl) {
+            underline.style.opacity = "0";
+            return;
+        }
 
         const navRect = navEl.getBoundingClientRect();
         const activeRect = activeEl.getBoundingClientRect();
 
-        setUnderlineStyle({
-            left: activeRect.left - navRect.left,
-            width: activeRect.width,
-            opacity: 1,
+        Object.assign(underline.style, {
+            transform: `translateX(${activeRect.left - navRect.left}px)`,
+            width: `${activeRect.width}px`,
+            opacity: "1",
         });
     }, [activeIndex]);
 
@@ -53,22 +68,27 @@ const Header = ({ isLoggedIn = false, userName = "" }) => {
             document.fonts.ready.then(updateUnderline);
         }
 
-        return () => window.removeEventListener("resize", updateUnderline);
+        return () => {
+            window.removeEventListener("resize", updateUnderline);
+        };
     }, [updateUnderline]);
-
-    useEffect(() => {
-        setMobileMenuOpen(false);
-    }, [location.pathname]);
 
     return (
         <header className="w-full bg-white border-b border-[#f0f0f0] sticky top-0 z-50">
-            <div className="w-full h-[64px] px-6 md:px-10 box-border flex items-center justify-between">
-                <NavLink to="/" className="flex items-center no-underline">
-                    <img src={logoImg} alt="잇다" className="h-[42px] md:h-[52px] object-contain" />
+            <div className="w-full h-16 px-6 md:px-10 box-border flex items-center justify-between">
+                <NavLink to="/home" className="flex items-center no-underline">
+                    <img
+                        src={logoImg}
+                        alt="잇다"
+                        className="h-10.5 md:h-13 object-contain"
+                    />
                 </NavLink>
 
                 <div className="hidden md:flex items-center h-full gap-10">
-                    <nav className="relative flex items-center h-full gap-10" ref={navRef}>
+                    <nav
+                        className="relative flex items-center h-full gap-10"
+                        ref={navRef}
+                    >
                         {NAV_ITEMS.map((item, index) => (
                             <NavLink
                                 key={item.path}
@@ -83,43 +103,42 @@ const Header = ({ isLoggedIn = false, userName = "" }) => {
                                             : "text-[#8b8b8b] hover:text-[#4d4d4d]"
                                     }`
                                 }
-                                end={item.path === "/"}
+                                end={item.path === "/home"}
                             >
                                 {item.label}
                             </NavLink>
                         ))}
+
                         <span
-                            className="absolute bottom-3 left-0 h-1 rounded-full bg-[#ff8d1b] transition-all duration-300 ease-in-out"
-                            style={{
-                                transform: `translateX(${underlineStyle.left}px)`,
-                                width: underlineStyle.width,
-                                opacity: underlineStyle.opacity,
-                            }}
+                            ref={underlineRef}
+                            className="absolute bottom-3 left-0 h-1 w-0 rounded-full bg-[#ff8d1b] opacity-0 transition-all duration-300 ease-in-out"
                         />
                     </nav>
 
                     <div className="flex items-center gap-3">
                         {isLoggedIn ? (
                             <div className="flex items-center gap-3">
-                                <span className="text-[15px] font-semibold text-[#1a1a1a]">{userName}님</span>
-                                <div className="w-10 h-10 rounded-full border border-[#dcdcdc] bg-[#f9f9f9] flex items-center justify-center overflow-hidden">
-                                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#a3a3a3" strokeWidth="2">
-                                        <circle cx="12" cy="8" r="4" />
-                                        <path d="M4 20c0-4.4 3.6-8 8-8s8 3.6 8 8" />
-                                    </svg>
-                                </div>
+                                <span className="text-[15px] font-semibold text-[#1a1a1a]">
+                                    {userName}
+                                </span>
+
+                                <ProfileDropdown
+                                    src={profileSrc}
+                                    onLogout={logout}
+                                />
                             </div>
                         ) : (
                             <>
                                 <NavLink
                                     to="/login"
-                                    className="h-[38px] px-7 min-w-[76px] justify-center flex items-center bg-[#ff8d1b] text-white text-sm font-semibold rounded-lg no-underline transition-colors duration-200 hover:bg-[#f07f0d]"
+                                    className="h-9.5 px-7 min-w-19 justify-center flex items-center bg-[#ff8d1b] text-white text-sm font-semibold rounded-lg no-underline transition-colors duration-200 hover:bg-[#f07f0d]"
                                 >
                                     로그인
                                 </NavLink>
+
                                 <NavLink
                                     to="/signup"
-                                    className="h-[38px] px-7 min-w-[88px] justify-center flex items-center bg-[#f2f2f2] text-[#4d4d4d] text-sm font-semibold rounded-lg no-underline transition-colors duration-200 hover:bg-[#e4e4e4]"
+                                    className="h-9.5 px-7 min-w-22 justify-center flex items-center bg-[#f2f2f2] text-[#4d4d4d] text-sm font-semibold rounded-lg no-underline transition-colors duration-200 hover:bg-[#e4e4e4]"
                                 >
                                     회원가입
                                 </NavLink>
@@ -129,37 +148,44 @@ const Header = ({ isLoggedIn = false, userName = "" }) => {
                 </div>
 
                 <button
-                    onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                    type="button"
+                    onClick={() =>
+                        setMenuLocation(
+                            mobileMenuOpen ? null : location.pathname
+                        )
+                    }
+                    aria-expanded={mobileMenuOpen}
                     className="md:hidden flex items-center justify-center p-2 text-[#1a1a1a] focus:outline-none"
                     aria-label="메뉴 열기/닫기"
                 >
-                    {mobileMenuOpen ? (
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                            <line x1="18" y1="6" x2="6" y2="18"></line>
-                            <line x1="6" y1="6" x2="18" y2="18"></line>
-                        </svg>
-                    ) : (
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                            <line x1="3" y1="12" x2="21" y2="12"></line>
-                            <line x1="3" y1="6" x2="21" y2="6"></line>
-                            <line x1="3" y1="18" x2="21" y2="18"></line>
-                        </svg>
-                    )}
+                    <img
+                        src={mobileMenuOpen ? closeIcon : menuIcon}
+                        alt=""
+                        className="w-6 h-6 object-contain"
+                    />
                 </button>
             </div>
 
             {mobileMenuOpen && (
-                <div className="md:hidden absolute top-[64px] left-0 w-full bg-white border-b border-[#f0f0f0] shadow-lg px-6 py-6 flex flex-col gap-5 transition-all">
+                <div className="md:hidden absolute top-16 left-0 w-full bg-white border-b border-[#f0f0f0] shadow-lg px-6 py-6 flex flex-col gap-5 transition-all">
                     {isLoggedIn && (
-                        <div className="flex items-center gap-3 pb-4 border-b border-[#f0f0f0]">
-                            <div className="w-10 h-10 rounded-full border border-[#dcdcdc] bg-[#f9f9f9] flex items-center justify-center overflow-hidden">
-                                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#a3a3a3" strokeWidth="2">
-                                    <circle cx="12" cy="8" r="4" />
-                                    <path d="M4 20c0-4.4 3.6-8 8-8s8 3.6 8 8" />
-                                </svg>
+                        <NavLink
+                            to="/profile"
+                            aria-label="프로필 변경"
+                            className="flex items-center gap-3 border-b border-[#f0f0f0] pb-4 no-underline"
+                        >
+                            <div className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-full border border-[#dcdcdc] bg-[#f9f9f9]">
+                                <img
+                                    src={profileSrc}
+                                    alt="프로필"
+                                    className="w-full h-full object-cover"
+                                />
                             </div>
-                            <span className="text-[16px] font-semibold text-[#1a1a1a]">{userName}님</span>
-                        </div>
+
+                            <span className="text-[16px] font-semibold text-[#1a1a1a]">
+                                {userName || "사용자"}님
+                            </span>
+                        </NavLink>
                     )}
 
                     <nav className="flex flex-col gap-4">
@@ -174,24 +200,30 @@ const Header = ({ isLoggedIn = false, userName = "" }) => {
                                             : "text-[#4d4d4d] hover:text-[#1a1a1a]"
                                     }`
                                 }
-                                end={item.path === "/"}
+                                end={item.path === "/home"}
                             >
                                 {item.label}
                             </NavLink>
                         ))}
                     </nav>
 
-                    {!isLoggedIn && (
+                    {isLoggedIn ? (
+                        <MobileProfileItems
+                            onClose={() => setMenuLocation(null)}
+                            onLogout={logout}
+                        />
+                    ) : (
                         <div className="flex flex-col gap-2.5 pt-2 border-t border-[#f0f0f0]">
                             <NavLink
                                 to="/login"
-                                className="w-full h-[42px] flex items-center justify-center bg-[#ff8d1b] text-white text-sm font-semibold rounded-lg no-underline"
+                                className="w-full h-10.5 flex items-center justify-center bg-[#ff8d1b] text-white text-sm font-semibold rounded-lg no-underline"
                             >
                                 로그인
                             </NavLink>
+
                             <NavLink
                                 to="/signup"
-                                className="w-full h-[42px] flex items-center justify-center bg-[#f2f2f2] text-[#4d4d4d] text-sm font-semibold rounded-lg no-underline"
+                                className="w-full h-10.5 flex items-center justify-center bg-[#f2f2f2] text-[#4d4d4d] text-sm font-semibold rounded-lg no-underline"
                             >
                                 회원가입
                             </NavLink>

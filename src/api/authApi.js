@@ -39,6 +39,12 @@ export async function logout() {
   tokenStore.clear();
 }
 
+// 공통 client가 인증 토큰을 첨부하여 로그인한 사용자의 비밀번호를 변경합니다.
+export async function changePassword({ password, newPassword }) {
+  const { data } = await client.patch("/auth/password", { password, newPassword });
+  return data;
+}
+
 export async function getMe() {
   const { data } = await client.get("/auth/me");
   if (!data || typeof data !== "object" || Array.isArray(data)) {

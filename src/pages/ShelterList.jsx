@@ -18,7 +18,7 @@ const ShelterList = () => {
                 {shelters?.map((s) => (
                     <li key={s.id}>
                         <Link to={`/shelter/${s.id}`} className="flex w-full items-start gap-6 text-left text-inherit no-underline">
-                            <SafeImage src={s.logo} alt={s.name} className="h-[136px] w-[136px] shrink-0 rounded-2xl object-contain" />
+                            <SafeImage src={s.images?.[0]} alt={s.name} className="h-[136px] w-[136px] shrink-0 rounded-2xl object-cover" />
                             <div className="text-sm">
                                 <h3 className="mt-3 mb-2 text-xl font-medium">{s.name}</h3>
                                 <p className="mb-1 text-gray-500">{s.address}</p>
