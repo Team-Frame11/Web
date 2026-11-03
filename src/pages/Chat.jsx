@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
-import Arrow from "../../public/"
+import Arrow from "../assets/ui/arrow.svg"
 import Logo from '../assets/ui/Logo.svg'
 import Message from '../components/Message.jsx'
 import aiApi from '../api/aiApi.js'
@@ -29,10 +29,14 @@ function formatGenderLabel(gender) {
   return genderMap[gender] || gender || '-'
 }
 
-function formatResultMessage(result) {
+function formatVerdictMessage(result) {
   if (!result) return '면접 결과를 불러오지 못했습니다.'
-
   const verdict = parseVerdictText(result.total_verdict)
+  return verdict || '종합 판정 결과를 불러오지 못했습니다.'
+}
+
+function formatStatisticsMessage(result) {
+  if (!result) return ''
   const details = []
 
   if (result.recommendation) {
@@ -48,9 +52,27 @@ function formatResultMessage(result) {
     details.push(`• 추천 체중: ${result.min_weight}kg ~ ${result.max_weight}kg`)
   }
 
-  return [verdict, details.length > 0 ? `[추천 반려견 정보]\n${details.join('\n')}` : '']
-    .filter(Boolean)
-    .join('\n\n')
+  let surveyScoreSection = ''
+  try {
+    const rawScores =
+      sessionStorage.getItem('assessment_score') ||
+      sessionStorage.getItem('assessment_result')
+    if (rawScores) {
+      const parsed = JSON.parse(rawScores)
+      const scores = []
+      if (parsed.neo !== undefined) scores.push(`• 성향(NEO): ${parsed.neo}점`)
+      if (parsed.anger !== undefined) scores.push(`• 감정 조절: ${parsed.anger}점`)
+      if (parsed.pclr !== undefined) scores.push(`• 책임 의식(PCL-R): ${parsed.pclr}점`)
+      if (parsed.pref !== undefined) scores.push(`• 환경 적합도: ${parsed.pref}점`)
+      if (scores.length > 0) {
+        surveyScoreSection = `[설문 평가 점수]\n${scores.join('\n')}\n\n`
+      }
+    }
+  } catch {}
+
+  if (details.length === 0 && !surveyScoreSection) return ''
+
+  return `${surveyScoreSection}[전체 통계 자료]\n${details.join('\n')}`
 }
 
 export default function Chat() {
@@ -95,13 +117,35 @@ export default function Chat() {
       const result = await aiApi.getInterviewResult(targetAssessmentId)
       sessionStorage.setItem('interview_result', JSON.stringify(result))
 
-      const resultMsg = {
-        id: Date.now() + 2,
-        sender: 'ai',
-        text: formatResultMessage(result),
-        time: getCurrentTime(),
+      const verdictText = formatVerdictMessage(result)
+      const statisticsText = formatStatisticsMessage(result)
+      const now = Date.now()
+
+      if (verdictText) {
+        setMessages((prev) => [
+          ...prev,
+          {
+            id: now + 2,
+            sender: 'ai',
+            text: verdictText,
+            time: getCurrentTime(),
+          },
+        ])
       }
-      setMessages((prev) => [...prev, resultMsg])
+
+      if (statisticsText) {
+        setTimeout(() => {
+          setMessages((prev) => [
+            ...prev,
+            {
+              id: now + 3,
+              sender: 'ai',
+              text: statisticsText,
+              time: getCurrentTime(),
+            },
+          ])
+        }, 350)
+      }
     } catch (resultErr) {
       console.error('면접 결과 조회 실패:', resultErr)
       const resultErrorMsg = {
@@ -301,26 +345,6 @@ export default function Chat() {
           </div>
           <span className="text-base font-bold tracking-tight text-gray-900">잇다 AI</span>
         </div>
-
-        <button
-          type="button"
-          onClick={() => navigate(-1)}
-          aria-label="닫기"
-          className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-700"
-        >
-          <svg
-            className="h-5 w-5"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.8"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <line x1="18" y1="6" x2="6" y2="18" />
-            <line x1="6" y1="6" x2="18" y2="18" />
-          </svg>
-        </button>
       </header>
 
       <main className="relative flex flex-1 flex-col overflow-hidden">
@@ -424,7 +448,7 @@ export default function Chat() {
                 : '잇다 AI와 검사를 진행하세요'
             }
             disabled={(!isExamStarted && !isOverlayDismissed) || isLoading || isInterviewEnded}
-            className="flex-1 bg-transparent text-sm text-gray-800 placeholder:text-gray-400 outline-none disabled:cursor-not-allowed sm:text-base"
+            className="flex-1 bg-transparent text-sm text-black placeholder:text-[#8B8B8B] outline-none disabled:cursor-not-allowed sm:text-base"
           />
 
           <button
@@ -437,7 +461,7 @@ export default function Chat() {
                 : 'bg-[#BFBFBF] text-white cursor-not-allowed opacity-60'
             }`}
           >
-
+            <img src={Arrow} alt="" className={"rotate-90 w-1/2"}/>
           </button>
         </form>
       </footer>
