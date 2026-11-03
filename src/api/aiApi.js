@@ -1,6 +1,19 @@
-import client from "./client";
+import axios from "axios";
 
-const AI_URL = import.meta.env.VITE_API_AI_URL
+const AI_URL = (
+  import.meta.env.VITE_API_AI_URL ||
+  "https://snowflake-reputably-dreamland.ngrok-free.dev/api/v1/ai"
+).replace(/\/+$/, "");
+
+const aiClient = axios.create({
+  baseURL: AI_URL,
+  withCredentials: false,
+  timeout: 60000,
+  headers: {
+    "Content-Type": "application/json",
+    "ngrok-skip-browser-warning": "true",
+  },
+});
 
 export async function getFirstQuestion(params) {
   let payload;
@@ -15,15 +28,7 @@ export async function getFirstQuestion(params) {
     };
   }
 
-  const { data } = await client.post(
-    `${AI_URL}/interview/questions/first`,
-    payload,
-    {
-      headers: {
-        "ngrok-skip-browser-warning": "true",
-      },
-    }
-  );
+  const { data } = await aiClient.post("/interview/questions/first", payload);
 
   return data;
 }
@@ -32,14 +37,15 @@ export async function getFollowUpQuestion(arg1, arg2, arg3) {
   let payload;
 
   if (typeof arg1 === "object" && arg1 !== null) {
+    const previousTurns =
+      arg1.previous_turns !== undefined
+        ? arg1.previous_turns
+        : arg1.previousTurns;
+
     payload = {
       assessment_id: arg1.assessment_id ?? arg1.assessmentId,
       answer: arg1.answer ?? null,
-      ...(arg1.previous_turns !== undefined
-        ? { previous_turns: arg1.previous_turns }
-        : arg1.previousTurns !== undefined
-        ? { previous_turns: arg1.previousTurns }
-        : {}),
+      ...(previousTurns !== undefined ? { previous_turns: previousTurns } : {}),
     };
   } else {
     payload = {
@@ -49,14 +55,9 @@ export async function getFollowUpQuestion(arg1, arg2, arg3) {
     };
   }
 
-  const { data } = await client.post(
-    `${BASE_URL}/interview/questions/follow-up`,
-    payload,
-    {
-      headers: {
-        "ngrok-skip-browser-warning": "true",
-      },
-    }
+  const { data } = await aiClient.post(
+    "/interview/questions/follow-up",
+    payload
   );
 
   return data;
@@ -70,11 +71,7 @@ export async function getInterviewResult(params) {
           assessment_id: params?.assessment_id ?? params?.assessmentId,
         };
 
-  const { data } = await client.post(`${AI_URL}/interview/result`, payload, {
-    headers: {
-      "ngrok-skip-browser-warning": "true",
-    },
-  });
+  const { data } = await aiClient.post("/interview/result", payload);
 
   return data;
 }
@@ -82,11 +79,7 @@ export async function getInterviewResult(params) {
 export async function analyzeBreed(params) {
   const payload = Array.isArray(params) ? { breeds: params } : params;
 
-  const { data } = await client.post(`${AI_URL}/breed/analyze`, payload, {
-    headers: {
-      "ngrok-skip-browser-warning": "true",
-    },
-  });
+  const { data } = await aiClient.post("/breed/analyze", payload);
 
   return data;
 }
