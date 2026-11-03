@@ -49,7 +49,7 @@ const ShelterModal = ({ shelterId, onClose }) => {
                                 alt={shelter.name}
                                 dark
                                 gap="gap-12"
-                                imgClassName="object-contain"
+                                imgClassName="object-cover"
                                 frameClassName="aspect-[575/372] w-[575px] max-w-[60%] rounded-[10px] border border-black"
                             />
 

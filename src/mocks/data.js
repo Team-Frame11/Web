@@ -3,17 +3,6 @@ const IMGS = [null, null, null];
 const NAMES = ["치즈냥이", "깜냥이", "묘림이", "꼬미", "하양이", "삼색냥이"];
 const BREEDS = ["코리안 쇼트헤어", "코리안 쇼트헤어", "브리티시 숏헤어", "코리안 쇼트헤어", "믹스", "코리안 쇼트헤어"];
 
-export const shelters = Array.from({ length: 8 }, (_, i) => ({
-    id: i + 1,
-    name: "한국동물보호협회",
-    address: "대구광역시 남구 대명6동 1210-2",
-    phone: "053-622-3589",
-    hours: "매주 O요일 휴무, OO시 ~ XX시",
-    homepage: "https://example.com",
-    logo: null,
-    images: IMGS,
-}));
-
 export const pets = Array.from({ length: 30 }, (_, i) => ({
     id: i + 1,
     name: NAMES[i % 6],
@@ -32,5 +21,5 @@ export const pets = Array.from({ length: 30 }, (_, i) => ({
     contact: "010-XXXX-XXXX",
     thumbnail: null,
     images: IMGS,
-    shelterId: (i % 8) + 1,
+    shelterId: (i % 5) + 1,
 }));
