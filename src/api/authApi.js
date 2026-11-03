@@ -45,6 +45,16 @@ export async function changePassword({ password, newPassword }) {
   return data;
 }
 
+export async function requestPasswordReset(email) {
+  const { data } = await client.post("/auth/password/reset/request", { email }, { skipAuth: true });
+  return data;
+}
+
+export async function resetPassword({ token, newPassword }) {
+  const { data } = await client.post("/auth/password/reset", { token, newPassword }, { skipAuth: true });
+  return data;
+}
+
 export async function getMe() {
   const { data } = await client.get("/auth/me");
   if (!data || typeof data !== "object" || Array.isArray(data)) {
