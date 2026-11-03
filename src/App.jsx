@@ -8,6 +8,10 @@ import AdoptDetail from './pages/AdoptDetail.jsx'
 import ShelterList from './pages/ShelterList.jsx'
 import Header from './components/Header/Header.jsx'
 import Footer from './components/Footer/Footer.jsx'
+import Chat from './pages/Chat.jsx'
+import Survey from "./pages/Survey/Survey.jsx";
+
+
 import { login as loginApi, signup as signupApi } from './api/authApi'
 import { useAuth } from './auth/AuthContext'
 
@@ -40,6 +44,8 @@ function App() {
                     <Route path="/adopt" element={<AdoptList />} />
                     <Route path="/adopt/:id" element={<AdoptDetail />} />
                     <Route path="/shelter/:id?" element={<ShelterList />} />
+                    <Route path="/chat" element={<Chat />} />
+                    <Route path="/survey" element={<Survey />} />
                 </Routes>
             </main>
 
