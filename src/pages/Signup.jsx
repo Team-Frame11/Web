@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import Logo from '../assets/ui/Logo.svg'
 import eyeOpen from '../assets/ui/eye_open.svg'
 
@@ -24,6 +24,7 @@ function Field({ name, label, value, onChange, error, type = 'text', children, a
 }
 
 export default function Signup({ onSignup }) {
+  const navigate = useNavigate()
   const [form, setForm] = useState({ name: '', gender: '', username: '', password: '', email: '', domain: 'gmail.com', year: '', month: '', day: '' })
   const [errors, setErrors] = useState({})
   const [showPassword, setShowPassword] = useState(false)
@@ -62,7 +63,7 @@ export default function Signup({ onSignup }) {
     setPending(true)
     try {
       await onSignup({ name: form.name.trim(), gender: form.gender, username: form.username, password: form.password, email: `${form.email}@${form.domain}`, birth: `${form.year}-${form.month.padStart(2, '0')}-${form.day.padStart(2, '0')}` })
-      setMessage('회원가입이 완료되었습니다. 로그인해 주세요.')
+      navigate('/login', { replace: true })
     } catch (error) {
       const serverMessage = error.response?.data?.message
       if (error.response?.status === 409) {
