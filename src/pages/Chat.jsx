@@ -75,6 +75,18 @@ function formatStatisticsMessage(result) {
   return `${surveyScoreSection}[전체 통계 자료]\n${details.join('\n')}`
 }
 
+function checkIsInterviewEnded(res) {
+  if (!res) return false
+  return Boolean(
+    res.ent === true ||
+    res.end === true ||
+    res.is_end === true ||
+    res.isEnd === true ||
+    String(res.ent).toLowerCase() === 'true' ||
+    String(res.end).toLowerCase() === 'true'
+  )
+}
+
 export default function Chat() {
   const navigate = useNavigate()
   const location = useLocation()
@@ -85,7 +97,7 @@ export default function Chat() {
     location.state?.assessmentId ||
     searchParams.get('assessment_id') ||
     sessionStorage.getItem('assessment_id') ||
-    '3e95a6ff-87cc-4bf4-aa02-4edb97e19a7b'
+    '168b2ba9-110b-418a-922e-7d8ebbb724d5'
 
   const [assessmentId, setAssessmentId] = useState(initialAssessmentId)
   const [messages, setMessages] = useState([])
@@ -100,6 +112,8 @@ export default function Chat() {
   const messagesEndRef = useRef(null)
   const inputRef = useRef(null)
   const isSubmittingRef = useRef(false)
+  const isLastQuestionRef = useRef(false)
+  const hasRequestedResultRef = useRef(false)
 
   const getCurrentTime = () =>
     new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
@@ -113,6 +127,11 @@ export default function Chat() {
   }, [messages, isLoading])
 
   const fetchAndAppendInterviewResult = async (targetAssessmentId) => {
+    if (hasRequestedResultRef.current) return
+    hasRequestedResultRef.current = true
+    setIsInterviewEnded(true)
+    setCurrentQuestion(null)
+
     try {
       const result = await aiApi.getInterviewResult(targetAssessmentId)
       sessionStorage.setItem('interview_result', JSON.stringify(result))
@@ -177,8 +196,17 @@ export default function Chat() {
           setAssessmentId(res.assessment_id)
         }
 
-        if (res?.end && !res?.question) {
+        const isEnded = checkIsInterviewEnded(res)
+        const hasQuestion = Boolean(
+          res?.question &&
+          typeof res.question === 'string' &&
+          res.question.trim() &&
+          res.question !== 'null'
+        )
+
+        if (isEnded && !hasQuestion) {
           setIsInterviewEnded(true)
+          setCurrentQuestion(null)
           setMessages([
             {
               id: Date.now(),
@@ -192,7 +220,7 @@ export default function Chat() {
         }
 
         const firstQuestionText =
-          res?.question ||
+          (hasQuestion && res.question.trim()) ||
           '안녕하세요! 잇다 AI 검사를 시작하겠습니다.\n반려동물에 대해 편안하게 이야기해 주세요.'
 
         setCurrentQuestion(firstQuestionText)
@@ -214,6 +242,7 @@ export default function Chat() {
           detail.includes('면접이 이미 끝났습니다')
         ) {
           setIsInterviewEnded(true)
+          setCurrentQuestion(null)
           setMessages([
             {
               id: Date.now(),
@@ -245,12 +274,49 @@ export default function Chat() {
   const handleSendMessage = async (e) => {
     e?.preventDefault()
     const trimmed = inputValue.trim()
-    if (!trimmed || isSubmittingRef.current || isLoading || isInterviewEnded) return
+    if (
+      !trimmed ||
+      isSubmittingRef.current ||
+      isLoading ||
+      isInterviewEnded ||
+      hasRequestedResultRef.current
+    ) {
+      return
+    }
 
     isSubmittingRef.current = true
     setTimeout(() => {
       isSubmittingRef.current = false
-    }, 100)
+    }, 200)
+
+    // 만약 직전 질문이 마지막 질문이었던 경우: follow-up을 다시 호출하지 않고 바로 result로 진행
+    if (isLastQuestionRef.current) {
+      const userMsg = {
+        id: Date.now(),
+        sender: 'user',
+        text: trimmed,
+        time: getCurrentTime(),
+      }
+
+      setMessages((prev) => [...prev, userMsg])
+      setInputValue('')
+      setIsLoading(true)
+      setIsInterviewEnded(true)
+      setCurrentQuestion(null)
+      inputRef.current?.blur()
+
+      const endReply = {
+        id: Date.now() + 1,
+        sender: 'ai',
+        text: '모든 질문이 완료되었습니다! 소중한 답변 감사합니다.\n최종 면접 결과를 분석하고 있습니다...',
+        time: getCurrentTime(),
+      }
+      setMessages((prev) => [...prev, endReply])
+
+      await fetchAndAppendInterviewResult(assessmentId)
+      setIsLoading(false)
+      return
+    }
 
     const userMsg = {
       id: Date.now(),
@@ -280,25 +346,68 @@ export default function Chat() {
         setAssessmentId(res.assessment_id)
       }
 
-      if (res?.question) {
-        setCurrentQuestion(res.question)
+      const isEnded = checkIsInterviewEnded(res)
+      const hasQuestion = Boolean(
+        res?.question &&
+        typeof res.question === 'string' &&
+        res.question.trim() &&
+        res.question !== 'null'
+      )
+
+      // 1. 응답에 질문이 있으면서 종료 플래그(end: true / ent: true)이거나 4번째 질문인 경우:
+      // 이 질문이 마지막 질문이므로 질문을 먼저 출력하고, 사용자의 마지막 답변을 기다림
+      // (여기서 result를 바로 부르거나 다음 follow-up을 미리 날리지 않음)
+      if (hasQuestion && (isEnded || res?.question_number === 4 || res?.question_count === 4)) {
+        isLastQuestionRef.current = true
+        setCurrentQuestion(res.question.trim())
         const aiReply = {
           id: Date.now() + 1,
           sender: 'ai',
-          text: res.question,
+          text: res.question.trim(),
           time: getCurrentTime(),
         }
         setMessages((prev) => [...prev, aiReply])
-      } else if (res?.end) {
+        return
+      }
+
+      // 2. 더 이상 질문이 없거나 서버에서 이미 완전히 종료된 경우:
+      if (isEnded || !hasQuestion) {
         setIsInterviewEnded(true)
-        const endReply = {
+        setCurrentQuestion(null)
+        inputRef.current?.blur()
+
+        if (hasQuestion) {
+          const aiReply = {
+            id: Date.now() + 1,
+            sender: 'ai',
+            text: res.question.trim(),
+            time: getCurrentTime(),
+          }
+          setMessages((prev) => [...prev, aiReply])
+        } else {
+          const endReply = {
+            id: Date.now() + 1,
+            sender: 'ai',
+            text: '모든 질문이 완료되었습니다! 소중한 답변 감사합니다.\n최종 면접 결과를 분석하고 있습니다...',
+            time: getCurrentTime(),
+          }
+          setMessages((prev) => [...prev, endReply])
+        }
+
+        await fetchAndAppendInterviewResult(activeId)
+        return
+      }
+
+      // 3. 일반적인 다음 질문인 경우:
+      if (hasQuestion) {
+        setCurrentQuestion(res.question.trim())
+        const aiReply = {
           id: Date.now() + 1,
           sender: 'ai',
-          text: '모든 질문이 완료되었습니다! 소중한 답변 감사합니다.\n최종 면접 결과를 분석하고 있습니다...',
+          text: res.question.trim(),
           time: getCurrentTime(),
         }
-        setMessages((prev) => [...prev, endReply])
-        await fetchAndAppendInterviewResult(activeId)
+        setMessages((prev) => [...prev, aiReply])
       }
     } catch (err) {
       console.error('후속 질문 전송 실패:', err)
@@ -310,6 +419,8 @@ export default function Chat() {
         detail.includes('면접이 이미 끝났습니다')
       ) {
         setIsInterviewEnded(true)
+        setCurrentQuestion(null)
+        inputRef.current?.blur()
         await fetchAndAppendInterviewResult(assessmentId)
       } else {
         const errorReply = {
@@ -323,7 +434,9 @@ export default function Chat() {
     } finally {
       setIsLoading(false)
       setTimeout(() => {
-        inputRef.current?.focus()
+        if (!isInterviewEnded && !hasRequestedResultRef.current) {
+          inputRef.current?.focus()
+        }
       }, 100)
     }
   }
