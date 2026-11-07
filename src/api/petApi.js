@@ -1,8 +1,14 @@
+
 import client from "./client";
 import { pets } from "../mocks/data";
 import { shelters } from "../mocks/shelters";
 
-const TYPE_MAP = { all: undefined, dog: "개", cat: "고양이", etc: "기타축종" };
+const TYPE_MAP = {
+    all: undefined,
+    dog: "개",
+    cat: "고양이",
+    etc: "기타축종",
+};
 
 const STATUS_MESSAGES = {
     400: "요청 값을 확인해 주세요.",
@@ -12,9 +18,11 @@ const STATUS_MESSAGES = {
     500: "서버에 문제가 생겼어요. 잠시 후 다시 시도해 주세요.",
 };
 
-const INVALID_RESPONSE = "서버 응답 형식이 올바르지 않아요. 서버 주소와 프록시 설정을 확인해 주세요.";
+const INVALID_RESPONSE =
+    "서버 응답 형식이 올바르지 않아요. 서버 주소와 프록시 설정을 확인해 주세요.";
 
-const breedName = (breed) => breed.replace(/^\[.*?\]\s*/, "");
+const breedName = (breed) =>
+    (breed ?? "").replace(/^\[.*?\]\s*/, "");
 
 const toSummary = (a) => ({
     id: a.animalId,
@@ -34,6 +42,23 @@ const findShelter = (center) => {
     return s ? { id: s.id, name: s.name, logo: s.logo } : null;
 };
 
+const vaccineText = (a) => {
+    const vaccines = [
+        ["심장사상충", a.heart],
+        ["파보", a.parvo],
+        ["코로나", a.corona],
+        ["홍역", a.canine],
+    ].filter(([, value]) => value !== null && value !== undefined && value !== "");
+
+    if (vaccines.length === 0) {
+        return "정보 없음";
+    }
+
+    return vaccines
+        .map(([name, value]) => `${name} ${value}`)
+        .join(" · ");
+};
+
 const toDetail = (a) => ({
     ...toSummary(a),
     shelter: findShelter(a.center),
@@ -43,7 +68,7 @@ const toDetail = (a) => ({
     jurisdiction: a.organ,
     neutered: a.neutering ? "O" : "X",
     contact: a.centerNumber,
-    vaccinated: `심장사상충 ${a.heart} · 파보 ${a.parvo} · 코로나 ${a.corona} · 홍역 ${a.canine}`,
+    vaccinated: vaccineText(a),
 });
 
 const request = async (promise) => {
@@ -53,7 +78,9 @@ const request = async (promise) => {
     } catch (e) {
         const status = e.response?.status;
         const message = status
-            ? e.response.data?.message ?? STATUS_MESSAGES[status] ?? "요청에 실패했어요."
+            ? e.response.data?.message ??
+            STATUS_MESSAGES[status] ??
+            "요청에 실패했어요."
             : "서버에 연결할 수 없어요. 서버가 켜져 있는지 확인해 주세요.";
 
         const err = new Error(message);
@@ -62,10 +89,18 @@ const request = async (promise) => {
     }
 };
 
-export const fetchPets = async ({ species = "all", page = 1, size = 12 } = {}) => {
+export const fetchPets = async ({
+                                    species = "all",
+                                    page = 1,
+                                    size = 12,
+                                } = {}) => {
     const data = await request(
         client.get("/api/v1/animals", {
-            params: { page, size, type: TYPE_MAP[species] },
+            params: {
+                page,
+                size,
+                type: TYPE_MAP[species],
+            },
             optionalAuth: true,
         })
     );
@@ -74,7 +109,11 @@ export const fetchPets = async ({ species = "all", page = 1, size = 12 } = {}) =
         throw new Error(INVALID_RESPONSE);
     }
 
-    return { ...data, items: data.items.map(toSummary) };
+    return {
+        ...data,
+        totalPages: Math.max(1, Number(data.totalPages) || 1),
+        items: data.items.map(toSummary),
+    };
 };
 
 export const fetchPet = async (id) => {

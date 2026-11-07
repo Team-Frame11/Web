@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import Pagination from "../components/Pagination/Pagination";
@@ -6,6 +5,7 @@ import SafeImage from "../components/SafeImage/SafeImage";
 import useFetch from "../hooks/useFetch";
 import { fetchPets } from "../api/petApi";
 import { petSummary } from "../utils/formatPet";
+import { useAuth } from "../auth/AuthContext";
 
 const SLIDES = [
     { src: "/banners/banner-1.jpg", lines: ["모든 반려동물이", "따뜻한 품에"] },
@@ -14,8 +14,8 @@ const SLIDES = [
 ];
 
 const iconProps = {
-    width: 26,
-    height: 26,
+    width: 28,
+    height: 28,
     viewBox: "0 0 24 24",
     fill: "currentColor",
     "aria-hidden": true,
@@ -23,22 +23,40 @@ const iconProps = {
 
 const UsersIcon = () => (
     <svg {...iconProps}>
-        <circle cx="9" cy="8" r="3.4" />
-        <path d="M2.5 19c0-3.4 2.9-5.6 6.5-5.6s6.5 2.2 6.5 5.6v.5h-13z" />
-        <circle cx="17.5" cy="9" r="2.6" />
-        <path d="M16.6 13.6c3 .1 5 1.9 5 4.9v1h-4.2v-.6c0-2-.3-3.7-.8-5.3z" />
+        <circle cx="8" cy="8" r="3.2" />
+        <path d="M2 19c0-3.2 2.6-5.2 6-5.2s6 2 6 5.2v.8H2v-.8z" />
+        <circle cx="16.5" cy="8" r="2.8" />
+        <path d="M15.5 13.9c2.8.2 4.5 1.8 4.5 4.6v.7h-3.8v-.7c0-1.8-.3-3.2-.7-4.6z" />
     </svg>
 );
 
-const BuildingIcon = () => (
-    <svg {...iconProps}>
-        <path d="M4 3h10v6h6v12H4zm2 2v14h2v-3h4v3h6v-8h-6V5zm2 2h2v2H8zm0 4h2v2H8zm8 0h2v2h-2zm0 4h2v2h-2z" fillRule="evenodd" />
+const PictureBoardIcon = () => (
+    <svg
+        {...iconProps}
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+    >
+        <path d="M19 3H5C3.9 3 3 3.9 3 5v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2Z" />
+        <path d="M7 7h6v6H7z" fill="currentColor" stroke="none" />
+        <path d="M15 8h2M15 11h2M7 16h10" />
     </svg>
 );
 
-const AlertIcon = () => (
-    <svg {...iconProps}>
-        <path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm-1 3.5h2v6h-2zm0 8h2v2h-2z" fillRule="evenodd" />
+const OctagonAlertIcon = () => (
+    <svg
+        {...iconProps}
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+    >
+        <polygon points="7.86 2 16.14 2 22 7.86 22 16.14 16.14 22 7.86 22 2 16.14 2 7.86 7.86 2" />
+        <line x1="12" y1="8" x2="12" y2="12" strokeWidth="2.8" />
+        <circle cx="12" cy="16" r="1.2" fill="currentColor" />
     </svg>
 );
 
@@ -54,18 +72,28 @@ const PawIcon = () => (
 
 const QUICK_MENUS = [
     { label: "입양하기", to: "/adopt", Icon: UsersIcon },
-    { label: "실종/발견", to: "/post", Icon: BuildingIcon },
-    { label: "보호소", to: "/shelter", Icon: AlertIcon },
+    { label: "실종/발견", to: "/post", Icon: PictureBoardIcon },
+    { label: "보호소", to: "/shelter", Icon: OctagonAlertIcon },
     { label: "나의 가족은?", to: null, Icon: PawIcon },
 ];
 
 const Home = () => {
     const [slide, setSlide] = useState(0);
     const [page, setPage] = useState(1);
-    const { data, loading, error } = useFetch(() => fetchPets({ page, size: 6 }), [page]);
+
+    const { user, isLoggedIn, isAuthLoading } = useAuth();
+
+    const { data, loading, error } = useFetch(
+        () => fetchPets({ page, size: 6 }),
+        [page, isLoggedIn, user],
+        !isAuthLoading
+    );
 
     useEffect(() => {
-        const timer = setInterval(() => setSlide((s) => (s + 1) % SLIDES.length), 5000);
+        const timer = setInterval(() => {
+            setSlide((s) => (s + 1) % SLIDES.length);
+        }, 5000);
+
         return () => clearInterval(timer);
     }, []);
 
@@ -75,16 +103,28 @@ const Home = () => {
                 {SLIDES.map((s, i) => (
                     <div
                         key={s.src}
-                        className={`absolute inset-0 transition-opacity duration-700 ${i === slide ? "opacity-100" : "opacity-0"}`}
+                        className={`absolute inset-0 transition-opacity duration-700 ${
+                            i === slide ? "opacity-100" : "opacity-0"
+                        }`}
                         aria-hidden={i !== slide}
                     >
-                        <SafeImage src={s.src} alt="" className="h-full w-full object-cover" />
+                        <SafeImage
+                            src={s.src}
+                            alt=""
+                            className="h-full w-full object-cover"
+                        />
+
                         <h2
                             className="absolute bottom-10 left-8 text-[32px] font-bold leading-[1.25] text-white md:bottom-14 md:left-10 md:text-[44px]"
-                            style={{ WebkitTextStroke: "1.5px rgba(70, 70, 70, 0.55)", paintOrder: "stroke fill" }}
+                            style={{
+                                WebkitTextStroke: "1.5px rgba(70, 70, 70, 0.55)",
+                                paintOrder: "stroke fill",
+                            }}
                         >
                             {s.lines.map((line) => (
-                                <span key={line} className="block">{line}</span>
+                                <span key={line} className="block">
+                                    {line}
+                                </span>
                             ))}
                         </h2>
                     </div>
@@ -106,27 +146,38 @@ const Home = () => {
             </section>
 
             <section className="mt-10">
-                <h2 className="mb-6 text-center text-xl font-medium">퀵메뉴</h2>
-                <ul className="flex justify-center gap-10 md:gap-16">
+                <h2 className="mb-6 text-center text-xl font-medium">
+                    퀵메뉴
+                </h2>
+
+                <ul className="flex flex-wrap justify-center gap-10 md:gap-16">
                     {QUICK_MENUS.map(({ label, to, Icon }) => (
                         <li key={label}>
                             {to ? (
-                                <Link to={to} className="flex w-20 flex-col items-center gap-2 text-inherit no-underline">
-                                    <span className="flex h-[52px] w-[52px] items-center justify-center rounded-full border border-gray-800 transition-colors hover:border-[#FF8D1B] hover:text-[#FF8D1B]">
+                                <Link
+                                    to={to}
+                                    className="flex w-24 flex-col items-center gap-3 text-inherit no-underline"
+                                >
+                                    <span className="flex h-[76px] w-[76px] items-center justify-center rounded-full border border-[#8C95A1] text-black transition-colors hover:border-[#FF8D1B] hover:text-[#FF8D1B]">
                                         <Icon />
                                     </span>
-                                    <span className="text-center text-[11px]">{label}</span>
+
+                                    <span className="text-center text-[13px] font-medium text-black">
+                                        {label}
+                                    </span>
                                 </Link>
                             ) : (
                                 <div
-                                    className="flex w-20 cursor-default flex-col items-center gap-2 text-inherit"
-                                    title="페이지 준비 중"
                                     aria-disabled="true"
+                                    className="flex w-24 cursor-pointer flex-col items-center gap-3 text-black"
                                 >
-                                    <span className="flex h-[52px] w-[52px] items-center justify-center rounded-full border border-gray-800">
+                                    <span className="flex h-[76px] w-[76px] items-center justify-center rounded-full border border-[#8C95A1] text-black transition-colors hover:border-[#FF8D1B] hover:text-[#FF8D1B]">
                                         <Icon />
                                     </span>
-                                    <span className="text-center text-[11px]">{label}</span>
+
+                                    <span className="text-center text-[13px] font-medium text-black">
+                                        {label}
+                                    </span>
                                 </div>
                             )}
                         </li>
@@ -135,27 +186,68 @@ const Home = () => {
             </section>
 
             <section className="mt-24">
-                <h2 className="mb-12 text-center text-[28px] font-medium">보호소에서 보호중인 아이들</h2>
+                <h2 className="mb-12 text-center text-[28px] font-medium">
+                    보호소에서 보호중인 아이들
+                </h2>
 
-                {loading && <p className="py-20 text-center text-sm text-gray-500">불러오는 중...</p>}
-                {error && <p className="py-20 text-center text-sm text-gray-500">{error.message}</p>}
-                {data?.items.length === 0 && <p className="py-20 text-center text-sm text-gray-500">등록된 동물이 없어요.</p>}
+                {isAuthLoading && (
+                    <p className="py-20 text-center text-sm text-gray-500">
+                        로그인 정보를 확인하고 있어요...
+                    </p>
+                )}
 
-                <ul className="grid grid-cols-2 gap-x-6 gap-y-8 md:grid-cols-3 md:gap-x-10 md:gap-y-10">
-                    {data?.items.map((p) => (
-                        <li key={p.id}>
-                            <Link to={`/adopt/${p.id}`} className="block text-inherit no-underline">
-                                <SafeImage src={p.thumbnail} alt={p.name} className="aspect-[190/184] w-full rounded-md border border-gray-300 object-cover" />
-                                <p className="mt-2.5 mb-1 text-base">
-                                    <b>{p.name}</b>
-                                </p>
-                                <p className="text-xs text-gray-600">{petSummary(p)}</p>
-                            </Link>
-                        </li>
-                    ))}
-                </ul>
+                {!isAuthLoading && loading && (
+                    <p className="py-20 text-center text-sm text-gray-500">
+                        불러오는 중...
+                    </p>
+                )}
 
-                <Pagination page={page} totalPages={data?.totalPages ?? 1} onChange={setPage} />
+                {!isAuthLoading && error && (
+                    <p className="py-20 text-center text-sm text-gray-500">
+                        {error.message}
+                    </p>
+                )}
+
+                {!isAuthLoading && data?.items.length === 0 && (
+                    <p className="py-20 text-center text-sm text-gray-500">
+                        등록된 동물이 없어요.
+                    </p>
+                )}
+
+                {!isAuthLoading && data?.items.length > 0 && (
+                    <>
+                        <ul className="grid grid-cols-2 gap-x-6 gap-y-8 md:grid-cols-3 md:gap-x-10 md:gap-y-10">
+                            {data.items.map((p) => (
+                                <li key={p.id}>
+                                    <Link
+                                        to={`/adopt/${p.id}`}
+                                        className="block text-inherit no-underline"
+                                    >
+                                        <SafeImage
+                                            src={p.thumbnail}
+                                            alt={p.name}
+                                            className="aspect-[190/184] w-full rounded-md border border-gray-300 object-cover"
+                                        />
+
+                                        <p className="mt-2.5 mb-1 text-base">
+                                            <b>{p.name}</b>
+                                        </p>
+
+                                        <p className="text-xs text-gray-600">
+                                            {petSummary(p)}
+                                        </p>
+                                    </Link>
+                                </li>
+                            ))}
+                        </ul>
+
+                        <Pagination
+                            page={page}
+                            totalPages={Math.max(1, data.totalPages ?? 1)}
+                            onChange={setPage}
+                        />
+                    </>
+                )}
             </section>
         </div>
     );
