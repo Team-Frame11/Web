@@ -41,21 +41,10 @@ const AlertIcon = () => (
     </svg>
 );
 
-const PawIcon = () => (
-    <svg {...iconProps}>
-        <ellipse cx="6" cy="10.5" rx="2.2" ry="3" />
-        <ellipse cx="10" cy="6" rx="2.2" ry="3" />
-        <ellipse cx="14.5" cy="6" rx="2.2" ry="3" />
-        <ellipse cx="18.5" cy="10.5" rx="2.2" ry="3" />
-        <path d="M12.2 11c-3 0-6 3.4-6 6.2 0 1.8 1.4 2.8 3 2.8 1.2 0 2-.5 3-.5s1.8.5 3 .5c1.6 0 3-1 3-2.8 0-2.8-3-6.2-6-6.2z" />
-    </svg>
-);
-
 const QUICK_MENUS = [
     { label: "입양하기", to: "/adopt", Icon: UsersIcon },
     { label: "실종/발견", to: "/post", Icon: BuildingIcon },
     { label: "보호소", to: "/shelter", Icon: AlertIcon },
-    { label: "나의 가족은?", to: "/family", Icon: PawIcon },
 ];
 
 const Home = () => {

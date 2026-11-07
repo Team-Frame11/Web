@@ -55,6 +55,7 @@ const request = async (promise) => {
         const message = status
             ? e.response.data?.message ?? STATUS_MESSAGES[status] ?? "요청에 실패했어요."
             : "서버에 연결할 수 없어요. 서버가 켜져 있는지 확인해 주세요.";
+
         const err = new Error(message);
         err.status = status;
         throw err;
@@ -63,19 +64,35 @@ const request = async (promise) => {
 
 export const fetchPets = async ({ species = "all", page = 1, size = 12 } = {}) => {
     const data = await request(
-        client.get("/api/v1/animals", { params: { page, size, type: TYPE_MAP[species] } })
+        client.get("/api/v1/animals", {
+            params: { page, size, type: TYPE_MAP[species] },
+            optionalAuth: true,
+        })
     );
-    if (!Array.isArray(data?.items)) throw new Error(INVALID_RESPONSE);
+
+    if (!Array.isArray(data?.items)) {
+        throw new Error(INVALID_RESPONSE);
+    }
+
     return { ...data, items: data.items.map(toSummary) };
 };
 
 export const fetchPet = async (id) => {
-    const data = await request(client.get(`/api/v1/animals/${id}`));
-    if (!data || typeof data !== "object" || data.animalId === undefined) throw new Error(INVALID_RESPONSE);
+    const data = await request(
+        client.get(`/api/v1/animals/${id}`, {
+            optionalAuth: true,
+        })
+    );
+
+    if (!data || typeof data !== "object" || data.animalId === undefined) {
+        throw new Error(INVALID_RESPONSE);
+    }
+
     return toDetail(data);
 };
 
 const wait = (v) => new Promise((r) => setTimeout(() => r(v), 200));
+
 const paginate = (list, page, size) => ({
     items: list.slice((page - 1) * size, page * size),
     totalPages: Math.max(1, Math.ceil(list.length / size)),
