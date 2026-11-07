@@ -1,60 +1,51 @@
 import axios from "axios";
+import client from "./client";
+
+const BASE_URL = import.meta.env.VITE_API_AI_URL;
 
 const aiClient = axios.create({
-  baseURL: import.meta.env.VITE_API_AI_URL,
-  withCredentials: false,
-  timeout: 60000,
+  baseURL: BASE_URL,
   headers: {
     "Content-Type": "application/json",
     "ngrok-skip-browser-warning": "true",
   },
+  timeout: 60000,
 });
 
 export async function getFirstQuestion(params) {
-  let payload;
-
-  if (typeof params === "string") {
-    payload = { assessment_id: params };
-  } else {
-    payload = {
-      assessment_id: params?.assessment_id ?? params?.assessmentId,
-      ...(params?.answers ? { answers: params.answers } : {}),
-      ...(params?.profile !== undefined ? { profile: params.profile } : {}),
-    };
-  }
+  const payload =
+    typeof params === "string"
+      ? { assessment_id: params }
+      : {
+          assessment_id: params?.assessment_id ?? params?.assessmentId,
+          ...(params?.answers ? { answers: params.answers } : {}),
+          ...(params?.profile !== undefined ? { profile: params.profile } : {}),
+        };
 
   const { data } = await aiClient.post("/api/v1/ai/interview/questions/first", payload);
-
   return data;
 }
 
-export async function getFollowUpQuestion(arg1, arg2, arg3) {
+export async function getFollowUpQuestion(params, answer, previousTurns) {
   let payload;
 
-  if (typeof arg1 === "object" && arg1 !== null) {
-    const previousTurns =
-      arg1.previous_turns !== undefined
-        ? arg1.previous_turns
-        : arg1.previousTurns;
-
+  if (typeof params === "object" && params !== null) {
     payload = {
-      assessment_id: arg1.assessment_id ?? arg1.assessmentId,
-      answer: arg1.answer ?? null,
-      ...(previousTurns !== undefined ? { previous_turns: previousTurns } : {}),
+      assessment_id: params.assessment_id ?? params.assessmentId,
+      answer: params.answer ?? null,
+      ...(params.previous_turns ?? params.previousTurns !== undefined
+        ? { previous_turns: params.previous_turns ?? params.previousTurns }
+        : {}),
     };
   } else {
     payload = {
-      assessment_id: arg1,
-      answer: arg2 ?? null,
-      ...(arg3 !== undefined ? { previous_turns: arg3 } : {}),
+      assessment_id: params,
+      answer: answer ?? null,
+      ...(previousTurns !== undefined ? { previous_turns: previousTurns } : {}),
     };
   }
 
-  const { data } = await aiClient.post(
-    "/api/v1/ai/interview/questions/follow-up",
-    payload
-  );
-
+  const { data } = await aiClient.post("/api/v1/ai/interview/questions/follow-up", payload);
   return data;
 }
 
@@ -67,30 +58,26 @@ export async function getInterviewResult(params) {
         };
 
   const { data } = await aiClient.post("/api/v1/ai/interview/result", payload);
-
   return data;
 }
 
 export async function analyzeBreed(params) {
   const payload = Array.isArray(params) ? { breeds: params } : params;
-
   const { data } = await aiClient.post("/api/v1/ai/breed/analyze", payload);
-
   return data;
 }
 
-export const fetchFirstQuestion = getFirstQuestion;
-export const sendFollowUpAnswer = getFollowUpQuestion;
-export const fetchInterviewResult = getInterviewResult;
+export async function sendRecommendationToServer(recommendationData) {
+  const { data } = await client.post("/api/v1/recommendation", recommendationData);
+  return data;
+}
 
 const aiApi = {
   getFirstQuestion,
   getFollowUpQuestion,
   getInterviewResult,
   analyzeBreed,
-  fetchFirstQuestion,
-  sendFollowUpAnswer,
-  fetchInterviewResult,
+  sendRecommendationToServer,
 };
 
 export default aiApi;

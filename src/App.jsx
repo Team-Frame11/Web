@@ -9,7 +9,7 @@ import ShelterList from './pages/ShelterList.jsx'
 import Header from './components/Header/Header.jsx'
 import Footer from './components/Footer/Footer.jsx'
 import Chat from './pages/Chat.jsx'
-import Survey from "./pages/Survey/Survey.jsx";
+// import Survey from "./pages/Survey/Survey.jsx";
 
 
 import { login as loginApi, signup as signupApi } from './api/authApi'
@@ -26,7 +26,7 @@ function App() {
         navigate('/home');
     }
 
-    const isAuthPage = location.pathname === '/login' || location.pathname === '/signup';
+    const isAuthPage = location.pathname === '/login' || location.pathname === '/signup' || location.pathname === '/chat' || location.pathname === '/survey' ;
 
     return (
         <div className="flex flex-col min-h-screen">
@@ -34,7 +34,7 @@ function App() {
 
             <main className="flex-1">
                 <Routes>
-                    <Route path="/" element={<Navigate to="/home" replace />} />
+                    {/*<Route path="/" element={<Navigate to="/home" replace />} />*/}
                     <Route path="/home" element={null} />
                     <Route path="/login" element={<Login onLogin={handleLogin} onSignup={() => navigate('/signup')} />} />
                     <Route path="/signup" element={<Signup onSignup={signupApi} />} />
@@ -45,7 +45,7 @@ function App() {
                     <Route path="/adopt/:id" element={<AdoptDetail />} />
                     <Route path="/shelter/:id?" element={<ShelterList />} />
                     <Route path="/chat" element={<Chat />} />
-                    <Route path="/survey" element={<Survey />} />
+                    {/*<Route path="/survey" element={<Survey />} />*/}
                 </Routes>
             </main>
 

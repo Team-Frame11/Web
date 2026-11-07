@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, memo } from 'react'
 import Logo from '../assets/ui/Logo.svg'
 
-export default function Message({
+function Message({
   sender = 'ai',
   text = '',
   time = '',
@@ -51,3 +51,5 @@ export default function Message({
     </div>
   )
 }
+
+export default memo(Message)
