@@ -33,6 +33,21 @@ export async function signup(userInfo) {
   return data;
 }
 
+export async function requestEmailVerification(email) {
+  const { data } = await client.post("/auth/email/verification/request", { email }, {
+    skipAuth: true,
+  });
+  return data;
+}
+
+export async function confirmEmailVerification({ email, code }) {
+  const { data } = await client.post("/auth/email/verification/confirm", { email, code }, {
+    skipAuth: true,
+  });
+  // 이 값이 실제 문자열인지 화면에서 확인한 뒤에만 인증 완료로 처리합니다.
+  return data?.verificationToken;
+}
+
 export async function logout() {
   // POST /auth/logout: 서버에서 리프레시 쿠키를 만료 처리합니다.
   await client.post("/auth/logout");
