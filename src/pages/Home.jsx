@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import Pagination from "../components/Pagination/Pagination";
@@ -41,10 +42,21 @@ const AlertIcon = () => (
     </svg>
 );
 
+const PawIcon = () => (
+    <svg {...iconProps}>
+        <ellipse cx="12" cy="15.5" rx="5.5" ry="4.5" />
+        <ellipse cx="5.5" cy="10" rx="2.3" ry="3" transform="rotate(-25 5.5 10)" />
+        <ellipse cx="10" cy="6.5" rx="2.2" ry="3" transform="rotate(-10 10 6.5)" />
+        <ellipse cx="15" cy="6.5" rx="2.2" ry="3" transform="rotate(10 15 6.5)" />
+        <ellipse cx="18.5" cy="10" rx="2.3" ry="3" transform="rotate(25 18.5 10)" />
+    </svg>
+);
+
 const QUICK_MENUS = [
     { label: "입양하기", to: "/adopt", Icon: UsersIcon },
     { label: "실종/발견", to: "/post", Icon: BuildingIcon },
     { label: "보호소", to: "/shelter", Icon: AlertIcon },
+    { label: "나의 가족은?", to: null, Icon: PawIcon },
 ];
 
 const Home = () => {
@@ -98,12 +110,25 @@ const Home = () => {
                 <ul className="flex justify-center gap-10 md:gap-16">
                     {QUICK_MENUS.map(({ label, to, Icon }) => (
                         <li key={label}>
-                            <Link to={to} className="flex w-20 flex-col items-center gap-2 text-inherit no-underline">
-                                <span className="flex h-[52px] w-[52px] items-center justify-center rounded-full border border-gray-800 transition-colors hover:border-[#FF8D1B] hover:text-[#FF8D1B]">
-                                    <Icon />
-                                </span>
-                                <span className="text-center text-[11px]">{label}</span>
-                            </Link>
+                            {to ? (
+                                <Link to={to} className="flex w-20 flex-col items-center gap-2 text-inherit no-underline">
+                                    <span className="flex h-[52px] w-[52px] items-center justify-center rounded-full border border-gray-800 transition-colors hover:border-[#FF8D1B] hover:text-[#FF8D1B]">
+                                        <Icon />
+                                    </span>
+                                    <span className="text-center text-[11px]">{label}</span>
+                                </Link>
+                            ) : (
+                                <div
+                                    className="flex w-20 cursor-default flex-col items-center gap-2 text-inherit"
+                                    title="페이지 준비 중"
+                                    aria-disabled="true"
+                                >
+                                    <span className="flex h-[52px] w-[52px] items-center justify-center rounded-full border border-gray-800">
+                                        <Icon />
+                                    </span>
+                                    <span className="text-center text-[11px]">{label}</span>
+                                </div>
+                            )}
                         </li>
                     ))}
                 </ul>
