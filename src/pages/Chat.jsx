@@ -103,7 +103,7 @@ export default function Chat() {
     location.state?.assessmentId ||
     searchParams.get('assessment_id') ||
     sessionStorage.getItem('assessment_id') ||
-    '26a269b0-8ea1-4091-a767-39677a6ce405'
+    '9c165255-727f-45cf-9b9e-d65fe60a21f5'
 
   const [assessmentId, setAssessmentId] = useState(initialAssessmentId)
   const [messages, setMessages] = useState([])
@@ -155,9 +155,6 @@ export default function Chat() {
         max_weight: result?.max_weight,
       }
       sessionStorage.setItem('interview_result', JSON.stringify(recommendationData))
-
-      // 일반 서버로 추천 값(추천견종, 성별, 나이, 체중) 전송하는 함수 호출 자리 (요청에 따라 실제 연결은 하지 않음)
-      // await aiApi.sendRecommendationToServer(recommendationData)
 
       const verdictText = formatVerdictMessage(result)
       if (verdictText) {
@@ -286,7 +283,7 @@ export default function Chat() {
         setCurrentQuestion(questionText)
         setMessages((prev) => [...prev, createMessage('ai', questionText)])
 
-        if (isEnded || res?.question_number === 4 || res?.question_count === 4) {
+        if (isEnded || res?.question_number === 9 || res?.question_count === 9) {
           isLastQuestionRef.current = true
         }
         return
