@@ -4,6 +4,19 @@ import Arrow from "../assets/ui/arrow.svg"
 import Logo from '../assets/ui/Logo.svg'
 import Message from '../components/Message.jsx'
 import aiApi from '../api/aiApi.js'
+import { useAuth } from '../auth/AuthContext.jsx'
+
+function checkIsLastQuestion(res) {
+  if (!res) return false
+  return Boolean(
+    res.last === true ||
+    res.is_last === true ||
+    res.isLast === true ||
+    String(res.last).toLowerCase() === 'true' ||
+    String(res.is_last).toLowerCase() === 'true' ||
+    String(res.isLast).toLowerCase() === 'true'
+  )
+}
 
 function checkIsInterviewEnded(res) {
   if (!res) return false
@@ -13,7 +26,9 @@ function checkIsInterviewEnded(res) {
     res.is_end === true ||
     res.isEnd === true ||
     String(res.ent).toLowerCase() === 'true' ||
-    String(res.end).toLowerCase() === 'true'
+    String(res.end).toLowerCase() === 'true' ||
+    String(res.is_end).toLowerCase() === 'true' ||
+    String(res.isEnd).toLowerCase() === 'true'
   )
 }
 
@@ -80,6 +95,7 @@ const ChatInput = memo(function ChatInput({ onSendMessage, disabled, isInterview
 export default function Chat() {
   const navigate = useNavigate()
   const location = useLocation()
+  const { user } = useAuth()
 
   const searchParams = new URLSearchParams(location.search)
   const initialAssessmentId =
@@ -135,8 +151,15 @@ export default function Chat() {
     try {
       const result = await aiApi.getInterviewResult(targetAssessmentId)
 
+      const resolvedUserId =
+        user?.userId ??
+        location.state?.userId ??
+        location.state?.user_id ??
+        sessionStorage.getItem('userId')
+
       const recommendationData = {
         ...result,
+        userId: resolvedUserId,
         recommendation: result?.recommendation,
         gender: result?.gender,
         min_age: result?.min_age,
@@ -148,7 +171,7 @@ export default function Chat() {
       aiApi.setSavedInterviewResult(recommendationData)
 
       try {
-        await aiApi.sendRecommendationToServer(recommendationData)
+        await aiApi.sendRecommendationToServer(recommendationData, resolvedUserId)
       } catch (saveErr) {
         console.warn('서버 매칭 결과 저장 건너뜀:', saveErr?.message)
       }
@@ -206,6 +229,10 @@ export default function Chat() {
 
         setCurrentQuestion(firstQuestionText)
         setMessages([createMessage('ai', firstQuestionText)])
+
+        if (checkIsLastQuestion(res) || isEnded) {
+          isLastQuestionRef.current = true
+        }
       } catch (err) {
         console.error('첫 번째 질문 로드 실패:', err)
         const isEnded = err?.response?.status === 400 && err?.response?.data?.detail?.includes('면접이 이미 끝났습니다')
@@ -284,7 +311,7 @@ export default function Chat() {
         setCurrentQuestion(questionText)
         setMessages((prev) => [...prev, createMessage('ai', questionText)])
 
-        if (isEnded || res?.question_number === 9 || res?.question_count === 9) {
+        if (checkIsLastQuestion(res) || isEnded) {
           isLastQuestionRef.current = true
         }
         return
