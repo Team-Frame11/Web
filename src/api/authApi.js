@@ -60,3 +60,9 @@ export async function getMe() {
   }
   return data;
 }
+
+// 현재 로그인한 사용자의 userId를 반환합니다.
+export async function getUserId() {
+  const user = await getMe();
+  return user?.userId;
+}

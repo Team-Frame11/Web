@@ -1,16 +1,17 @@
-import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
+import Home from './pages/Home.jsx'
+import { Navigate ,Route, Routes, useNavigate, useLocation} from 'react-router-dom'
 import Login from './pages/Login.jsx'
 import Signup from './pages/Signup.jsx'
 import Post from './pages/Post.jsx'
 import Profile from './pages/Profile.jsx'
 import AdoptList from './pages/AdoptList.jsx'
 import AdoptDetail from './pages/AdoptDetail.jsx'
+import Match from "./pages/Match.jsx";
 import ShelterList from './pages/ShelterList.jsx'
 import Header from './components/Header/Header.jsx'
 import Footer from './components/Footer/Footer.jsx'
 import Chat from './pages/Chat.jsx'
 import Survey from "./pages/Survey/Survey.jsx";
-
 
 import { login as loginApi, signup as signupApi } from './api/authApi'
 import { useAuth } from './auth/AuthContext'
@@ -26,7 +27,7 @@ function App() {
         navigate('/home');
     }
 
-    const isAuthPage = location.pathname === '/login' || location.pathname === '/signup';
+    const isAuthPage = location.pathname === '/login' || location.pathname === '/signup' || location.pathname === '/chat' || location.pathname === '/survey' ;
 
     return (
         <div className="flex flex-col min-h-screen">
@@ -34,6 +35,8 @@ function App() {
 
             <main className="flex-1">
                 <Routes>
+                    <Route path="/" element={<Navigate to="/home" replace />} />
+                    <Route path="/home" element={<Home />} />
                     <Route path="/" element={<Navigate to="/home" replace />} />
                     <Route path="/home" element={null} />
                     <Route path="/login" element={<Login onLogin={handleLogin} onSignup={() => navigate('/signup')} />} />
@@ -46,6 +49,7 @@ function App() {
                     <Route path="/shelter/:id?" element={<ShelterList />} />
                     <Route path="/chat" element={<Chat />} />
                     <Route path="/survey" element={<Survey />} />
+                    <Route path="/match" element={<Match />} />
                 </Routes>
             </main>
 
