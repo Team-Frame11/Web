@@ -1,9 +1,7 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import Logo from '../assets/ui/Logo.svg'
 import eyeOpen from '../assets/ui/eye_open.svg'
-import SignupEmailVerification from '../components/SignupEmailVerification.jsx'
-import { confirmEmailVerification, requestEmailVerification } from '../api/authApi'
 
 const gradient = 'bg-linear-to-r from-[#FBCD7F] to-[#F58342]'
 const focus = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-400'
@@ -25,25 +23,20 @@ function Field({ name, label, value, onChange, error, type = 'text', children, a
   )
 }
 
-export default function Signup({ onSignup, onRequestEmailCode = ({ email }) => requestEmailVerification(email), onVerifyEmailCode = confirmEmailVerification }) {
-  const navigate = useNavigate()
+export default function Signup({ onSignup }) {
   const [form, setForm] = useState({ name: '', gender: '', username: '', password: '', email: '', domain: 'gmail.com', year: '', month: '', day: '' })
   const [errors, setErrors] = useState({})
   const [showPassword, setShowPassword] = useState(false)
   const [customDomain, setCustomDomain] = useState(false)
   const [pending, setPending] = useState(false)
   const [message, setMessage] = useState('')
-  const [emailVerification, setEmailVerification] = useState(null)
-  const emailAddress = `${form.email}@${form.domain}`
-  const isEmailValid = /^[^\s@]+$/.test(form.email) && /^[^\s@.]+(?:\.[^\s@.]+)+$/.test(form.domain) && emailAddress.length <= 255
   const currentYear = new Date().getFullYear()
   const days = form.year && form.month ? new Date(Number(form.year), Number(form.month), 0).getDate() : 31
 
   function change(event) {
     const { name, value } = event.target
-    if (name === 'email' || name === 'domain') setEmailVerification(null)
     setForm((previous) => ({ ...previous, [name]: value, ...(['year', 'month'].includes(name) ? { day: '' } : {}) }))
-    setErrors((previous) => ({ ...previous, [name]: '', ...(['email', 'domain'].includes(name) ? { email: '', emailVerification: '' } : {}), ...(['year', 'month', 'day'].includes(name) ? { birth: '' } : {}) }))
+    setErrors((previous) => ({ ...previous, [name]: '', ...(name === 'domain' ? { email: '' } : {}), ...(['year', 'month', 'day'].includes(name) ? { birth: '' } : {}) }))
     setMessage('')
   }
 
@@ -55,25 +48,21 @@ export default function Signup({ onSignup, onRequestEmailCode = ({ email }) => r
     if (!form.gender) next.gender = '성별을 선택해 주세요.'
     if (!/^[a-zA-Z0-9]{3,20}$/.test(form.username)) next.username = '영문, 숫자 3~20자로 입력해 주세요.'
     if (!/^(?=.*[A-Za-z])(?=.*\d)(?=.*[^A-Za-z0-9\s])\S{8,20}$/.test(form.password)) next.password = '영문, 숫자, 특수문자를 포함한 8~20자로 입력해 주세요.'
-    if (!isEmailValid) next.email = '올바른 이메일 주소를 입력해 주세요.'
-    else if (emailVerification?.email !== emailAddress || !emailVerification?.token) next.emailVerification = '이메일 인증을 완료해 주세요.'
+    if (!/^[^\s@]+$/.test(form.email) || !/^[^\s@.]+(?:\.[^\s@.]+)+$/.test(form.domain)) next.email = '올바른 이메일 주소를 입력해 주세요.'
     const birth = new Date(Number(form.year), Number(form.month) - 1, Number(form.day))
     if (!form.year || !form.month || !form.day || birth > new Date() || Number(form.day) > days) next.birth = '올바른 생년월일을 선택해 주세요.'
     setErrors(next)
     setMessage('')
     if (Object.keys(next).length) {
       const first = Object.keys(next)[0]
-      const field = event.currentTarget.elements.namedItem(first === 'birth' ? 'year' : first === 'emailVerification' ? 'verificationCode' : first)
-      if (first === 'emailVerification' && field?.disabled) event.currentTarget.elements.namedItem('requestEmailCode')?.focus()
-      else field?.focus?.()
+      event.currentTarget.elements.namedItem(first === 'birth' ? 'year' : first)?.focus?.()
       return
     }
     if (!onSignup) { setMessage('회원가입 서비스 연결 준비 중입니다.'); return }
     setPending(true)
     try {
-      await onSignup({ name: form.name.trim(), gender: form.gender, username: form.username, password: form.password, email: emailAddress, emailVerificationToken: emailVerification.token, birth: `${form.year}-${form.month.padStart(2, '0')}-${form.day.padStart(2, '0')}` })
-      setEmailVerification(null)
-      navigate('/login', { replace: true })
+      await onSignup({ name: form.name.trim(), gender: form.gender, username: form.username, password: form.password, email: `${form.email}@${form.domain}`, birth: `${form.year}-${form.month.padStart(2, '0')}-${form.day.padStart(2, '0')}` })
+      setMessage('회원가입이 완료되었습니다. 로그인해 주세요.')
     } catch (error) {
       const serverMessage = error.response?.data?.message
       if (error.response?.status === 409) {
@@ -142,9 +131,6 @@ export default function Signup({ onSignup, onRequestEmailCode = ({ email }) => r
               </label>
             </div>
             {customDomain && <Field name="domain" label="이메일 도메인 직접 입력" value={form.domain} onChange={change} autoComplete="off" />}
-            {isEmailValid && <SignupEmailVerification key={emailAddress} email={emailAddress} disabled={pending}
-              onRequestCode={onRequestEmailCode} onVerifyCode={onVerifyEmailCode} error={errors.emailVerification} verified={emailVerification?.email === emailAddress}
-              onVerified={(email, token) => { setEmailVerification({ email, token }); setErrors((previous) => ({ ...previous, emailVerification: '' })) }} />}
             <fieldset>
               <legend className="sr-only">생년월일</legend>
               <div className="flex gap-3">
