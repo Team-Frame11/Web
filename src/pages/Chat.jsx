@@ -5,22 +5,6 @@ import Logo from '../assets/ui/Logo.svg'
 import Message from '../components/Message.jsx'
 import aiApi from '../api/aiApi.js'
 
-function parseVerdictText(rawVerdict) {
-  if (!rawVerdict || typeof rawVerdict !== 'string') return ''
-  const trimmed = rawVerdict.trim()
-  if (trimmed.startsWith('{')) {
-    try {
-      return JSON.parse(trimmed)?.total_verdict || trimmed
-    } catch {}
-  }
-  return trimmed
-}
-
-function formatVerdictMessage(result) {
-  if (!result) return '면접 결과를 불러오지 못했습니다.'
-  return parseVerdictText(result.total_verdict) || '종합 판정 결과를 불러오지 못했습니다.'
-}
-
 function checkIsInterviewEnded(res) {
   if (!res) return false
   return Boolean(
@@ -103,7 +87,7 @@ export default function Chat() {
     location.state?.assessmentId ||
     searchParams.get('assessment_id') ||
     sessionStorage.getItem('assessment_id') ||
-    '9c165255-727f-45cf-9b9e-d65fe60a21f5'
+      '5d657edf-21c8-484e-91ed-b1cec5dc174e'
 
   const [assessmentId, setAssessmentId] = useState(initialAssessmentId)
   const [messages, setMessages] = useState([])
@@ -122,11 +106,12 @@ export default function Chat() {
   const getCurrentTime = () =>
     new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
 
-  const createMessage = (sender, text) => ({
+  const createMessage = (sender, text, extra = {}) => ({
     id: Date.now() + Math.random(),
     sender,
     text,
     time: getCurrentTime(),
+    ...extra,
   })
 
   const scrollToBottom = () => {
@@ -136,6 +121,10 @@ export default function Chat() {
   useEffect(() => {
     scrollToBottom()
   }, [messages, isLoading])
+
+  const handleNavigateMatch = useCallback(() => {
+    navigate('/match')
+  }, [navigate])
 
   const fetchAndAppendInterviewResult = async (targetAssessmentId) => {
     if (hasRequestedResultRef.current) return
@@ -147,6 +136,7 @@ export default function Chat() {
       const result = await aiApi.getInterviewResult(targetAssessmentId)
 
       const recommendationData = {
+        ...result,
         recommendation: result?.recommendation,
         gender: result?.gender,
         min_age: result?.min_age,
@@ -155,11 +145,22 @@ export default function Chat() {
         max_weight: result?.max_weight,
       }
       sessionStorage.setItem('interview_result', JSON.stringify(recommendationData))
+      aiApi.setSavedInterviewResult(recommendationData)
 
-      const verdictText = formatVerdictMessage(result)
-      if (verdictText) {
-        setMessages((prev) => [...prev, createMessage('ai', verdictText)])
+      try {
+        await aiApi.sendRecommendationToServer(recommendationData)
+      } catch (saveErr) {
+        console.warn('서버 매칭 결과 저장 건너뜀:', saveErr?.message)
       }
+
+      setMessages((prev) => [
+        ...prev,
+        createMessage(
+          'ai',
+          '아래의 버튼을 통해 결과 확인 페이지로 넘어가세요.',
+          { type: 'result' }
+        ),
+      ])
     } catch (resultErr) {
       console.error('면접 결과 조회 실패:', resultErr)
       setMessages((prev) => [
@@ -345,6 +346,8 @@ export default function Chat() {
                 text={msg.text}
                 time={msg.time}
                 profileImage={msg.profileImage}
+                type={msg.type}
+                onNavigateMatch={handleNavigateMatch}
               />
             ))}
 
