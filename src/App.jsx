@@ -1,4 +1,5 @@
-import { Route, Routes, useNavigate, useLocation} from 'react-router-dom'
+import Home from './pages/Home.jsx'
+import { Navigate ,Route, Routes, useNavigate, useLocation} from 'react-router-dom'
 import Login from './pages/Login.jsx'
 import Signup from './pages/Signup.jsx'
 import Post from './pages/Post.jsx'
@@ -34,6 +35,8 @@ function App() {
 
             <main className="flex-1">
                 <Routes>
+                    <Route path="/" element={<Navigate to="/home" replace />} />
+                    <Route path="/home" element={<Home />} />
                     {/*<Route path="/" element={<Navigate to="/home" replace />} />*/}
                     <Route path="/home" element={null} />
                     <Route path="/login" element={<Login onLogin={handleLogin} onSignup={() => navigate('/signup')} />} />
