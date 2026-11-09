@@ -1,12 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
 
 const focus = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-400'
 
-function getErrorMessage(error) {
+function getErrorMessage(error, phase) {
   if (error.response?.status === 429) return '요청이 많습니다. 잠시 후 다시 시도해 주세요.'
   if (!error.response || error.response.status >= 500) return '인증 서비스를 이용할 수 없습니다. 잠시 후 다시 시도해 주세요.'
   const message = error.response.data?.message
-  return typeof message === 'string' && message.trim() ? message : '인증번호를 확인한 뒤 다시 시도해 주세요.'
+  if (typeof message === 'string' && message.trim()) return message
+  if (phase === 'request' && error.response.status === 409) return '이미 등록된 이메일입니다. 로그인 또는 비밀번호 찾기를 이용해 주세요.'
+  return phase === 'request' ? '이메일 주소를 확인한 뒤 다시 요청해 주세요.' : '인증번호가 올바르지 않거나 만료되었습니다. 다시 확인해 주세요.'
 }
 
 // 이메일이 바뀌면 부모의 key가 바뀌어 코드·타이머·진행 중 요청 상태를 새로 시작합니다.
@@ -16,6 +19,7 @@ export default function SignupEmailVerification({ email, onRequestCode, onVerify
   const [pending, setPending] = useState('')
   const [feedback, setFeedback] = useState('')
   const [notice, setNotice] = useState('')
+  const [requestConflict, setRequestConflict] = useState(false)
   const [resendAt, setResendAt] = useState(0)
   const [now, setNow] = useState(0)
   const active = useRef(false)
@@ -42,6 +46,8 @@ export default function SignupEmailVerification({ email, onRequestCode, onVerify
   async function requestCode() {
     if (busy.current || remaining > 0 || verified || disabled) return
     setFeedback('')
+    setNotice('')
+    setRequestConflict(false)
     if (!onRequestCode) {
       setFeedback('이메일 인증 API 연결 준비 중입니다. 아직 메일이 발송되지 않았습니다.')
       return
@@ -56,9 +62,12 @@ export default function SignupEmailVerification({ email, onRequestCode, onVerify
       setResendAt(time + 60_000)
       setSent(true)
       setCode('')
-      setNotice('이메일로 받은 인증번호를 입력해 주세요.')
+      setNotice('인증 요청을 접수했습니다. 메일이 도착하면 8자 코드를 입력해 주세요.')
     } catch (error) {
-      if (active.current) setFeedback(getErrorMessage(error))
+      if (active.current) {
+        setFeedback(getErrorMessage(error, 'request'))
+        setRequestConflict(error.response?.status === 409)
+      }
     } finally {
       busy.current = false
       if (active.current) setPending('')
@@ -91,7 +100,7 @@ export default function SignupEmailVerification({ email, onRequestCode, onVerify
       setNotice('이메일 인증이 완료되었습니다.')
       onVerified(email, verificationToken)
     } catch (error) {
-      if (active.current) setFeedback(getErrorMessage(error))
+      if (active.current) setFeedback(getErrorMessage(error, 'confirm'))
     } finally {
       busy.current = false
       if (active.current) setPending('')
@@ -121,6 +130,16 @@ export default function SignupEmailVerification({ email, onRequestCode, onVerify
       </div>
       <p id="signup-email-code-feedback" role="alert" className="mt-1 px-2 text-xs leading-5 text-red-400 empty:hidden">{feedback || error}</p>
       <p id="signup-email-code-notice" role="status" className={`mt-1 px-2 text-xs leading-5 empty:hidden ${verified ? 'text-emerald-600' : 'text-gray-500'}`}>{notice}</p>
+      {!verified && (sent || requestConflict) && (
+        <div className="mt-2 rounded-lg bg-orange-50 px-3 py-2 text-xs leading-5 text-gray-600">
+          <p>이미 가입한 이메일이라면 로그인 또는 비밀번호 찾기를 이용해 주세요.</p>
+          <p>메일이 도착하지 않으면 이메일 주소와 스팸함도 확인해 주세요.</p>
+          <div className="mt-1 flex gap-4">
+            <Link to="/login" className={`text-orange-600 underline ${focus}`}>로그인</Link>
+            <Link to="/resetpassword" className={`text-orange-600 underline ${focus}`}>비밀번호 찾기</Link>
+          </div>
+        </div>
+      )}
     </div>
   )
 }
