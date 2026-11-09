@@ -142,9 +142,14 @@ export default function Signup({ onSignup, onRequestEmailCode = ({ email }) => r
               </label>
             </div>
             {customDomain && <Field name="domain" label="이메일 도메인 직접 입력" value={form.domain} onChange={change} autoComplete="off" />}
-            {isEmailValid && <SignupEmailVerification key={emailAddress} email={emailAddress} disabled={pending}
+            <div inert={!isEmailValid} aria-hidden={!isEmailValid}
+              className={`grid transition-[grid-template-rows,opacity] duration-300 ease-out motion-reduce:transition-none ${isEmailValid ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'}`}>
+              <div className={`min-h-0 overflow-hidden transition-transform duration-300 ease-out motion-reduce:transition-none ${isEmailValid ? 'translate-y-0' : '-translate-y-2'}`}>
+                {isEmailValid && <SignupEmailVerification key={emailAddress} email={emailAddress} disabled={pending}
               onRequestCode={onRequestEmailCode} onVerifyCode={onVerifyEmailCode} error={errors.emailVerification} verified={emailVerification?.email === emailAddress}
               onVerified={(email, token) => { setEmailVerification({ email, token }); setErrors((previous) => ({ ...previous, emailVerification: '' })) }} />}
+              </div>
+            </div>
             <fieldset>
               <legend className="sr-only">생년월일</legend>
               <div className="flex gap-3">
