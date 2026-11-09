@@ -74,7 +74,7 @@ const QUICK_MENUS = [
     { label: "입양하기", to: "/adopt", Icon: UsersIcon },
     { label: "실종/발견", to: "/post", Icon: PictureBoardIcon },
     { label: "보호소", to: "/shelter", Icon: OctagonAlertIcon },
-    { label: "나의 가족은?", to: null, Icon: PawIcon },
+    { label: "나의 가족은?", to: "/survey", Icon: PawIcon },
 ];
 
 const Home = () => {
