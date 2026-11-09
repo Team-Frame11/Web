@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import Logo from '../assets/ui/Logo.svg'
 import eyeOpen from '../assets/ui/eye_open.svg'
 
@@ -116,7 +117,10 @@ function Login({ onLogin, onSignup }) {
             {message && <p className="mt-3 text-center text-xs leading-5 text-[#E47756]">{message}</p>}
           </div>
         </form>
-        <p className="mt-6 text-center text-xs leading-5 text-[#777]">아직 회원이 아니신가요?{' '}
+        <p className="mt-5 text-center text-xs text-[#777]">
+          <Link to="/resetpassword" className="hover:text-orange-500 hover:underline focus-visible:outline-2 focus-visible:outline-orange-400">비밀번호를 잊으셨나요?</Link>
+        </p>
+        <p className="mt-4 text-center text-xs leading-5 text-[#777]">아직 회원이 아니신가요?{' '}
           <button type="button" onClick={() => onSignup ? onSignup() : setMessage('회원가입 서비스 연결 준비 중입니다.')} className="cursor-pointer text-[#F58A48] hover:underline focus-visible:outline-2 focus-visible:outline-orange-400">
             회원가입
           </button>
