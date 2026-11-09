@@ -16,6 +16,8 @@ function normalizeUser(userInfo) {
   return null;
 }
 
+// 컨텍스트 훅과 Provider를 함께 제공하는 모듈입니다.
+// eslint-disable-next-line react-refresh/only-export-components
 export function useAuth() {
   const context = useContext(AuthContext);
   if (context === null) {
@@ -43,4 +45,46 @@ export function AuthProvider({ children }) {
           setUser(userInfo);
         }
       } catch {
-        if (isActive && versionAtStart === auth
+        if (isActive && versionAtStart === authVersion.current) {
+          tokenStore.clear();
+          setUser(null);
+        }
+      } finally {
+        if (isActive && versionAtStart === authVersion.current) {
+          setIsAuthLoading(false);
+        }
+      }
+    }
+
+    restoreSession();
+    return () => {
+      isActive = false;
+    };
+  }, []);
+
+  function login(userInfo) {
+    authVersion.current += 1;
+    setUser(normalizeUser(userInfo));
+    setIsAuthLoading(false);
+  }
+
+  function logout() {
+    authVersion.current += 1;
+    setUser(null);
+    setIsAuthLoading(false);
+  }
+
+  return (
+    <AuthContext.Provider
+      value={{
+        user,
+        isLoggedIn: user !== null,
+        isAuthLoading,
+        login,
+        logout,
+      }}
+    >
+      {children}
+    </AuthContext.Provider>
+  );
+}
