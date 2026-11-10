@@ -75,7 +75,7 @@ const QUICK_MENUS = [
     { label: "입양하기", to: "/adopt", Icon: UsersIcon },
     { label: "실종/발견", to: "/post", Icon: PictureBoardIcon },
     { label: "보호소", to: "/shelter", Icon: OctagonAlertIcon },
-    { label: "나의 가족은?", to: null, Icon: PawIcon },
+    { label: "PBI 검사하기", to: "/survey", Icon: PawIcon },
 ];
 
 const Home = () => {
@@ -154,33 +154,18 @@ const Home = () => {
                 <ul className="flex flex-wrap justify-center gap-10 md:gap-16">
                     {QUICK_MENUS.map(({ label, to, Icon }) => (
                         <li key={label}>
-                            {to ? (
-                                <Link
-                                    to={to}
-                                    className="flex w-24 flex-col items-center gap-3 text-inherit no-underline"
-                                >
-                                    <span className="flex h-[76px] w-[76px] items-center justify-center rounded-full border border-[#8C95A1] text-black transition-colors hover:border-[#FF8D1B] hover:text-[#FF8D1B]">
-                                        <Icon />
-                                    </span>
+                            <Link
+                                to={to}
+                                className="flex w-24 flex-col items-center gap-3 text-inherit no-underline"
+                            >
+                                <span className="flex h-[76px] w-[76px] items-center justify-center rounded-full border border-[#8C95A1] text-black transition-colors hover:border-[#FF8D1B] hover:text-[#FF8D1B]">
+                                    <Icon />
+                                </span>
 
-                                    <span className="text-center text-[13px] font-medium text-black">
-                                        {label}
-                                    </span>
-                                </Link>
-                            ) : (
-                                <div
-                                    aria-disabled="true"
-                                    className="flex w-24 cursor-pointer flex-col items-center gap-3 text-black"
-                                >
-                                    <span className="flex h-[76px] w-[76px] items-center justify-center rounded-full border border-[#8C95A1] text-black transition-colors hover:border-[#FF8D1B] hover:text-[#FF8D1B]">
-                                        <Icon />
-                                    </span>
-
-                                    <span className="text-center text-[13px] font-medium text-black">
-                                        {label}
-                                    </span>
-                                </div>
-                            )}
+                                <span className="text-center text-[13px] font-medium text-black">
+                                    {label}
+                                </span>
+                            </Link>
                         </li>
                     ))}
                 </ul>
