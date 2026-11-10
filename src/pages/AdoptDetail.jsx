@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import ShelterModal from "../components/ShelterModal/ShelterModal";
@@ -35,7 +36,9 @@ const AdoptDetail = () => {
         </button>
     );
 
-    if (loading) return <p className="py-40 text-center text-sm text-gray-500">불러오는 중...</p>;
+    if (loading) {
+        return <p className="py-40 text-center text-sm text-gray-500">불러오는 중...</p>;
+    }
 
     if (error) {
         return (
@@ -89,10 +92,14 @@ const AdoptDetail = () => {
                             {shelterHeader}
                         </button>
                     ) : (
-                        <div className="flex items-center gap-3.5 text-xl">{shelterHeader}</div>
+                        <div className="flex items-center gap-3.5 text-xl">
+                            {shelterHeader}
+                        </div>
                     )}
+
                     <h1 className="mt-5 mb-1.5 text-4xl font-bold">{pet.name}</h1>
                     <p className="mb-5 text-xs">{petSummary(pet)}</p>
+
                     <dl className="grid gap-2">
                         {rows.map(([k, v]) => (
                             <div key={k} className="flex gap-9 text-xl">
@@ -102,8 +109,12 @@ const AdoptDetail = () => {
                         ))}
                     </dl>
                 </section>
+
                 {shelterOpen && pet.shelter && (
-                    <ShelterModal shelterId={pet.shelter.id} onClose={() => setShelterOpen(false)} />
+                    <ShelterModal
+                        shelterId={pet.shelter.id}
+                        onClose={() => setShelterOpen(false)}
+                    />
                 )}
             </div>
         </>
