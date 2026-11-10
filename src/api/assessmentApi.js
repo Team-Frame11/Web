@@ -58,7 +58,7 @@ export async function createAssessment(data, options = {}) {
   const isPreFormatted = data && data.neo && data.pref && data.anger && data.pclr;
   const payload = isPreFormatted ? data : formatAssessmentPayload(data, options);
 
-  const response = await assessmentClient.post("/api/v1/assessment", payload);
+  const response = await assessmentClient.post("/api/assessment", payload);
   return response.data;
 }
 
