@@ -2,7 +2,7 @@ import axios from "axios";
 import { tokenStore } from "../auth/tokenStore.js";
 
 const assessmentClient = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL,
+  baseURL: import.meta.env.VITE_API_AI_URL,
   headers: {
     "Content-Type": "application/json",
     "ngrok-skip-browser-warning": "69420",
@@ -63,7 +63,7 @@ export async function createAssessment(data, options = {}) {
   const isPreFormatted = data && data.neo && data.pref && data.anger && data.pclr;
   const payload = isPreFormatted ? data : formatAssessmentPayload(data, options);
 
-  const response = await assessmentClient.post("/api/v1/assessment", payload);
+  const response = await assessmentClient.post("/api/assessment", payload);
   return response.data;
 }
 

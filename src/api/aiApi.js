@@ -49,7 +49,7 @@ export async function getFirstQuestion(params) {
           ...(params?.profile !== undefined ? { profile: params.profile } : {}),
         };
 
-  const { data } = await aiClient.post("/api/v1/ai/interview/questions/first", payload);
+  const { data } = await aiClient.post("/api/ai/interview/questions/first", payload);
   return data;
 }
 
@@ -72,7 +72,7 @@ export async function getFollowUpQuestion(params, answer, previousTurns) {
     };
   }
 
-  const { data } = await aiClient.post("/api/v1/ai/interview/questions/follow-up", payload);
+  const { data } = await aiClient.post("/api/ai/interview/questions/follow-up", payload);
   return data;
 }
 
@@ -84,14 +84,14 @@ export async function getInterviewResult(params) {
           assessment_id: params?.assessment_id ?? params?.assessmentId,
         };
 
-  const { data } = await aiClient.post("/api/v1/ai/interview/result", payload);
+  const { data } = await aiClient.post("/api/ai/interview/result", payload);
   setSavedInterviewResult(data);
   return data;
 }
 
 export async function analyzeBreed(params) {
   const payload = Array.isArray(params) ? { breeds: params } : params;
-  const { data } = await aiClient.post("/api/v1/ai/breed/analyze", payload);
+  const { data } = await aiClient.post("/api/ai/breed/analyze", payload);
   return data;
 }
 
