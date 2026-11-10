@@ -1,9 +1,13 @@
 import axios from "axios";
+import { isExplicitlyLoggedOut } from "./sessionPreference";
 import { tokenStore } from "./tokenStore";
 
 let refreshPromise = null;
 
 export function refreshAccessToken() {
+  if (isExplicitlyLoggedOut()) {
+    return Promise.reject(new Error("로그아웃한 상태입니다. 다시 로그인해 주세요."));
+  }
   if (refreshPromise) return refreshPromise;
   
   const versionAtStart = tokenStore.getVersion();
@@ -20,6 +24,9 @@ export function refreshAccessToken() {
     })
     .post("/api/auth/refresh")
     .then(({ data }) => {
+      if (isExplicitlyLoggedOut()) {
+        throw new Error("로그아웃한 상태입니다. 다시 로그인해 주세요.");
+      }
       if (versionAtStart !== tokenStore.getVersion()) {
         const currentToken = tokenStore.get();
         if (currentToken) return currentToken;

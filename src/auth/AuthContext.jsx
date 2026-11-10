@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { getMe } from "../api/authApi";
 import { refreshAccessToken } from "./refreshToken";
 import { tokenStore } from "./tokenStore";
+import { isExplicitlyLoggedOut, rememberLogout } from "./sessionPreference";
 
 const AuthContext = createContext(null);
 
@@ -37,6 +38,7 @@ export function AuthProvider({ children }) {
 
     async function restoreSession() {
       try {
+        if (isExplicitlyLoggedOut()) return;
         await refreshAccessToken();
         if (!isActive || versionAtStart !== authVersion.current) return;
         const userInfo = normalizeUser(await getMe());
@@ -69,6 +71,8 @@ export function AuthProvider({ children }) {
   }
 
   function logout() {
+    rememberLogout();
+    tokenStore.clear();
     authVersion.current += 1;
     setUser(null);
     setIsAuthLoading(false);
