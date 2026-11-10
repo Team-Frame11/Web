@@ -156,8 +156,10 @@ export default function Chat() {
     scrollToBottom()
   }, [messages, isLoading])
 
+  const latestResultRef = useRef(null)
+
   const handleNavigateMatch = useCallback(() => {
-    navigate('/match')
+    navigate('/match', { state: latestResultRef.current })
   }, [navigate])
 
   const fetchAndAppendInterviewResult = async (targetAssessmentId) => {
@@ -186,10 +188,13 @@ export default function Chat() {
         max_weight: result?.max_weight,
       }
       sessionStorage.setItem('interview_result', JSON.stringify(recommendationData))
+      latestResultRef.current = recommendationData
       aiApi.setSavedInterviewResult(recommendationData)
 
       try {
-        await aiApi.sendRecommendationToServer(recommendationData, resolvedUserId)
+        if (recommendationData.total !== false) {
+          await aiApi.sendRecommendationToServer(recommendationData, resolvedUserId)
+        }
       } catch (saveErr) {
         console.warn('서버 매칭 결과 저장 건너뜀:', saveErr?.message)
       }
