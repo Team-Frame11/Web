@@ -12,9 +12,16 @@ const Match = () => {
 
     const { data: pet, loading, error } = useFetch(async () => {
         const res = await MatchApi.getMatchResult();
-        const item = res?.items?.[0] ?? res?.content?.[0] ?? (Array.isArray(res) ? res[0] : res);
-        if (!item) return null;
 
+        const list = Array.isArray(res?.items)
+            ? res.items
+            : Array.isArray(res?.content)
+                ? res.content
+                : Array.isArray(res)
+                    ? res
+                    : [];
+        const item = list[0];
+        if (!item) return null;
         return {
             id: item.id ?? item.animalId,
             name: item.name ?? item.type,
@@ -25,6 +32,7 @@ const Match = () => {
             registeredAt: item.registeredAt,
         };
     }, []);
+
 
     const cachedMatch = MatchApi.getCachedMatchInfo();
     const interviewResult = getSavedInterviewResult();
