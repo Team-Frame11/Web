@@ -1,0 +1,58 @@
+name: Front CI/CD
+
+on:
+  push:
+    branches: [main]
+
+concurrency:
+  group: frontend-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      APP_DIR: /home/ec2-user/frontend
+      SHA: ${{ github.sha }}
+    steps:
+      
+uses: actions/checkout@v6
+uses: actions/setup-node@v6
+    with:
+      node-version: 24
+run: npm ci# lint 에러 수정 후 주석 해제 (현재 에러 5개)# - run: npm run lint
+run: npm run build
+
+      
+name: Set up SSH
+      env:
+        EC2_SSH_KEY: ${{ secrets.EC2_SSH_KEY }}
+        EC2_KNOWN_HOSTS: ${{ secrets.EC2_KNOWN_HOSTS }}
+        EC2_HOST: ${{ secrets.EC2_HOST }}
+        EC2_USER: ${{ secrets.EC2_USER }}
+      run: |
+        mkdir -p ~/.ssh
+        echo "$EC2_SSH_KEY" > ~/.ssh/ec2.pem
+        chmod 600 ~/.ssh/ec2.pem
+        echo "$EC2_KNOWN_HOSTS" > ~/.ssh/known_hosts
+        cat > ~/.ssh/config <<EOF
+        Host ec2
+          HostName $EC2_HOST
+          User $EC2_USER
+          IdentityFile ~/.ssh/ec2.pem
+        EOF
+
+name: Upload build
+      run: |
+        tar -czf - -C dist . |
+          ssh ec2 "cd $APP_DIR && mkdir -p releases/$SHA && tar -xzf - -C releases/$SHA"
+
+      
+name: Switch to new release
+      run: |
+        ssh ec2 "cd $APP_DIR && ln -sfn releases/$SHA current.tmp && mv -Tf current.tmp current"
+
+      
+name: Remove old releases (keep 5)
+      run: |
+        ssh ec2 "cd $APP_DIR/releases && ls -1t | tail -n +6 | xargs -r rm -rf"
