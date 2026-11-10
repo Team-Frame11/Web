@@ -38,13 +38,13 @@ const Match = () => {
     const { data: pet, loading: petLoading } = useFetch(async () => {
         if (!isEligible) return null;
         try {
-            const res = await MatchApi.getMatchResult();
+            const res = await MatchApi.getMatchResult(interviewResult);
             const item = res?.items?.[0] ?? res?.content?.[0] ?? (Array.isArray(res) ? res[0] : res);
             if (!item) return null;
 
             return {
                 id: item.id ?? item.animalId,
-                name: item.name ?? item.type,
+                name: item.name ?? item.type ?? (item.breed ? item.breed.replace(/^\[.*?\]\s*/, "") : "반려동물"),
                 breed: item.breed ? item.breed.replace(/^\[.*?\]\s*/, "") : "",
                 gender: item.gender,
                 age: item.age,
