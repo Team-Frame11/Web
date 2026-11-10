@@ -12,6 +12,7 @@ const Match = () => {
     const { user } = useAuth();
     const userName = user?.name || "사용자";
 
+    // 1. location.state, aiApi getSavedInterviewResult, sessionStorage에서 결과 추출
     const interviewResult =
         location.state?.interviewResult ||
         location.state?.result ||
@@ -20,6 +21,7 @@ const Match = () => {
 
     const cachedMatch = MatchApi.getCachedMatchInfo();
 
+    // 2. URL 쿼리 파라미터(?total=true/false 또는 ?status=success/fail) 지원 (개발 및 테스트 지원)
     const searchParams = new URLSearchParams(location.search);
     const queryTotal = searchParams.get("total");
     const queryStatus = searchParams.get("status");
@@ -33,6 +35,7 @@ const Match = () => {
         isEligible = Boolean(interviewResult.total);
     }
 
+    // 3. 적격인 경우에만 추천 동물 조회 (부적격 시 조회 건너뜀)
     const { data: pet, loading: petLoading } = useFetch(async () => {
         if (!isEligible) return null;
         try {
@@ -73,7 +76,7 @@ const Match = () => {
                 <p className="mt-2 text-sm text-gray-500">나와 가장 잘 맞는 반려동물 찾기</p>
             </header>
 
-            <section className="rounded-3xl border border-[#FFE7D1] bg-[#FFF9F2] px-6 py-8 text-center sm:px-10 sm:py-10">
+            <section className="rounded-[24px] border border-[#FFE7D1] bg-[#FFF9F2] px-6 py-8 text-center sm:px-10 sm:py-10">
                 <h2 className="text-xl sm:text-[22px] font-bold text-[#5C320A]">
                     {isEligible
                         ? `${userName} 님의 성향과 잘 맞아요`
@@ -94,7 +97,7 @@ const Match = () => {
                     {userName} 님의 특징이에요
                 </h3>
 
-                <div className="mx-auto w-full max-w-120 rounded-[20px] border border-[#FFE7D1] bg-white p-6 sm:p-7 shadow-xs text-left">
+                <div className="mx-auto w-full max-w-[480px] rounded-[20px] border border-[#FFE7D1] bg-white p-6 sm:p-7 shadow-xs text-left">
                     <p className="text-sm sm:text-base leading-relaxed text-gray-700 break-keep whitespace-pre-wrap">
                         {totalVerdict}
                     </p>
