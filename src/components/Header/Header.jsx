@@ -1,3 +1,4 @@
+
 import { useEffect, useLayoutEffect, useRef, useState, useCallback } from "react";
 import { NavLink, useLocation } from "react-router-dom";
 import logoImg from "../../assets/logo_width.png";
@@ -12,6 +13,7 @@ const NAV_ITEMS = [
     { label: "입양", path: "/adopt" },
     { label: "보호소", path: "/shelter" },
     { label: "실종/발견", path: "/post" },
+    { label: "PBI 검사하기", path: "/survey" },
 ];
 
 const Header = () => {
