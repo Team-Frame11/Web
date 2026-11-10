@@ -104,7 +104,7 @@ export async function searchAnimals(filterParams = {}, options = {}) {
   };
 
   try {
-    const { data } = await client.get("/api/v1/searches/animals", {
+    const { data } = await client.get("/api/searches/animals", {
       params: queryParams,
     });
 
@@ -136,12 +136,12 @@ export async function searchAnimals(filterParams = {}, options = {}) {
 
 export async function getAnimalDetail(animalId) {
   if (!animalId) throw new Error("animalId가 필요합니다.");
-  const { data } = await client.get(`/api/v1/searches/animals/${encodeURIComponent(animalId)}`);
+  const { data } = await client.get(`/api/searches/animals/${encodeURIComponent(animalId)}`);
   return data;
 }
 
 export async function getDogBreeds() {
-  const { data } = await client.get("/api/v1/searches/animals/breeds");
+  const { data } = await client.get("/api/searches/animals/breeds");
   return data;
 }
 
