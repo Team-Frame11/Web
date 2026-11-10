@@ -18,7 +18,7 @@ export function refreshAccessToken() {
         "X-Requested-With": "XMLHttpRequest",
       },
     })
-    .post("/auth/refresh")
+    .post("/api/auth/refresh")
     .then(({ data }) => {
       if (versionAtStart !== tokenStore.getVersion()) {
         const currentToken = tokenStore.get();
