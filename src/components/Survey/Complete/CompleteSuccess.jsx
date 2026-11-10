@@ -2,15 +2,33 @@ import React from "react";
 import { useNavigate } from "react-router-dom";
 import arrowIcon from "../../../assets/ui/arrow.svg";
 
-const CompleteSuccess = ({ userName = "OO", onNavigateMain }) => {
+const CompleteSuccess = ({
+    userName = "OO",
+    assessmentId,
+    surveyData,
+    onNavigateMain,
+}) => {
     const navigate = useNavigate();
 
-    const handleNavigate = () => {
+    const handleNavigateChat = () => {
         if (onNavigateMain) {
             onNavigateMain();
-        } else {
-            navigate("/");
+            return;
         }
+
+        const targetAssessmentId =
+            assessmentId ||
+            surveyData?.assessment_id ||
+            surveyData?.assessmentId ||
+            sessionStorage.getItem("assessment_id");
+
+        navigate("/chat", {
+            state: {
+                assessment_id: targetAssessmentId,
+                assessmentId: targetAssessmentId,
+                surveyData,
+            },
+        });
     };
 
     return (
@@ -21,11 +39,15 @@ const CompleteSuccess = ({ userName = "OO", onNavigateMain }) => {
                 </p>
 
                 <h1 className="text-2xl sm:text-[32px] md:text-[34px] font-bold text-black tracking-tight leading-snug mt-2.5 sm:mt-3">
-                    프로필 제작을 완료했습니다!
+                    설문조사를 통과하셨습니다!
                 </h1>
 
+                <p className="text-base sm:text-[18px] md:text-[19px] text-[#6B7280] font-normal mt-3 sm:mt-4">
+                    이제 AI와의 대화를 통해 심층 검사를 진행해보세요.
+                </p>
+
                 <div
-                    className="my-12 sm:my-16 text-[100px] sm:text-[120px] md:text-[130px] leading-none select-none drop-shadow-xs transition-transform duration-200 hover:scale-105"
+                    className="my-10 sm:my-12 text-[100px] sm:text-[120px] md:text-[130px] leading-none select-none drop-shadow-xs transition-transform duration-200 hover:scale-105"
                     style={{ fontFamily: "'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif" }}
                     aria-label="폭죽 이모지"
                     role="img"
@@ -33,14 +55,16 @@ const CompleteSuccess = ({ userName = "OO", onNavigateMain }) => {
                     🎉
                 </div>
 
-                <button
-                    type="button"
-                    onClick={handleNavigate}
-                    className="w-52 h-[52px] bg-[#FF8D1B] hover:bg-[#FF9F13] active:bg-[#EA7D12] text-white text-base sm:text-[17px] font-medium rounded-[10px] cursor-pointer shadow-xs transition-all duration-150 flex items-center justify-center gap-2"
-                >
-                    <span>메인 페이지로</span>
-                    <img src={arrowIcon} alt="" className="w-4 h-4 rotate-180" />
-                </button>
+                <div className="flex flex-col sm:flex-row items-center gap-3 w-full justify-center">
+                    <button
+                        type="button"
+                        onClick={handleNavigateChat}
+                        className="w-56 h-[52px] bg-[#FF8D1B] hover:bg-[#FF9F13] active:bg-[#EA7D12] text-white text-base sm:text-[17px] font-medium rounded-[10px] cursor-pointer shadow-xs transition-all duration-150 flex items-center justify-center gap-2"
+                    >
+                        <span>AI 채팅 시작하기</span>
+                        <img src={arrowIcon} alt="" className="w-4 h-4 rotate-180" />
+                    </button>
+                </div>
             </div>
         </div>
     );

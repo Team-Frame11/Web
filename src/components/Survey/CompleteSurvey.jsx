@@ -27,11 +27,17 @@ const CompleteSurvey = ({
     }, [controlledStatus, surveyData]);
 
     const isSuccess = status === "success";
+    const assessmentId = surveyData?.assessment_id || surveyData?.assessmentId;
 
     return (
         <div className="relative w-full">
             {isSuccess ? (
-                <CompleteSuccess userName={userName} onNavigateMain={onNavigateMain} />
+                <CompleteSuccess
+                    userName={userName}
+                    assessmentId={assessmentId}
+                    surveyData={surveyData}
+                    onNavigateMain={onNavigateMain}
+                />
             ) : (
                 <CompleteFailure userName={userName} onNavigateMain={onNavigateMain} />
             )}

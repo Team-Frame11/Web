@@ -2,10 +2,12 @@ import { useState } from "react";
 import SurveyScreen from "../components/Survey/SurveyScreen.jsx";
 import WelcomeSurvey from "../components/Survey/WelcomeSurvey.jsx";
 import CompleteSurvey from "../components/Survey/CompleteSurvey.jsx";
+import { useAuth } from "../auth/AuthContext.jsx";
 
 const Survey = () => {
     const [surveyData, setSurveyData] = useState({});
-    const [pageStep,setPageStep] = useState("start");
+    const [pageStep, setPageStep] = useState("start");
+    const { user } = useAuth();
 
     return (
         <div>
@@ -22,7 +24,10 @@ const Survey = () => {
             )}
 
             {pageStep === 'complete' && (
-                <CompleteSurvey surveyData={surveyData} />
+                <CompleteSurvey
+                    surveyData={surveyData}
+                    userName={user?.name || user?.username || "OO"}
+                />
             )}
         </div>
     )
