@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import Pagination from "../components/Pagination/Pagination";
@@ -225,12 +226,12 @@ const Home = () => {
                                     >
                                         <SafeImage
                                             src={p.thumbnail}
-                                            alt={p.name}
+                                            alt={p.breed || p.name}
                                             className="aspect-[190/184] w-full rounded-md border border-gray-300 object-cover"
                                         />
 
                                         <p className="mt-2.5 mb-1 text-base">
-                                            <b>{p.name}</b>
+                                            <b>{p.breed || p.name}</b>
                                         </p>
 
                                         <p className="text-xs text-gray-600">
