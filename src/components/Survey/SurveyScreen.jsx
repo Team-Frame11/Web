@@ -7,7 +7,14 @@ import { createAssessment } from "../../api/assessmentApi.js";
 
 const SurveyScreen = ({ onComplete }) => {
     const [currentStep, setCurrentStep] = useState(1);
+    const [prevStep, setPrevStep] = useState(1);
+    const [slideDirection, setSlideDirection] = useState(null);
     const totalSteps = surveyData.length;
+
+    if (currentStep !== prevStep) {
+        setSlideDirection(currentStep > prevStep ? "next" : "prev");
+        setPrevStep(currentStep);
+    }
 
     const [answers, setAnswers] = useState({});
     const [showPopup, setShowPopup] = useState(false);
@@ -106,16 +113,28 @@ const SurveyScreen = ({ onComplete }) => {
             </div>
 
             {currentQuestion && (
-                <Questions
-                    key={currentQuestion.id}
-                    question={"Q" + currentQuestion.id + ". " + currentQuestion.question}
-                    options={currentQuestion.options}
-                    selected={answers[currentQuestion.id]}
-                    onChange={handleAnswerChange}
-                    currentStep={currentStep}
-                    setCurrentStep={setCurrentStep}
-                    totalSteps={totalSteps}
-                />
+                <div className="w-full overflow-hidden flex justify-center">
+                    <div
+                        key={currentQuestion.id}
+                        className={
+                            slideDirection === "next"
+                                ? "animate-slide-next"
+                                : slideDirection === "prev"
+                                    ? "animate-slide-prev"
+                                    : ""
+                        }
+                    >
+                        <Questions
+                            question={"Q" + currentQuestion.id + ". " + currentQuestion.question}
+                            options={currentQuestion.options}
+                            selected={answers[currentQuestion.id]}
+                            onChange={handleAnswerChange}
+                            currentStep={currentStep}
+                            setCurrentStep={setCurrentStep}
+                            totalSteps={totalSteps}
+                        />
+                    </div>
+                </div>
             )}
 
             <div className="w-120 flex justify-between items-center mt-10">
