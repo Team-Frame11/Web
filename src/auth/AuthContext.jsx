@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { getMe } from "../api/authApi";
 import { refreshAccessToken } from "./refreshToken";
 import { tokenStore } from "./tokenStore";
+import { isExplicitlyLoggedOut, rememberLogout } from "./sessionPreference";
 
 const AuthContext = createContext(null);
 
@@ -16,7 +17,7 @@ function normalizeUser(userInfo) {
   return null;
 }
 
-// 컨텍스트 훅을 컴포넌트와 함께 export하므로 Fast Refresh 검사에서 제외합니다.
+// 컨텍스트 훅과 Provider를 함께 제공하는 모듈입니다.
 // eslint-disable-next-line react-refresh/only-export-components
 export function useAuth() {
   const context = useContext(AuthContext);
@@ -25,18 +26,19 @@ export function useAuth() {
   }
   return context;
 }
+
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [isAuthLoading, setIsAuthLoading] = useState(true);
   const authVersion = useRef(0);
 
-  // 새로고침 후 리프레시 쿠키로 토큰을 재발급하고 로그인 사용자를 복원합니다.
   useEffect(() => {
     let isActive = true;
     const versionAtStart = authVersion.current;
 
     async function restoreSession() {
       try {
+        if (isExplicitlyLoggedOut()) return;
         await refreshAccessToken();
         if (!isActive || versionAtStart !== authVersion.current) return;
         const userInfo = normalizeUser(await getMe());
@@ -69,6 +71,8 @@ export function AuthProvider({ children }) {
   }
 
   function logout() {
+    rememberLogout();
+    tokenStore.clear();
     authVersion.current += 1;
     setUser(null);
     setIsAuthLoading(false);

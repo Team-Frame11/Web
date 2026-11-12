@@ -31,7 +31,7 @@ export async function getPosts(filters = {}) {
     size: filters.size ?? 12,
   }
   Object.keys(params).forEach((key) => params[key] == null && delete params[key])
-  const { data } = await client.get('/posts', { params, optionalAuth: true })
+  const { data } = await client.get('/api/posts', { params, optionalAuth: true })
   const items = Array.isArray(data) ? data : data?.items
   if (!Array.isArray(items)) throw new Error('게시물 목록 응답 형식을 확인해 주세요.')
   return {
@@ -47,13 +47,13 @@ export async function getPosts(filters = {}) {
 
 // 게시글 상세 조회
 export async function getPost(postId) {
-  const { data } = await client.get(`/posts/${encodeURIComponent(postId)}`, { optionalAuth: true })
+  const { data } = await client.get(`/api/posts/${encodeURIComponent(postId)}`, { optionalAuth: true })
   return unwrap(data)
 }
 
 // 본문 없이 DELETE 요청을 보냅니다. 인증 토큰은 공통 client에서 첨부합니다.
 export async function deletePost(postId) {
-  await client.delete(`/posts/${encodeURIComponent(postId)}`)
+  await client.delete(`/api/posts/${encodeURIComponent(postId)}`)
 }
 
 
@@ -81,13 +81,13 @@ export async function createPost(post, image) {
   )
   formData.append('image', image)
 
-  const { data } = await client.post('/posts', formData)
+  const { data } = await client.post('/api/posts', formData)
   return unwrap(data)
 }
 
 // 게시글 댓글 목록 조회
 export async function getComments(postId) {
-  const { data } = await client.get(`/posts/${encodeURIComponent(postId)}/comments`, { optionalAuth: true })
+  const { data } = await client.get(`/api/posts/${encodeURIComponent(postId)}/comments`, { optionalAuth: true })
   const items = Array.isArray(data) ? data : data?.items
   if (!Array.isArray(items)) throw new Error('댓글 목록 응답 형식을 확인해 주세요.')
   return items.map(normalizeComment)
@@ -97,7 +97,7 @@ export async function getComments(postId) {
 export async function createComment(postId, content) {
   const trimmed = content.trim()
   if (!trimmed || trimmed.length > 500) throw new Error('댓글은 1~500자로 입력해 주세요.')
-  const { data } = await client.post(`/posts/${encodeURIComponent(postId)}/comments`, { content: trimmed })
+  const { data } = await client.post(`/api/posts/${encodeURIComponent(postId)}/comments`, { content: trimmed })
   const item = data?.item ?? (typeof data?.comment === 'object' ? data.comment : data)
   return item && (typeof item.content === 'string' || typeof item.comment === 'string')
     ? normalizeComment(item)

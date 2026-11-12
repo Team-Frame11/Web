@@ -1,11 +1,17 @@
 import axios from "axios";
+import { isExplicitlyLoggedOut } from "./sessionPreference";
 import { tokenStore } from "./tokenStore";
 
 let refreshPromise = null;
 
 export function refreshAccessToken() {
+  if (isExplicitlyLoggedOut()) {
+    return Promise.reject(new Error("로그아웃한 상태입니다. 다시 로그인해 주세요."));
+  }
   if (refreshPromise) return refreshPromise;
+  
   const versionAtStart = tokenStore.getVersion();
+  
   refreshPromise = axios
     .create({
       baseURL: import.meta.env.VITE_API_BASE_URL,
@@ -16,14 +22,17 @@ export function refreshAccessToken() {
         "X-Requested-With": "XMLHttpRequest",
       },
     })
-    .post("/auth/refresh")
+    .post("/api/auth/refresh")
     .then(({ data }) => {
-      // 재발급을 기다리는 동안 새 로그인·로그아웃이 있었다면 이전 토큰을 덮어쓰지 않습니다.
+      if (isExplicitlyLoggedOut()) {
+        throw new Error("로그아웃한 상태입니다. 다시 로그인해 주세요.");
+      }
       if (versionAtStart !== tokenStore.getVersion()) {
         const currentToken = tokenStore.get();
         if (currentToken) return currentToken;
         throw new Error("로그인 상태가 변경되었습니다. 다시 로그인해 주세요.");
       }
+      
       const accessToken = data?.accessToken;
 
       if (typeof accessToken !== "string" || !accessToken.trim()) {
@@ -34,7 +43,6 @@ export function refreshAccessToken() {
       return accessToken;
     })
     .catch((error) => {
-      // 서버가 재발급 자격이 없다고 응답한 경우
       if (versionAtStart !== tokenStore.getVersion() && tokenStore.get()) {
         return tokenStore.get();
       }

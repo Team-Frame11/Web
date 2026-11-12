@@ -9,7 +9,7 @@ lerna-debug.log*
 
 node_modules
 dist
-dist-isolation
+dist-ssr
 *.local
 
 # Editor directories and files
@@ -24,6 +24,6 @@ dist-isolation
 *.sw?
 
 # Environment variables
-.env
+.env.local
 .env.*
 !.env.example

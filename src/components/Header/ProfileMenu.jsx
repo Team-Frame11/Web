@@ -1,3 +1,4 @@
+
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
@@ -18,13 +19,6 @@ const UserIcon = ({ className }) => (
     </svg>
 );
 
-const GearIcon = ({ className }) => (
-    <svg {...svgProps} className={className}>
-        <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" />
-        <circle cx="12" cy="12" r="3" />
-    </svg>
-);
-
 const LogoutIcon = ({ className }) => (
     <svg {...svgProps} className={className}>
         <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
@@ -35,16 +29,20 @@ const LogoutIcon = ({ className }) => (
 
 const ITEMS = [
     { key: "profile", label: "프로필", Icon: UserIcon, path: "/profile" },
-    { key: "settings", label: "설정", Icon: GearIcon, path: "/settings" },
     { key: "logout", label: "로그아웃", Icon: LogoutIcon },
 ];
 
 const useSelectItem = (onLogout) => {
     const navigate = useNavigate();
+
     return (item, done) => {
         done?.();
-        if (item.key === "logout") onLogout?.();
-        else navigate(item.path);
+
+        if (item.key === "logout") {
+            onLogout?.();
+        } else {
+            navigate(item.path);
+        }
     };
 };
 
@@ -55,10 +53,13 @@ export const ProfileDropdown = ({ src, onLogout }) => {
 
     useEffect(() => {
         if (!open) return;
+
         const onDown = (e) => !ref.current?.contains(e.target) && setOpen(false);
         const onKey = (e) => e.key === "Escape" && setOpen(false);
+
         document.addEventListener("mousedown", onDown);
         document.addEventListener("keydown", onKey);
+
         return () => {
             document.removeEventListener("mousedown", onDown);
             document.removeEventListener("keydown", onKey);
@@ -104,6 +105,7 @@ export const ProfileDropdown = ({ src, onLogout }) => {
 
 export const MobileProfileItems = ({ onClose, onLogout }) => {
     const select = useSelectItem(onLogout);
+
     return (
         <ul className="border-t border-gray-300 pt-3">
             {ITEMS.map((item) => (
