@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react'
+import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import Logo from '../assets/ui/Logo.svg'
 import eyeOpen from '../assets/ui/eye_open.svg'
@@ -27,11 +27,9 @@ function Field({ name, label, value, onChange, error, type = 'text', children, a
 
 export default function Signup({ onSignup, onRequestEmailCode = ({ email }) => requestEmailVerification(email), onVerifyEmailCode = confirmEmailVerification }) {
   const navigate = useNavigate()
-  const [form, setForm] = useState({ name: '', gender: '', username: '', password: '', email: '', domain: 'gmail.com', year: '', month: '', day: '' })
+  const [form, setForm] = useState({ name: '', gender: '', username: '', password: '', email: '', domain: '', year: '', month: '', day: '' })
   const [errors, setErrors] = useState({})
   const [showPassword, setShowPassword] = useState(false)
-  const [customDomain, setCustomDomain] = useState(false)
-  const focusCustomDomain = useCallback((input) => { input?.focus() }, [])
   const [pending, setPending] = useState(false)
   const [message, setMessage] = useState('')
   const [emailVerification, setEmailVerification] = useState(null)
@@ -133,39 +131,36 @@ export default function Signup({ onSignup, onRequestEmailCode = ({ email }) => r
               <span className="pt-6 text-sm" aria-hidden="true">@</span>
               <div className="min-w-0 flex-1 pt-3">
                 <div className="relative">
-                  {customDomain && (
-                    <input
-                      name="domain"
-                      aria-label="이메일 도메인 직접 입력"
-                      aria-invalid={Boolean(errors.email)}
-                      aria-describedby={errors.email ? 'email-error' : undefined}
-                      value={form.domain}
-                      onChange={change}
-                      placeholder="직접 입력"
-                      inputMode="url"
-                      autoComplete="off"
-                      autoCapitalize="none"
-                      spellCheck={false}
-                      ref={focusCustomDomain}
-                      className="w-full border-b border-gray-300 bg-white py-3 pl-1 pr-8 text-sm outline-none focus:border-orange-400"
-                    />
-                  )}
-                  <div className={customDomain ? 'absolute inset-y-0 right-0 w-7 focus-within:outline-2 focus-within:outline-orange-400' : ''}>
-                    {customDomain && (
-                      <svg aria-hidden="true" viewBox="0 0 16 16" className="pointer-events-none absolute left-1/2 top-1/2 size-3 -translate-x-1/2 -translate-y-1/2" fill="none" stroke="currentColor" strokeWidth="1.5">
-                        <path d="m3 6 5 5 5-5" />
-                      </svg>
-                    )}
-                    <select aria-label="이메일 도메인 선택" value={customDomain ? '직접 입력' : form.domain} onChange={(event) => {
-                      const custom = event.target.value === '직접 입력'
-                      setCustomDomain(custom)
-                      change({ target: { name: 'domain', value: custom ? '' : event.target.value } })
-                    }} className={customDomain ? 'absolute inset-0 size-full cursor-pointer opacity-0' : `w-full border-b border-gray-300 bg-white px-1 py-3 text-sm ${focus}`}>
+                  <input
+                    type="text"
+                    name="domain"
+                    aria-label="이메일 도메인"
+                    aria-invalid={Boolean(errors.email)}
+                    aria-describedby={errors.email ? 'email-error' : undefined}
+                    value={form.domain}
+                    onChange={change}
+                    placeholder="직접 입력"
+                    inputMode="url"
+                    autoComplete="off"
+                    autoCapitalize="none"
+                    spellCheck={false}
+                    className="w-full border-b border-gray-300 bg-white py-3 pl-1 pr-8 text-sm outline-none focus:border-orange-400"
+                  />
+                  <div className="absolute inset-y-0 right-0 w-7 focus-within:outline-2 focus-within:outline-orange-400">
+                    <svg aria-hidden="true" viewBox="0 0 16 16" className="pointer-events-none absolute left-1/2 top-1/2 size-3 -translate-x-1/2 -translate-y-1/2" fill="none" stroke="currentColor" strokeWidth="1.5">
+                      <path d="m3 6 5 5 5-5" />
+                    </svg>
+                    <select
+                      aria-label="기본 이메일 도메인 선택"
+                      value={['gmail.com', 'naver.com', 'daum.net', 'nate.com'].includes(form.domain) ? form.domain : ''}
+                      onChange={(event) => change({ target: { name: 'domain', value: event.target.value } })}
+                      className="absolute inset-0 size-full cursor-pointer opacity-0"
+                    >
+                      <option value="" disabled>기본 도메인 선택</option>
                       <option>gmail.com</option>
                       <option>naver.com</option>
                       <option>daum.net</option>
                       <option>nate.com</option>
-                      <option>직접 입력</option>
                     </select>
                   </div>
                 </div>
