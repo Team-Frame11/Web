@@ -15,6 +15,8 @@ const INVALID_RESPONSE = "서버 응답 형식이 올바르지 않아요. 서버
 
 const breedName = (breed) => (breed ?? "").replace(/^\[.*?\]\s*/, "");
 
+const norm = (s) => (s ?? "").replace(/\s+/g, "");
+
 const vaccineText = (a) => {
     const items = [
         ["심장사상충", a.heart],
@@ -43,7 +45,7 @@ const toSummary = (a) => ({
 });
 
 const findShelter = (center) => {
-    const s = shelters.find((x) => x.name === center);
+    const s = shelters.find((x) => norm(x.name) === norm(center));
     return s ? { id: s.id, name: s.name, logo: s.logo } : null;
 };
 
@@ -102,4 +104,29 @@ export const fetchShelter = (id) => {
     return s ? wait(s) : Promise.reject(new Error("보호소를 찾을 수 없어요."));
 };
 
-export const fetchShelterPets = () => Promise.resolve({ items: [], totalPages: 1 });
+export const fetchShelterPets = async (shelterId, page = 1, size = 12) => {
+    const shelter = shelters.find((x) => x.id === Number(shelterId));
+    if (!shelter) return { items: [], totalPages: 1 };
+
+    const fetchPage = (p) =>
+        request(client.get("/api/animals", { params: { page: p, size: 100 } }));
+
+    const first = await fetchPage(1);
+    if (!Array.isArray(first?.items)) throw new Error(INVALID_RESPONSE);
+
+    const serverPages = Math.max(1, first.totalPages ?? 1);
+    const rest = await Promise.all(
+        Array.from({ length: serverPages - 1 }, (_, i) => fetchPage(i + 2))
+    );
+
+    const all = [first, ...rest].flatMap((d) => d.items ?? []);
+    const matched = all
+        .filter((a) => norm(a.center) === norm(shelter.name))
+        .map(toSummary);
+
+    const start = (page - 1) * size;
+    return {
+        items: matched.slice(start, start + size),
+        totalPages: Math.max(1, Math.ceil(matched.length / size)),
+    };
+};
