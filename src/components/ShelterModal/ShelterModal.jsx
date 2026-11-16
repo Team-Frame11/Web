@@ -5,7 +5,7 @@ import Pagination from "../Pagination/Pagination";
 import SafeImage from "../SafeImage/SafeImage";
 import useFetch from "../../hooks/useFetch";
 import { fetchShelter, fetchShelterPets } from "../../api/petApi";
-import { noticePeriod, petSummary } from "../../utils/formatPet";
+import { petSummary } from "../../utils/formatPet";
 
 const Row = ({ k, children, labelW = "min-w-14" }) => (
     <div className="flex gap-10">
@@ -76,14 +76,15 @@ const ShelterModal = ({ shelterId, onClose }) => {
                         {pets?.items.map((a) => (
                             <li key={a.id}>
                                 <Link to={`/adopt/${a.id}`} className="flex gap-4 text-inherit no-underline">
-                                    <SafeImage src={a.thumbnail} alt={a.name} className="h-[184px] w-[161px] rounded-lg object-cover" />
+                                    <SafeImage src={a.thumbnail} alt={a.breed || a.name} className="h-[184px] w-[161px] rounded-lg object-cover" />
                                     <div>
-                                        <h3 className="text-[22px] font-bold">{a.name}</h3>
+                                        <h3 className="text-[22px] font-bold">{a.breed || a.name}</h3>
                                         <p className="mt-1 mb-5 text-sm">{petSummary(a)}</p>
                                         <dl className="grid gap-2 text-sm">
-                                            <Row k="공고기간" labelW="min-w-[52px]">{noticePeriod(a)}</Row>
-                                            <Row k="발견장소" labelW="min-w-[52px]">{a.foundPlace}</Row>
-                                            <Row k="특이사항" labelW="min-w-[52px]">{a.note}</Row>
+                                            <Row k="보호상태" labelW="min-w-[52px]">{a.state || "정보 없음"}</Row>
+                                            <Row k="발견장소" labelW="min-w-[52px]">{a.foundPlace || "정보 없음"}</Row>
+                                            <Row k="색상" labelW="min-w-[52px]">{a.color || "정보 없음"}</Row>
+                                            <Row k="중성화" labelW="min-w-[52px]">{a.neutered || "정보 없음"}</Row>
                                         </dl>
                                     </div>
                                 </Link>

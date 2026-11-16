@@ -119,14 +119,31 @@ export const fetchShelterPets = async (shelterId, page = 1, size = 12) => {
         Array.from({ length: serverPages - 1 }, (_, i) => fetchPage(i + 2))
     );
 
-    const all = [first, ...rest].flatMap((d) => d.items ?? []);
-    const matched = all
-        .filter((a) => norm(a.center) === norm(shelter.name))
-        .map(toSummary);
+    const matched = [first, ...rest]
+        .flatMap((d) => d.items ?? [])
+        .filter((a) => norm(a.center) === norm(shelter.name));
 
     const start = (page - 1) * size;
+    const pageItems = matched.slice(start, start + size);
+
+    const items = await Promise.all(
+        pageItems.map(async (a) => {
+            const summary = toSummary(a);
+            try {
+                const d = await request(client.get(`/api/animals/${a.animalId}`));
+                return {
+                    ...summary,
+                    color: d.color,
+                    neutered: d.neutering ? "O" : "X",
+                };
+            } catch {
+                return summary;
+            }
+        })
+    );
+
     return {
-        items: matched.slice(start, start + size),
+        items,
         totalPages: Math.max(1, Math.ceil(matched.length / size)),
     };
 };
