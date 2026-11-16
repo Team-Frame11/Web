@@ -160,8 +160,7 @@ function Profile() {
     setPasswordPending(true);
     setPasswordFeedback(null);
     try {
-      // 요청 규격에 따라 현재 비밀번호는 password로 보내고, 확인 입력값은 보내지 않습니다.
-      const result = await changePassword({ password: currentPassword, newPassword });
+      const result = await changePassword({ currentPassword, newPassword });
       setCurrentPassword("");
       setNewPassword("");
       setPasswordConfirmation("");

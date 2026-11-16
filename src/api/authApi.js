@@ -61,8 +61,8 @@ export async function logout() {
 }
 
 // 공통 client가 인증 토큰을 첨부하여 로그인한 사용자의 비밀번호를 변경합니다.
-export async function changePassword({ password, newPassword }) {
-  const { data } = await client.patch("/api/auth/password", { password, newPassword });
+export async function changePassword({ currentPassword, newPassword }) {
+  const { data } = await client.patch("/api/auth/password", { currentPassword, newPassword });
   return data;
 }
 
