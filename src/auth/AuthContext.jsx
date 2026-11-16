@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { getMe } from "../api/authApi";
+import { getProfile } from "../api/profileApi";
 import { refreshAccessToken } from "./refreshToken";
 import { tokenStore } from "./tokenStore";
 import { isExplicitlyLoggedOut, rememberLogout } from "./sessionPreference";
@@ -17,7 +18,6 @@ function normalizeUser(userInfo) {
   return null;
 }
 
-// 컨텍스트 훅과 Provider를 함께 제공하는 모듈입니다.
 // eslint-disable-next-line react-refresh/only-export-components
 export function useAuth() {
   const context = useContext(AuthContext);
@@ -25,6 +25,17 @@ export function useAuth() {
     throw new Error("useAuth는 AuthProvider 안에서 사용해야 합니다.");
   }
   return context;
+}
+
+async function loadFullUser() {
+  const me = await getMe();
+  let profile = null;
+  try {
+    profile = await getProfile();
+  } catch {
+    profile = null;
+  }
+  return normalizeUser({ ...me, ...(profile ?? {}) });
 }
 
 export function AuthProvider({ children }) {
@@ -41,7 +52,7 @@ export function AuthProvider({ children }) {
         if (isExplicitlyLoggedOut()) return;
         await refreshAccessToken();
         if (!isActive || versionAtStart !== authVersion.current) return;
-        const userInfo = normalizeUser(await getMe());
+        const userInfo = await loadFullUser();
 
         if (isActive && versionAtStart === authVersion.current) {
           setUser(userInfo);
@@ -70,6 +81,10 @@ export function AuthProvider({ children }) {
     setIsAuthLoading(false);
   }
 
+  function updateUser(patch) {
+    setUser((current) => (current ? normalizeUser({ ...current, ...patch }) : current));
+  }
+
   function logout() {
     rememberLogout();
     tokenStore.clear();
@@ -79,16 +94,17 @@ export function AuthProvider({ children }) {
   }
 
   return (
-    <AuthContext.Provider
-      value={{
-        user,
-        isLoggedIn: user !== null,
-        isAuthLoading,
-        login,
-        logout,
-      }}
-    >
-      {children}
-    </AuthContext.Provider>
+      <AuthContext.Provider
+          value={{
+            user,
+            isLoggedIn: user !== null,
+            isAuthLoading,
+            login,
+            updateUser,
+            logout,
+          }}
+      >
+        {children}
+      </AuthContext.Provider>
   );
 }
