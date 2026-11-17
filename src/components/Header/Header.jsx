@@ -125,6 +125,7 @@ const Header = () => {
                                 </span>
 
                                 <ProfileDropdown
+                                    isAdmin={user?.role === "ADMIN"}
                                     src={profileSrc}
                                     onLogout={logout}
                                 />
@@ -211,6 +212,7 @@ const Header = () => {
 
                     {isLoggedIn ? (
                         <MobileProfileItems
+                            isAdmin={user?.role === "ADMIN"}
                             onClose={() => setMenuLocation(null)}
                             onLogout={logout}
                         />
