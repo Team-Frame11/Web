@@ -29,7 +29,7 @@ export function useAuth() {
 
 async function loadFullUser() {
   const me = await getMe();
-  let profile = null;
+  let profile;
   try {
     profile = await getProfile();
   } catch {
@@ -82,9 +82,7 @@ export function AuthProvider({ children }) {
   }
 
   function updateUser(patch) {
-    setUser((current) =>
-        current ? normalizeUser({ ...current, ...patch }) : current,
-    );
+    setUser((current) => (current ? normalizeUser({ ...current, ...patch }) : current));
   }
 
   function logout() {
