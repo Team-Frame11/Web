@@ -80,6 +80,7 @@ export const fetchPets = async ({ species = "all", page = 1, size = 12 } = {}) =
     const data = await request(
         client.get("/api/animals", {
             params: { page, size, type: TYPE_MAP[species] },
+            optionalAuth: true,
         })
     );
     if (!Array.isArray(data?.items)) throw new Error(INVALID_RESPONSE);
@@ -90,14 +91,19 @@ export const fetchPets = async ({ species = "all", page = 1, size = 12 } = {}) =
 };
 
 export const fetchPet = async (id) => {
-    const data = await request(client.get(`/api/animals/${id}`));
+    const data = await request(client.get(`/api/animals/${id}`, { optionalAuth: true }));
     if (!data || typeof data !== "object" || data.animalId === undefined) throw new Error(INVALID_RESPONSE);
     return toDetail(data);
 };
 
 export const fetchAllPets = async () => {
     const fetchPage = (p) =>
-        request(client.get("/api/animals", { params: { page: p, size: 100 } }));
+        request(
+            client.get("/api/animals", {
+                params: { page: p, size: 100 },
+                optionalAuth: true,
+            })
+        );
 
     const first = await fetchPage(1);
     if (!Array.isArray(first?.items)) throw new Error(INVALID_RESPONSE);
