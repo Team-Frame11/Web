@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import ShelterModal from "../components/ShelterModal/ShelterModal";
@@ -78,7 +77,7 @@ const AdoptDetail = () => {
             <div className="mx-auto flex max-w-[1100px] flex-col items-center justify-center gap-16 px-6 pt-8 pb-40 lg:flex-row lg:pt-[80px]">
                 <ImageCarousel
                     images={pet.images}
-                    alt={pet.name}
+                    alt={pet.breed || pet.name}
                     frameClassName="h-[494px] w-[400px] max-w-full rounded-lg"
                 />
 
@@ -97,7 +96,7 @@ const AdoptDetail = () => {
                         </div>
                     )}
 
-                    <h1 className="mt-5 mb-1.5 text-4xl font-bold">{pet.name}</h1>
+                    <h1 className="mt-5 mb-1.5 text-4xl font-bold">{pet.breed || pet.name}</h1>
                     <p className="mb-5 text-xs">{petSummary(pet)}</p>
 
                     <dl className="grid gap-2">
