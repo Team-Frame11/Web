@@ -24,7 +24,7 @@ const AdoptList = () => {
         <div className="mx-auto max-w-[1200px] px-6 pt-12">
             <Link
                 to="/survey"
-                className="group relative flex h-72 flex-col items-start justify-end overflow-hidden rounded-[20px] border-2 border-gray-400 px-5 pb-6 no-underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-orange-500 sm:h-[320px] sm:px-8 sm:pb-10"
+                className="group relative flex h-72 flex-col items-start justify-end overflow-hidden rounded-[20px] border-2 border-white px-5 pb-6 no-underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-orange-500 sm:h-[320px] sm:px-8 sm:pb-10"
             >
                 <img
                     src={pbiBannerDog}
