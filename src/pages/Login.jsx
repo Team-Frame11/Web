@@ -50,7 +50,7 @@ function Login({ onLogin, onSignup }) {
         className="w-full min-w-0 max-w-130 rounded-2xl sm:rounded-3xl border border-[#EAEAEA] bg-white px-5 pb-8 pt-7 shadow-[0_3px_3px_rgba(0,0,0,0.18)] sm:px-9 sm:pb-12 sm:pt-9"
       >
         <header className="text-center">
-          <img src={Logo} alt="잇다" className="mx-auto h-20 w-25 object-contain sm:h-24 sm:w-30" />
+          <Link to="/home"><img src={Logo} alt="잇다" className="mx-auto h-20 w-25 object-contain sm:h-24 sm:w-30" /></Link>
           <h1 className="mt-1 text-sm font-normal">모든 반려동물을 따뜻한 품으로</h1>
         </header>
 
