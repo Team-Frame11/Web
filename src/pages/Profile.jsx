@@ -6,7 +6,7 @@ import { useAuth } from "../auth/AuthContext";
 
 function Profile() {
   const navigate = useNavigate();
-  const { user, isLoggedIn, isAuthLoading, logout, login: updateSessionUser } = useAuth();
+  const { user, isLoggedIn, isAuthLoading, logout, updateUser: updateSessionUser } = useAuth();
   const imageInputRef = useRef(null);
   const passwordRequestRef = useRef(false);
   const saveRequestRef = useRef(false);
