@@ -92,7 +92,7 @@ export default function Signup({ onSignup, onRequestEmailCode = ({ email }) => r
     <main className="flex min-h-dvh items-center justify-center bg-[#F6F6F6] px-4 py-6 text-[#454545] sm:px-6 sm:py-10">
       <section aria-label="회원가입" className="w-full min-w-0 max-w-120 rounded-2xl border border-[#EAEAEA] bg-white px-5 pb-6 pt-7 shadow-[0_3px_3px_rgba(0,0,0,0.18)] sm:rounded-3xl sm:px-8 sm:pb-7 sm:pt-7">
         <header className="mb-5 text-center">
-          <img src={Logo} alt="잇다" className="mx-auto h-18 w-22.5 object-contain sm:h-20 sm:w-25" />
+          <Link to="/home"><img src={Logo} alt="잇다" className="mx-auto h-18 w-22.5 object-contain sm:h-20 sm:w-25" /></Link>
           <h1 className="mt-2 text-sm font-normal">회원가입을 통해 잇다를 시작하세요!</h1>
         </header>
         <form noValidate onSubmit={submit} aria-busy={pending}>
@@ -199,15 +199,10 @@ export default function Signup({ onSignup, onRequestEmailCode = ({ email }) => r
           <p role="status" className="mt-2 text-center text-xs text-orange-600">{message}</p>
         </form>
         <footer className="mt-3 flex flex-wrap items-center justify-between gap-3 text-xs text-gray-500">
-          <Link to="/login" className={`hover:text-orange-500 ${focus}`}>
+          <span>이미 계정이 있으신가요?</span>
+          <Link to="/login" className={`text-orange-500 hover:underline ${focus}`}>
             로그인
           </Link>
-          <span>
-              이미 계정이 있으신가요? 
-            <Link to="/login" className={`text-orange-500 hover:underline ${focus}`}>
-              로그인
-            </Link>
-          </span>
           </footer>
       </section>
     </main>
