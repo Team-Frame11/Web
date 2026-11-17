@@ -25,7 +25,7 @@ function App() {
     async function handleLogin(credentials) {
         const userInfo = await loginApi(credentials);
         login(userInfo);
-        navigate('/home');
+        navigate('/survey');
     }
 
     const isAuthPage = location.pathname === '/login' || location.pathname === '/signup' || location.pathname === '/resetpassword' || location.pathname === '/reset-password' || location.pathname === '/chat' || location.pathname === '/survey' ;

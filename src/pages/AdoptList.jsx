@@ -21,13 +21,13 @@ const AdoptList = () => {
 
     return (
         <div className="mx-auto max-w-[1200px] px-6 pt-12">
-            <Link to="/chat" className="block text-inherit no-underline">
+            <Link to="/survey" className="block text-inherit no-underline">
                 <section className="flex h-[320px] cursor-pointer flex-col justify-end rounded-[20px] border-2 border-gray-200 px-8 pb-10 transition-colors hover:border-[#FF8D1B]">
                     <p className="mb-3 text-sm font-medium">
-                        잇다의 독보적인 기능 <span className="text-[#FF8D1B]">나의 가족은?</span>
+                        잇다의 독보적인 기능 <span className="text-[#FF8D1B]">PBI검사</span>
                     </p>
                     <h1 className="text-[32px] font-bold leading-[1.3] text-[#FF8D1B] md:text-[36px]">
-                        성향 검사를 통해<br />마음이 맞는 가족을 찾으세요!
+                        PBI검사를 통해<br />마음이 맞는 가족을 찾으세요!
                     </h1>
                 </section>
             </Link>

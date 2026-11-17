@@ -2,14 +2,14 @@ import React from "react";
 import { useNavigate } from "react-router-dom";
 import arrowIcon from "../../../assets/ui/arrow.svg";
 
-const CompleteSuccess = ({ userName = "OO", onNavigateMain }) => {
+const CompleteSuccess = ({ userName = "OO", onNavigateMatch, onNavigateMain }) => {
     const navigate = useNavigate();
 
     const handleNavigate = () => {
-        if (onNavigateMain) {
-            onNavigateMain();
+        if (onNavigateMatch) {
+            onNavigateMatch();
         } else {
-            navigate("/");
+            navigate("/chat");
         }
     };
 
