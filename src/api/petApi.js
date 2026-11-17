@@ -1,7 +1,7 @@
 import client from "./client";
 import { shelters } from "../mocks/shelters";
 
-const TYPE_MAP = { all: undefined, dog: "개", cat: "고양이", etc: "기타축종" };
+const TYPE_MAP = { all: undefined, dog: "개", cat: "고양이", etc: "기타" };
 
 const STATUS_MESSAGES = {
     400: "요청 값을 확인해 주세요.",
