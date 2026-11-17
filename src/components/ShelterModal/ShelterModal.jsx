@@ -1,11 +1,14 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
+import { useQueries, useQuery } from "@tanstack/react-query";
 import ImageCarousel from "../ImageCarousel/ImageCarousel";
 import Pagination from "../Pagination/Pagination";
 import SafeImage from "../SafeImage/SafeImage";
-import useFetch from "../../hooks/useFetch";
-import { fetchShelter, fetchShelterPets } from "../../api/petApi";
+import { fetchAllPets, fetchPet, fetchShelter, norm } from "../../api/petApi";
 import { petSummary } from "../../utils/formatPet";
+
+const PAGE_SIZE = 12;
+const STALE = 5 * 60 * 1000;
 
 const Row = ({ k, children, labelW = "min-w-14" }) => (
     <div className="flex gap-10">
@@ -16,8 +19,43 @@ const Row = ({ k, children, labelW = "min-w-14" }) => (
 
 const ShelterModal = ({ shelterId, onClose }) => {
     const [page, setPage] = useState(1);
-    const { data: shelter, error } = useFetch(() => fetchShelter(shelterId), [shelterId]);
-    const { data: pets } = useFetch(() => fetchShelterPets(shelterId, page), [shelterId, page]);
+
+    const { data: shelter, error } = useQuery({
+        queryKey: ["shelter", Number(shelterId)],
+        queryFn: () => fetchShelter(shelterId),
+        staleTime: STALE,
+    });
+
+    const { data: allPets } = useQuery({
+        queryKey: ["pets", "all"],
+        queryFn: fetchAllPets,
+        staleTime: STALE,
+    });
+
+    const matched = useMemo(() => {
+        if (!shelter || !allPets) return null;
+        return allPets.filter((a) => norm(a.center) === norm(shelter.name));
+    }, [shelter, allPets]);
+
+    const pageItems = useMemo(
+        () => (matched ? matched.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE) : []),
+        [matched, page]
+    );
+
+    const detailQueries = useQueries({
+        queries: pageItems.map((a) => ({
+            queryKey: ["pet", a.id],
+            queryFn: () => fetchPet(a.id),
+            staleTime: STALE,
+        })),
+    });
+
+    const pets = pageItems.map((a, i) => {
+        const d = detailQueries[i]?.data;
+        return d ? { ...a, color: d.color, neutered: d.neutered } : a;
+    });
+
+    const totalPages = Math.max(1, Math.ceil((matched?.length ?? 0) / PAGE_SIZE));
 
     useEffect(() => {
         const prev = document.body.style.overflow;
@@ -72,8 +110,8 @@ const ShelterModal = ({ shelterId, onClose }) => {
                     )}
 
                     <ul id="sm-animals" className="mx-auto mt-14 grid w-[min(720px,80%)] gap-6">
-                        {pets?.items.length === 0 && <li className="py-10 text-center text-sm text-gray-500">보호 중인 동물이 없어요.</li>}
-                        {pets?.items.map((a) => (
+                        {matched && matched.length === 0 && <li className="py-10 text-center text-sm text-gray-500">보호 중인 동물이 없어요.</li>}
+                        {pets.map((a) => (
                             <li key={a.id}>
                                 <Link to={`/adopt/${a.id}`} className="flex gap-4 text-inherit no-underline">
                                     <SafeImage src={a.thumbnail} alt={a.breed || a.name} className="h-[184px] w-[161px] rounded-lg object-cover" />
@@ -92,7 +130,7 @@ const ShelterModal = ({ shelterId, onClose }) => {
                         ))}
                     </ul>
 
-                    <Pagination page={page} totalPages={pets?.totalPages ?? 1} onChange={setPage} />
+                    <Pagination page={page} totalPages={totalPages} onChange={setPage} />
                 </div>
             </div>
         </div>

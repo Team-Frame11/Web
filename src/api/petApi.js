@@ -15,7 +15,7 @@ const INVALID_RESPONSE = "서버 응답 형식이 올바르지 않아요. 서버
 
 const breedName = (breed) => (breed ?? "").replace(/^\[.*?\]\s*/, "");
 
-const norm = (s) => (s ?? "").replace(/\s+/g, "");
+export const norm = (s) => (s ?? "").replace(/\s+/g, "");
 
 const vaccineText = (a) => {
     const items = [
@@ -95,19 +95,7 @@ export const fetchPet = async (id) => {
     return toDetail(data);
 };
 
-const wait = (v) => new Promise((r) => setTimeout(() => r(v), 200));
-
-export const fetchShelters = () => wait(shelters);
-
-export const fetchShelter = (id) => {
-    const s = shelters.find((x) => x.id === Number(id));
-    return s ? wait(s) : Promise.reject(new Error("보호소를 찾을 수 없어요."));
-};
-
-export const fetchShelterPets = async (shelterId, page = 1, size = 12) => {
-    const shelter = shelters.find((x) => x.id === Number(shelterId));
-    if (!shelter) return { items: [], totalPages: 1 };
-
+export const fetchAllPets = async () => {
     const fetchPage = (p) =>
         request(client.get("/api/animals", { params: { page: p, size: 100 } }));
 
@@ -119,31 +107,14 @@ export const fetchShelterPets = async (shelterId, page = 1, size = 12) => {
         Array.from({ length: serverPages - 1 }, (_, i) => fetchPage(i + 2))
     );
 
-    const matched = [first, ...rest]
-        .flatMap((d) => d.items ?? [])
-        .filter((a) => norm(a.center) === norm(shelter.name));
+    return [first, ...rest].flatMap((d) => d.items ?? []).map(toSummary);
+};
 
-    const start = (page - 1) * size;
-    const pageItems = matched.slice(start, start + size);
+const wait = (v) => new Promise((r) => setTimeout(() => r(v), 200));
 
-    const items = await Promise.all(
-        pageItems.map(async (a) => {
-            const summary = toSummary(a);
-            try {
-                const d = await request(client.get(`/api/animals/${a.animalId}`));
-                return {
-                    ...summary,
-                    color: d.color,
-                    neutered: d.neutering ? "O" : "X",
-                };
-            } catch {
-                return summary;
-            }
-        })
-    );
+export const fetchShelters = () => wait(shelters);
 
-    return {
-        items,
-        totalPages: Math.max(1, Math.ceil(matched.length / size)),
-    };
+export const fetchShelter = (id) => {
+    const s = shelters.find((x) => x.id === Number(id));
+    return s ? wait(s) : Promise.reject(new Error("보호소를 찾을 수 없어요."));
 };
