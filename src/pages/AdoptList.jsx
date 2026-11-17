@@ -6,6 +6,7 @@ import SafeImage from "../components/SafeImage/SafeImage";
 import useFetch from "../hooks/useFetch";
 import { fetchPets } from "../api/petApi";
 import { petSummary } from "../utils/formatPet";
+import pbiBannerDog from "../assets/pbi-banner-dog.png";
 
 const FILTERS = [
     { label: "전체", value: "all" },
@@ -21,15 +22,29 @@ const AdoptList = () => {
 
     return (
         <div className="mx-auto max-w-[1200px] px-6 pt-12">
-            <Link to="/survey" className="block text-inherit no-underline">
-                <section className="flex h-[320px] cursor-pointer flex-col justify-end rounded-[20px] border-2 border-gray-200 px-8 pb-10 transition-colors hover:border-[#FF8D1B]">
-                    <p className="mb-3 text-sm font-medium">
-                        잇다의 독보적인 기능 <span className="text-[#FF8D1B]">PBI검사</span>
+            <Link
+                to="/survey"
+                className="group relative flex h-72 flex-col items-start justify-end overflow-hidden rounded-[20px] border-2 border-gray-400 px-5 pb-6 no-underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-orange-500 sm:h-[320px] sm:px-8 sm:pb-10"
+            >
+                <img
+                    src={pbiBannerDog}
+                    alt=""
+                    className="pointer-events-none absolute inset-0 h-full w-full scale-[1.03] object-cover object-[center_34%] transition-[filter] duration-200 group-hover:blur-sm group-focus-visible:blur-sm motion-reduce:transition-none"
+                />
+                <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-linear-to-r from-white/95 via-white/70 via-35% to-transparent to-80%" />
+                <div className="relative min-w-0 transition-[filter] duration-200 group-hover:blur-sm group-focus-visible:blur-sm motion-reduce:transition-none">
+                    <p className="mb-3 text-sm font-medium text-black">
+                        잇다의 독보적인 기능 <span className="text-[#FF8D1B]">나의 가족은?</span>
                     </p>
-                    <h1 className="text-[32px] font-bold leading-[1.3] text-[#FF8D1B] md:text-[36px]">
-                        PBI검사를 통해<br />마음이 맞는 가족을 찾으세요!
+                    <h1 className="text-2xl leading-[1.3] font-bold text-[#FF8D1B] sm:text-[32px] md:text-[36px]">
+                        성향 검사를 통해<br />마음이 맞는 가족을 찾으세요!
                     </h1>
-                </section>
+                </div>
+                <div className="pointer-events-none absolute inset-0 grid place-items-center opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100 motion-reduce:transition-none [@media(hover:none)]:opacity-100">
+                    <span className="rounded-full bg-white/95 px-5 py-3 text-base font-bold text-orange-400 shadow-sm sm:px-6 sm:text-lg">
+                        PBI 검사하기 <span aria-hidden="true">→</span>
+                    </span>
+                </div>
             </Link>
 
             <div className="my-8 flex gap-3">

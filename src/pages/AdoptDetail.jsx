@@ -1,20 +1,18 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import ShelterModal from "../components/ShelterModal/ShelterModal";
 import ImageCarousel from "../components/ImageCarousel/ImageCarousel";
 import SafeImage from "../components/SafeImage/SafeImage";
+import AdoptionLocationMap from "../components/AdoptionLocationMap.jsx";
 import useFetch from "../hooks/useFetch";
 import { fetchPet } from "../api/petApi";
 import { petSummary } from "../utils/formatPet";
 import defaultLogo from "../assets/shelter-default.png";
 
-const AdoptDetail = () => {
-    const { id } = useParams();
+const AdoptDetailContent = ({ id }) => {
     const navigate = useNavigate();
     const { data: pet, loading, error } = useFetch(() => fetchPet(id), [id]);
     const [shelterOpen, setShelterOpen] = useState(false);
-
-    useEffect(() => setShelterOpen(false), [id]);
 
     const goBack = () => {
         if (window.history.state && window.history.state.idx > 0) {
@@ -74,7 +72,7 @@ const AdoptDetail = () => {
     return (
         <>
             {backButton}
-            <div className="mx-auto flex max-w-[1100px] flex-col items-center justify-center gap-16 px-6 pt-8 pb-40 lg:flex-row lg:pt-[80px]">
+            <div className="mx-auto flex max-w-[1100px] flex-col items-center justify-center gap-16 px-6 pt-8 pb-10 lg:flex-row lg:pt-[80px]">
                 <ImageCarousel
                     images={pet.images}
                     alt={pet.breed || pet.name}
@@ -116,8 +114,16 @@ const AdoptDetail = () => {
                     />
                 )}
             </div>
+            <AdoptionLocationMap
+                center={pet.center}
+                address={pet.shelter?.address}
+                jurisdiction={pet.jurisdiction}
+            />
         </>
     );
 };
 
-export default AdoptDetail;
+export default function AdoptDetail() {
+    const { id } = useParams();
+    return <AdoptDetailContent key={id} id={id} />;
+}

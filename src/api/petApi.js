@@ -46,7 +46,7 @@ const toSummary = (a) => ({
 
 const findShelter = (center) => {
     const s = shelters.find((x) => norm(x.name) === norm(center));
-    return s ? { id: s.id, name: s.name, logo: s.logo } : null;
+    return s ? { id: s.id, name: s.name, logo: s.logo, address: s.address } : null;
 };
 
 const toDetail = (a) => ({
