@@ -385,6 +385,7 @@ function PostDetail({ post: fallbackPost, postId }) {
                 <p className="whitespace-pre-wrap break-words text-sm text-gray-800">{item.content}</p>
                 <p className="mt-1 text-xs text-gray-400">
                   {[
+                    item.nickname,
                     item.author?.nickname,
                     item.authorNickname,
                     typeof item.author === "string" ? item.author : item.author?.name,
