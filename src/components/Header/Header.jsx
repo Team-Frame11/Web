@@ -74,6 +74,12 @@ const Header = () => {
         };
     }, [updateUnderline]);
 
+    const handleNavClick = (event, item) => {
+        if (item.path === "/survey" && !isLoggedIn) {
+            event.preventDefault();
+        }
+    };
+
     return (
         <header className="w-full bg-white border-b border-[#f0f0f0] sticky top-0 z-50">
             <div className="w-full h-16 px-6 md:px-10 box-border flex items-center justify-between">
@@ -90,25 +96,40 @@ const Header = () => {
                         className="relative flex items-center h-full gap-10"
                         ref={navRef}
                     >
-                        {NAV_ITEMS.map((item, index) => (
-                            <NavLink
-                                key={item.path}
-                                to={item.path}
-                                ref={el => {
-                                    itemRefs.current[index] = el;
-                                }}
-                                className={({ isActive }) =>
-                                    `flex items-center h-full text-[15px] font-medium no-underline transition-colors duration-200 ${
-                                        isActive || activeIndex === index
-                                            ? "text-[#1a1a1a] font-bold"
-                                            : "text-[#8b8b8b] hover:text-[#4d4d4d]"
-                                    }`
-                                }
-                                end={item.path === "/home"}
-                            >
-                                {item.label}
-                            </NavLink>
-                        ))}
+                        {NAV_ITEMS.map((item, index) =>
+                            item.path === "/survey" && !isLoggedIn ? (
+                                <button
+                                    key={item.path}
+                                    type="button"
+                                    onClick={(event) => handleNavClick(event, item)}
+                                    ref={el => {
+                                        itemRefs.current[index] = el;
+                                    }}
+                                    className="flex items-center h-full text-[15px] font-medium text-[#8b8b8b] opacity-50 cursor-not-allowed bg-transparent border-0 p-0 transition-colors duration-200"
+                                >
+                                    {item.label}
+                                </button>
+                            ) : (
+                                <NavLink
+                                    key={item.path}
+                                    to={item.path}
+                                    onClick={(event) => handleNavClick(event, item)}
+                                    ref={el => {
+                                        itemRefs.current[index] = el;
+                                    }}
+                                    className={({ isActive }) =>
+                                        `flex items-center h-full text-[15px] font-medium no-underline transition-colors duration-200 ${
+                                            isActive || activeIndex === index
+                                                ? "text-[#1a1a1a] font-bold"
+                                                : "text-[#8b8b8b] hover:text-[#4d4d4d]"
+                                        }`
+                                    }
+                                    end={item.path === "/home"}
+                                >
+                                    {item.label}
+                                </NavLink>
+                            )
+                        )}
 
                         <span
                             ref={underlineRef}
@@ -192,22 +213,34 @@ const Header = () => {
                     )}
 
                     <nav className="flex flex-col gap-4">
-                        {NAV_ITEMS.map((item, index) => (
-                            <NavLink
-                                key={item.path}
-                                to={item.path}
-                                className={({ isActive }) =>
-                                    `text-[16px] font-medium no-underline py-1 transition-colors ${
-                                        isActive || activeIndex === index
-                                            ? "text-[#ff8d1b] font-bold"
-                                            : "text-[#4d4d4d] hover:text-[#1a1a1a]"
-                                    }`
-                                }
-                                end={item.path === "/home"}
-                            >
-                                {item.label}
-                            </NavLink>
-                        ))}
+                        {NAV_ITEMS.map((item, index) =>
+                            item.path === "/survey" && !isLoggedIn ? (
+                                <button
+                                    key={item.path}
+                                    type="button"
+                                    onClick={(event) => handleNavClick(event, item)}
+                                    className="text-[16px] font-medium py-1 text-left text-[#8b8b8b] opacity-50 cursor-not-allowed bg-transparent border-0 transition-colors"
+                                >
+                                    {item.label}
+                                </button>
+                            ) : (
+                                <NavLink
+                                    key={item.path}
+                                    to={item.path}
+                                    onClick={(event) => handleNavClick(event, item)}
+                                    className={({ isActive }) =>
+                                        `text-[16px] font-medium no-underline py-1 transition-colors ${
+                                            isActive || activeIndex === index
+                                                ? "text-[#ff8d1b] font-bold"
+                                                : "text-[#4d4d4d] hover:text-[#1a1a1a]"
+                                        }`
+                                    }
+                                    end={item.path === "/home"}
+                                >
+                                    {item.label}
+                                </NavLink>
+                            )
+                        )}
                     </nav>
 
                     {isAuthLoading ? null : isLoggedIn ? (
