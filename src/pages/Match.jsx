@@ -11,7 +11,6 @@ const Match = () => {
     const { user } = useAuth();
     const userName = user?.name || "사용자";
 
-    // 1. location.state, aiApi getSavedInterviewResult, sessionStorage에서 결과 추출
     const interviewResult =
         location.state?.interviewResult ||
         location.state?.result ||
@@ -20,7 +19,6 @@ const Match = () => {
 
     const cachedMatch = MatchApi.getCachedMatchInfo();
 
-    // 2. URL 쿼리 파라미터(?total=true/false 또는 ?status=success/fail) 지원 (개발 및 테스트 지원)
     const searchParams = new URLSearchParams(location.search);
     const queryTotal = searchParams.get("total");
     const queryStatus = searchParams.get("status");
@@ -34,7 +32,6 @@ const Match = () => {
         isEligible = Boolean(interviewResult.total);
     }
 
-    // 3. 적격인 경우에만 추천 동물 조회 (부적격 시 조회 건너뜀)
     const { data: pet, loading: petLoading } = useFetch(async () => {
         if (!isEligible) return null;
         try {
@@ -75,7 +72,6 @@ const Match = () => {
                 <p className="mt-2 text-sm text-gray-500">나와 가장 잘 맞는 반려동물 찾기</p>
             </header>
 
-            {/* 상단 결과 카드 (Frame 75) */}
             <section className="rounded-[24px] border border-[#FFE7D1] bg-[#FFF9F2] px-6 py-8 text-center sm:px-10 sm:py-10">
                 <h2 className="text-xl sm:text-[22px] font-bold text-[#5C320A]">
                     {isEligible
@@ -83,7 +79,6 @@ const Match = () => {
                         : `${userName} 님의 성향과 맞는 아이가 없어요`}
                 </h2>
 
-                {/* 추천 견종 카드 (Frame 349) */}
                 <div className="mx-auto mt-6 flex w-full max-w-[320px] flex-col items-center justify-center rounded-[20px] border border-[#FFE7D1] bg-white px-8 py-6 shadow-xs">
                     <div className="flex h-14 w-14 items-center justify-center rounded-full border border-[#FFA54A]/30 bg-[#FFF5EA]">
                         <svg className="h-7 w-7 fill-[#FF8D1B]" viewBox="0 0 24 24" aria-hidden="true">
@@ -100,12 +95,10 @@ const Match = () => {
                     </span>
                 </div>
 
-                {/* 사용자 특징 타이틀 */}
                 <h3 className="mt-8 mb-4 text-center text-lg sm:text-xl font-bold text-[#5C320A]">
                     {userName} 님의 특징이에요
                 </h3>
 
-                {/* 면접 대화 결과 / total_verdict 카드 (Frame 351) */}
                 <div className="mx-auto w-full max-w-[480px] rounded-[20px] border border-[#FFE7D1] bg-white p-6 sm:p-7 shadow-xs text-left">
                     <p className="text-sm sm:text-base leading-relaxed text-gray-700 break-keep whitespace-pre-wrap">
                         {totalVerdict}
@@ -113,7 +106,6 @@ const Match = () => {
                 </div>
             </section>
 
-            {/* 하단 추천 동물 카드: 적격(total === true)일 때만 표시 */}
             {isEligible && (
                 <section className="mt-8 rounded-[24px] border border-gray-200 bg-white px-6 py-8 shadow-xs sm:px-10 sm:py-10">
                     <h2 className="text-center text-xl font-bold text-[#5C320A]">

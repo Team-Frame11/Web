@@ -8,6 +8,7 @@ const CompleteSurvey = ({
     surveyData,
     userName = "OO",
     onNavigateMain,
+    onNavigateMatch,
     showDevToggle = false,
 }) => {
     const [status, setStatus] = useState(() => {
@@ -31,7 +32,10 @@ const CompleteSurvey = ({
     return (
         <div className="relative w-full">
             {isSuccess ? (
-                <CompleteSuccess userName={userName} onNavigateMain={onNavigateMain} />
+                <CompleteSuccess
+                    userName={userName}
+                    onNavigateMatch={onNavigateMatch || onNavigateMain}
+                />
             ) : (
                 <CompleteFailure userName={userName} onNavigateMain={onNavigateMain} />
             )}
