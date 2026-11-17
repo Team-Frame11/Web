@@ -384,7 +384,12 @@ function PostDetail({ post: fallbackPost, postId }) {
               <li key={item.id ?? `comment-${index}`} className="py-3">
                 <p className="whitespace-pre-wrap break-words text-sm text-gray-800">{item.content}</p>
                 <p className="mt-1 text-xs text-gray-400">
-                  {typeof item.author === "string" ? item.author : item.author?.username ?? item.author?.name ?? "사용자"}
+                  {[
+                    item.author?.nickname,
+                    item.authorNickname,
+                    typeof item.author === "string" ? item.author : item.author?.name,
+                    item.author?.username,
+                  ].find((name) => typeof name === "string" && name.trim())?.trim() ?? "사용자"}
                   {item.createdAt
                     ? ` · ${String(item.createdAt).slice(0, 10)}`
                     : ""}
