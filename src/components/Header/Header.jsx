@@ -1,4 +1,3 @@
-
 import { useEffect, useLayoutEffect, useRef, useState, useCallback } from "react";
 import { NavLink, useLocation } from "react-router-dom";
 import logoImg from "../../assets/logo_width.png";
@@ -18,7 +17,7 @@ const NAV_ITEMS = [
 
 const Header = () => {
     const location = useLocation();
-    const { user, isLoggedIn, logout } = useAuth();
+    const { user, isLoggedIn, isAuthLoading, logout } = useAuth();
 
     const userName = user?.name ?? user?.nickname ?? "";
     const profileSrc = user?.profileImage ?? user?.profileImageUrl ?? profileImg;
@@ -118,7 +117,9 @@ const Header = () => {
                     </nav>
 
                     <div className="flex items-center gap-3">
-                        {isLoggedIn ? (
+                        {isAuthLoading ? (
+                            <div className="h-9.5 w-48" aria-hidden="true" />
+                        ) : isLoggedIn ? (
                             <div className="flex items-center gap-3">
                                 <span className="text-[15px] font-semibold text-[#1a1a1a]">
                                     {userName}
@@ -209,7 +210,7 @@ const Header = () => {
                         ))}
                     </nav>
 
-                    {isLoggedIn ? (
+                    {isAuthLoading ? null : isLoggedIn ? (
                         <MobileProfileItems
                             onClose={() => setMenuLocation(null)}
                             onLogout={logout}
