@@ -4,6 +4,7 @@ import { useQueries, useQuery } from "@tanstack/react-query";
 import ImageCarousel from "../ImageCarousel/ImageCarousel";
 import Pagination from "../Pagination/Pagination";
 import SafeImage from "../SafeImage/SafeImage";
+import { ShelterMapFrame } from "../AdoptionLocationMap.jsx";
 import { fetchAllPets, fetchPet, fetchShelter, norm } from "../../api/petApi";
 import { petSummary } from "../../utils/formatPet";
 
@@ -91,10 +92,16 @@ const ShelterModal = ({ shelterId, onClose }) => {
                                 frameClassName="aspect-[575/372] w-[575px] max-w-[60%] rounded-[10px] border border-black"
                             />
 
-                            <div className="mx-auto w-[min(575px,60%)]">
+                            <div className="mx-auto w-[min(575px,85%)] sm:w-[min(575px,60%)]">
                                 <h2 className="mt-7 mb-3 text-[32px] font-bold">{shelter.name}</h2>
                                 <dl className="mb-7 grid gap-3.5 text-base">
-                                    <Row k="위치">{shelter.address}</Row>
+                                    <div className="grid grid-cols-[3.5rem_minmax(0,1fr)] gap-x-10 gap-y-3">
+                                        <dt className="text-gray-500">위치</dt>
+                                        <dd>{shelter.address}</dd>
+                                        <dd className="col-span-2 empty:hidden">
+                                            <ShelterMapFrame center={shelter.name} address={shelter.address} className="h-64 sm:h-72" />
+                                        </dd>
+                                    </div>
                                     <Row k="연락처">{shelter.phone}</Row>
                                     <Row k="운영시간">{shelter.hours}</Row>
                                     <Row k="홈페이지">
