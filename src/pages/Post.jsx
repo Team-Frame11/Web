@@ -42,6 +42,20 @@ function formatPhoneNumber(value) {
   return `${digits.slice(0, 3)}-${digits.slice(3, 7)}-${digits.slice(7)}`;
 }
 
+function formatPostDate(value) {
+  if (typeof value !== "string" || !value.trim()) return "정보 없음";
+  const date = value.trim();
+  const calendarDate = date.match(/^\d{4}-\d{2}-\d{2}(?=T|\s|$)/)?.[0];
+  return calendarDate ? calendarDate.replaceAll("-", ".") : date;
+}
+
+function formatPostDetailValue(fieldName, value) {
+  if (fieldName === "date") return formatPostDate(value);
+  if (value == null || value === "") return "정보 없음";
+  if (fieldName === "weight") return `${String(value).replace(/kg$/i, "").trim()}kg`;
+  return value;
+}
+
 // 날짜 입력의 기본값은 UTC가 아닌 사용자의 오늘 날짜를 사용합니다.
 function initialPost() {
   const now = new Date();
@@ -182,7 +196,7 @@ function AnimalCard({ post, onClick }) {
       <dl className="mt-1 space-y-0.5 text-[10px] leading-4 text-gray-500 sm:text-[11px]">
         <div className="flex gap-2">
           <dt className="shrink-0">등록일</dt>
-          <dd>{post.date}</dd>
+          <dd>{formatPostDate(post.date)}</dd>
         </div>
         <div className="truncate">
           {post.breed} | {post.gender} | {post.age}
@@ -364,7 +378,7 @@ function PostDetail({ post: fallbackPost, postId }) {
                 >
                   <dt className="text-gray-500">{label}</dt>
                   <dd className="break-words text-gray-800">
-                    {post[fieldName] == null || post[fieldName] === "" ? "정보 없음" : fieldName === "weight" ? `${String(post.weight).replace(/kg$/i, "").trim()}kg` : post[fieldName]}
+                    {formatPostDetailValue(fieldName, post[fieldName])}
                   </dd>
                 </div>
               ))}
