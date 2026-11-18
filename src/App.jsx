@@ -19,6 +19,8 @@ import Survey from "./pages/Survey.jsx";
 
 import { login as loginApi, signup as signupApi } from './api/authApi'
 import { useAuth } from './auth/AuthContext'
+import AnimalHideLayout from "./pages/admin/AnimalHideLayout.jsx";
+import AnimalHideList from "./pages/admin/AnimalHideList.jsx";
 
 function App() {
     const location = useLocation();
@@ -58,6 +60,9 @@ function App() {
                     <Route path="/chat" element={<Chat />} />
                     <Route path="/survey" element={<Survey />} />
                     <Route path="/match" element={<Match />} />
+                    <Route path="/admin/animalHide" element={<AnimalHideLayout />}>
+                        <Route index element={<AnimalHideList />} />
+                    </Route>
                 </Routes>
             </main>
 

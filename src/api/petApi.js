@@ -42,6 +42,7 @@ const toSummary = (a) => ({
     noticeNumber: a.noticeNumber,
     foundPlace: a.location,
     state: a.state,
+    hide: a.hide === true,
 });
 
 const findShelter = (center) => {
