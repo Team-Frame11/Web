@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, useCallback } from "react";
 import { NavLink, useLocation } from "react-router-dom";
+import PbiLoginDialog from "../PbiLoginDialog";
 import logoImg from "../../assets/logo_width.png";
 import profileImg from "../../assets/profile.png";
 import menuIcon from "../../assets/ui/icon_menu.png";
@@ -22,6 +23,7 @@ const Header = () => {
     const userName = user?.name ?? user?.nickname ?? "";
     const profileSrc = user?.profileImage ?? user?.profileImageUrl ?? profileImg;
 
+    const loginDialogRef = useRef(null);
     const navRef = useRef(null);
     const itemRefs = useRef([]);
     const underlineRef = useRef(null);
@@ -77,6 +79,7 @@ const Header = () => {
     const handleNavClick = (event, item) => {
         if (item.path === "/survey" && !isLoggedIn) {
             event.preventDefault();
+            if (!isAuthLoading) loginDialogRef.current?.showModal();
         }
     };
 
@@ -105,7 +108,7 @@ const Header = () => {
                                     ref={el => {
                                         itemRefs.current[index] = el;
                                     }}
-                                    className="flex items-center h-full text-[15px] font-medium text-[#8b8b8b] opacity-50 cursor-not-allowed bg-transparent border-0 p-0 transition-colors duration-200"
+                                    className="flex items-center h-full text-[15px] font-medium text-[#8b8b8b] cursor-pointer hover:text-[#4d4d4d] bg-transparent border-0 p-0 transition-colors duration-200"
                                 >
                                     {item.label}
                                 </button>
@@ -220,7 +223,7 @@ const Header = () => {
                                     key={item.path}
                                     type="button"
                                     onClick={(event) => handleNavClick(event, item)}
-                                    className="text-[16px] font-medium py-1 text-left text-[#8b8b8b] opacity-50 cursor-not-allowed bg-transparent border-0 transition-colors"
+                                    className="text-[16px] font-medium py-1 text-left text-[#8b8b8b] cursor-pointer hover:text-[#4d4d4d] bg-transparent border-0 transition-colors"
                                 >
                                     {item.label}
                                 </button>
@@ -269,6 +272,7 @@ const Header = () => {
                     )}
                 </div>
             )}
+            <PbiLoginDialog dialogRef={loginDialogRef} />
         </header>
     );
 };
