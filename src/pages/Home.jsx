@@ -217,6 +217,7 @@ const Home = () => {
                                             src={p.thumbnail}
                                             alt={p.breed || p.name}
                                             className="aspect-[190/184] w-full rounded-md border border-gray-300 object-cover"
+                                            blurred={p.hide}
                                         />
 
                                         <p className="mt-2.5 mb-1 text-base">
