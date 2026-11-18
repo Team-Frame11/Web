@@ -25,6 +25,7 @@ const SurveyScreen = ({ onComplete }) => {
     const answeredCount = surveyData.filter(
         (q) => answers[q.id] !== undefined && answers[q.id] !== null
     ).length;
+    const isAllAnswered = answeredCount === totalSteps;
 
     const handleAnswerChange = (val) => {
         setAnswers((prev) => ({
@@ -116,7 +117,7 @@ const SurveyScreen = ({ onComplete }) => {
                     );
                 })}
                 <span className="text-[#A0A0A0] text-sm font-normal ml-1">
-                    {currentStep}/{totalSteps}
+                    {answeredCount}/{totalSteps}
                 </span>
             </div>
 
@@ -154,14 +155,8 @@ const SurveyScreen = ({ onComplete }) => {
                     disabled={currentStep <= 1 || submitting}
                 />
                 <Button
-                    text={
-                        submitting
-                            ? "제출 중…"
-                            : currentStep === totalSteps
-                                ? "완료하기"
-                                : "다음으로"
-                    }
-                    color="#FF8D1B"
+                    text="다음으로"
+                    color={currentStep >= totalSteps ? "#CDCDCD" : "#FF8D1B"}
                     arrowDirection="right"
                     currentStep={currentStep}
                     setCurrentStep={setCurrentStep}
@@ -170,10 +165,20 @@ const SurveyScreen = ({ onComplete }) => {
                     currentQuestion={currentQuestion}
                     setPopupText={setPopupText}
                     setShowPopup={setShowPopup}
-                    onComplete={handleComplete}
-                    disabled={submitting}
+                    disabled={currentStep >= totalSteps || submitting}
                 />
             </div>
+
+            {isAllAnswered && (
+                <button
+                    type="button"
+                    onClick={() => handleComplete(answers)}
+                    disabled={submitting}
+                    className="animate-scale-in mt-5 w-full max-w-120 h-15 bg-[#FF8D1B] hover:bg-[#FF9F13] text-white rounded-[10px] cursor-pointer disabled:opacity-60 transition-colors"
+                >
+                    {submitting ? "제출 중…" : "제출하기"}
+                </button>
+            )}
 
             {showPopup && (
                 <Popup
