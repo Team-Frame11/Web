@@ -27,14 +27,17 @@ const LogoutIcon = ({ className }) => (
     </svg>
 );
 
-const adminItem = { key: "post-reports", label: "게시물 신고 관리", Icon: UserIcon, path: "/admin/post-reports" };
+const adminItem = [
+    { key: "post-reports", label: "게시물 신고 관리", Icon: UserIcon, path: "/admin/post-reports" },
+    { key: "animalHide", label: "유기동물 비식별화", Icon: UserIcon, path: "/admin/animalHide" }
+];
 
 const ITEMS = [
     { key: "profile", label: "프로필", Icon: UserIcon, path: "/profile" },
     { key: "logout", label: "로그아웃", Icon: LogoutIcon },
 ];
 
-const menuItems = (isAdmin) => isAdmin ? [ITEMS[0], adminItem, ITEMS[1]] : ITEMS;
+const menuItems = (isAdmin) => isAdmin ? [ITEMS[0], adminItem[0],adminItem[1], ITEMS[1]] : ITEMS;
 
 const useSelectItem = (onLogout) => {
     const navigate = useNavigate();

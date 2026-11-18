@@ -76,6 +76,7 @@ const AdoptList = () => {
                             <SafeImage
                                 src={p.thumbnail}
                                 alt={p.name}
+                                blurred={p.hide}
                                 className="aspect-[190/184] w-full rounded-md border border-gray-300 object-cover"
                             />
                             <p className="mt-2.5 mb-1 text-base">
