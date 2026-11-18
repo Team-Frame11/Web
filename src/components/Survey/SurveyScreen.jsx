@@ -22,6 +22,10 @@ const SurveyScreen = ({ onComplete }) => {
     const [submitting, setSubmitting] = useState(false);
 
     const currentQuestion = surveyData[currentStep - 1];
+    const isCurrentAnswered =
+        Boolean(currentQuestion) &&
+        answers[currentQuestion.id] !== undefined &&
+        answers[currentQuestion.id] !== null;
     const answeredCount = surveyData.filter(
         (q) => answers[q.id] !== undefined && answers[q.id] !== null
     ).length;
@@ -156,7 +160,7 @@ const SurveyScreen = ({ onComplete }) => {
                 />
                 <Button
                     text="다음으로"
-                    color={currentStep >= totalSteps ? "#CDCDCD" : "#FF8D1B"}
+                    color={currentStep >= totalSteps || !isCurrentAnswered ? "#CDCDCD" : "#FF8D1B"}
                     arrowDirection="right"
                     currentStep={currentStep}
                     setCurrentStep={setCurrentStep}
@@ -165,7 +169,7 @@ const SurveyScreen = ({ onComplete }) => {
                     currentQuestion={currentQuestion}
                     setPopupText={setPopupText}
                     setShowPopup={setShowPopup}
-                    disabled={currentStep >= totalSteps || submitting}
+                    disabled={currentStep >= totalSteps || !isCurrentAnswered || submitting}
                 />
             </div>
 

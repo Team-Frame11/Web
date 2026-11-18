@@ -52,7 +52,9 @@ const SurveyMouseDemo = () => {
     const questionIndex = phase >= 4 ? 1 : 0;
     const currentDemo = DEMO_QUESTIONS[questionIndex];
     const isOptionSelected = phase >= 2 && phase <= 3;
-    const filledSegments = phase >= 4 ? 2 : phase >= 2 ? 1 : 0;
+    const filledSegments = phase >= 2 ? 1 : 0;
+    const isPrevEnabled = questionIndex > 0;
+    const isNextEnabled = isOptionSelected;
     const isClicking = phase === 2 || phase === 4;
 
     const cursorPositionClass =
@@ -78,7 +80,7 @@ const SurveyMouseDemo = () => {
                     </div>
                 ))}
                 <span className="ml-1 text-[11px] font-medium text-[#9CA3AF]">
-                    {questionIndex}/4
+                    {filledSegments}/4
                 </span>
             </div>
 
@@ -115,12 +117,20 @@ const SurveyMouseDemo = () => {
 
             {/* 하단 미니 버튼 */}
             <div className="mt-4 flex justify-between items-center">
-                <div className="rounded-lg bg-[#E5E7EB] px-3.5 py-1.5 text-xs font-medium text-white">
+                <div
+                    className={`rounded-lg px-3.5 py-1.5 text-xs font-medium text-white transition-colors duration-200 ${
+                        isPrevEnabled ? "bg-[#FF8D1B]" : "bg-[#CDCDCD]"
+                    }`}
+                >
                     이전으로
                 </div>
                 <div
-                    className={`rounded-lg px-3.5 py-1.5 text-xs font-medium text-white transition-transform duration-150 ${
-                        phase === 4 ? "bg-[#F17E0E] scale-95" : "bg-[#FF8D1B]"
+                    className={`rounded-lg px-3.5 py-1.5 text-xs font-medium text-white transition-all duration-200 ${
+                        isNextEnabled
+                            ? phase === 4
+                                ? "bg-[#F17E0E] scale-95"
+                                : "bg-[#FF8D1B]"
+                            : "bg-[#CDCDCD]"
                     }`}
                 >
                     다음으로 →
