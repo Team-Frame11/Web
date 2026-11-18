@@ -81,12 +81,26 @@ const AdoptDetailContent = ({ id }) => {
                         blurred={pet.hide && !revealed}
                         frameClassName="h-[494px] w-[400px] max-w-full rounded-lg"
                     />
-                    {pet.hide && !revealed && (
+                    {pet.hide && revealed  && (
                         <button
                             type="button"
-                            onClick={() => setRevealed(true)}
+                            onClick={() => setRevealed(false)}
                             aria-label="모자이크 해제"
                             title="모자이크 해제"
+                            className="absolute top-3 right-3 z-10 grid h-11 w-11 cursor-pointer place-items-center rounded-full bg-white/90 text-gray-700 shadow-md hover:bg-white"
+                        >
+                            <svg aria-hidden="true" viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                <rect x="5" y="11" width="14" height="10" rx="2" />
+                                <path d="M8 8V5.6a4 4 0 0 1 8 0v4" />
+                            </svg>
+                        </button>
+                    )}
+                    {pet.hide && !revealed && (
+                        <button
+                            type={"button"}
+                            onClick={() => setRevealed(true)}
+                            aria-label="모자이크"
+                            title="모자이크"
                             className="absolute top-3 right-3 z-10 grid h-11 w-11 cursor-pointer place-items-center rounded-full bg-white/90 text-gray-700 shadow-md hover:bg-white"
                         >
                             <svg aria-hidden="true" viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
