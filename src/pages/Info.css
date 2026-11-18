@@ -66,21 +66,49 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-    .info-reveals-ready .info-reveal {
-        transition: opacity 600ms ease, transform 680ms cubic-bezier(0.22, 1, 0.36, 1);
+    .info-reveals-ready :is(.info-reveal, .info-copy > *) {
+        transition: opacity 480ms ease, transform 600ms cubic-bezier(0.22, 1, 0.36, 1);
+        transition-delay: var(--info-delay, 0ms);
     }
 
-    .info-reveals-ready .info-panel:not(.info-panel-visible):not(:focus-within) .info-reveal {
+    .info-reveals-ready .info-panel:not(.info-panel-visible):not(:focus-within) :is(.info-reveal, .info-copy > *) {
         opacity: 0;
-        transform: translate(var(--info-reveal-x, 0px), var(--info-reveal-y, 0px));
+        transform: translate(var(--info-reveal-x, 0px), var(--info-reveal-y, 0px)) scale(var(--info-reveal-scale, 1));
+        transition: none;
     }
 
-    .info-reveal-left {
-        --info-reveal-x: -30px;
+    .info-copy > * {
+        --info-reveal-y: 18px;
     }
 
-    .info-reveal-right {
-        --info-reveal-x: 30px;
+    .info-copy > :nth-child(2), .info-delay-1 {
+        --info-delay: 110ms;
+    }
+
+    .info-copy > :nth-child(3), .info-delay-2 {
+        --info-delay: 220ms;
+    }
+
+    .info-delay-3 {
+        --info-delay: 330ms;
+    }
+
+    .info-panel-matching .info-copy > h2 {
+        --info-reveal-x: -24px;
+        --info-reveal-y: 0px;
+    }
+
+    .info-panel-reports .info-copy > * {
+        --info-reveal-y: 0px;
+    }
+
+    .info-panel-shelters .info-copy > h2,
+    .info-reveal-down {
+        --info-reveal-y: -22px;
+    }
+
+    .info-reveal-zoom {
+        --info-reveal-scale: 0.94;
     }
 
     .info-reveal-up {

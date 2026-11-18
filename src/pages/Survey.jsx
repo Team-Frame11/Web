@@ -34,7 +34,7 @@ const Survey = () => {
                 />
             )}
         </div>
-    );
+    )
 };
 
 export default Survey;

@@ -106,6 +106,24 @@ export default function Chat() {
       '5d657edf-21c8-484e-91ed-b1cec5dc174e'
 
   const [assessmentId, setAssessmentId] = useState(initialAssessmentId)
+
+  useEffect(() => {
+    const passedId =
+      location.state?.assessment_id ||
+      location.state?.assessmentId ||
+      searchParams.get('assessment_id') ||
+      sessionStorage.getItem('assessment_id')
+
+    if (passedId && passedId !== assessmentId) {
+      setAssessmentId(passedId)
+    }
+  }, [location.state, location.search])
+
+  useEffect(() => {
+    if (assessmentId) {
+      sessionStorage.setItem('assessment_id', assessmentId)
+    }
+  }, [assessmentId])
   const [messages, setMessages] = useState([])
   const [previousTurns, setPreviousTurns] = useState([])
   const [currentQuestion, setCurrentQuestion] = useState(null)
@@ -206,9 +224,15 @@ export default function Chat() {
       setIsLoading(true)
 
       try {
+        const activeAssessmentId =
+          assessmentId ||
+          location.state?.assessment_id ||
+          location.state?.assessmentId ||
+          sessionStorage.getItem('assessment_id')
+
         const res = await aiApi.getFirstQuestion({
-          assessment_id: assessmentId,
-          answers: location.state?.answers,
+          assessment_id: activeAssessmentId,
+          answers: location.state?.answers || location.state?.surveyData,
           profile: location.state?.profile,
         })
 
