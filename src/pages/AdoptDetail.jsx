@@ -3,18 +3,16 @@ import { useNavigate, useParams } from "react-router-dom";
 import ShelterModal from "../components/ShelterModal/ShelterModal";
 import ImageCarousel from "../components/ImageCarousel/ImageCarousel";
 import SafeImage from "../components/SafeImage/SafeImage";
+import AdoptionLocationMap from "../components/AdoptionLocationMap.jsx";
 import useFetch from "../hooks/useFetch";
 import { fetchPet } from "../api/petApi";
 import { petSummary } from "../utils/formatPet";
 import defaultLogo from "../assets/shelter-default.png";
 
-const AdoptDetail = () => {
-    const { id } = useParams();
+const AdoptDetailContent = ({ id }) => {
     const navigate = useNavigate();
     const { data: pet, loading, error } = useFetch(() => fetchPet(id), [id]);
     const [shelterOpen, setShelterOpen] = useState(false);
-
-    useEffect(() => setShelterOpen(false), [id]);
 
     const goBack = () => {
         if (window.history.state && window.history.state.idx > 0) {
@@ -35,7 +33,9 @@ const AdoptDetail = () => {
         </button>
     );
 
-    if (loading) return <p className="py-40 text-center text-sm text-gray-500">불러오는 중...</p>;
+    if (loading) {
+        return <p className="py-40 text-center text-sm text-gray-500">불러오는 중...</p>;
+    }
 
     if (error) {
         return (
@@ -72,10 +72,10 @@ const AdoptDetail = () => {
     return (
         <>
             {backButton}
-            <div className="mx-auto flex max-w-[1100px] flex-col items-center justify-center gap-16 px-6 pt-8 pb-40 lg:flex-row lg:pt-[80px]">
+            <div className="mx-auto flex max-w-[1100px] flex-col items-center justify-center gap-16 px-6 pt-8 pb-10 lg:flex-row lg:pt-[80px]">
                 <ImageCarousel
                     images={pet.images}
-                    alt={pet.name}
+                    alt={pet.breed || pet.name}
                     frameClassName="h-[494px] w-[400px] max-w-full rounded-lg"
                 />
 
@@ -89,10 +89,14 @@ const AdoptDetail = () => {
                             {shelterHeader}
                         </button>
                     ) : (
-                        <div className="flex items-center gap-3.5 text-xl">{shelterHeader}</div>
+                        <div className="flex items-center gap-3.5 text-xl">
+                            {shelterHeader}
+                        </div>
                     )}
-                    <h1 className="mt-5 mb-1.5 text-4xl font-bold">{pet.name}</h1>
+
+                    <h1 className="mt-5 mb-1.5 text-4xl font-bold">{pet.breed || pet.name}</h1>
                     <p className="mb-5 text-xs">{petSummary(pet)}</p>
+
                     <dl className="grid gap-2">
                         {rows.map(([k, v]) => (
                             <div key={k} className="flex gap-9 text-xl">
@@ -102,12 +106,24 @@ const AdoptDetail = () => {
                         ))}
                     </dl>
                 </section>
+
                 {shelterOpen && pet.shelter && (
-                    <ShelterModal shelterId={pet.shelter.id} onClose={() => setShelterOpen(false)} />
+                    <ShelterModal
+                        shelterId={pet.shelter.id}
+                        onClose={() => setShelterOpen(false)}
+                    />
                 )}
             </div>
+            <AdoptionLocationMap
+                center={pet.center}
+                address={pet.shelter?.address}
+                jurisdiction={pet.jurisdiction}
+            />
         </>
     );
 };
 
-export default AdoptDetail;
+export default function AdoptDetail() {
+    const { id } = useParams();
+    return <AdoptDetailContent key={id} id={id} />;
+}

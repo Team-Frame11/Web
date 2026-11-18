@@ -1,3 +1,4 @@
+import aiClient from "./aiClient.js";
 import axios from "axios";
 import { tokenStore } from "../auth/tokenStore.js";
 
@@ -58,9 +59,9 @@ export async function createAssessment(data, options = {}) {
   const isPreFormatted = data && data.neo && data.pref && data.anger && data.pclr;
   const payload = isPreFormatted ? data : formatAssessmentPayload(data, options);
 
-  const response = await assessmentClient.post("/api/assessment", payload);
+  const response = await aiClient.post("/api/assessment", payload);
   return response.data;
 }
 
 export const submitAssessment = createAssessment;
-export default assessmentClient;
+export default aiClient;

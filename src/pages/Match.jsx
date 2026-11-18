@@ -12,7 +12,6 @@ const Match = () => {
     const { user } = useAuth();
     const userName = user?.name || "사용자";
 
-    // 1. location.state, aiApi getSavedInterviewResult, sessionStorage에서 결과 추출
     const interviewResult =
         location.state?.interviewResult ||
         location.state?.result ||
@@ -21,7 +20,6 @@ const Match = () => {
 
     const cachedMatch = MatchApi.getCachedMatchInfo();
 
-    // 2. URL 쿼리 파라미터(?total=true/false 또는 ?status=success/fail) 지원 (개발 및 테스트 지원)
     const searchParams = new URLSearchParams(location.search);
     const queryTotal = searchParams.get("total");
     const queryStatus = searchParams.get("status");
@@ -35,7 +33,6 @@ const Match = () => {
         isEligible = Boolean(interviewResult.total);
     }
 
-    // 3. 적격인 경우에만 추천 동물 조회 (부적격 시 조회 건너뜀)
     const { data: pet, loading: petLoading } = useFetch(async () => {
         if (!isEligible) return null;
         try {

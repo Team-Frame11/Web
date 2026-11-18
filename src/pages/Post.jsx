@@ -12,6 +12,7 @@ import {
   MAX_POST_IMAGE_SIZE,
 } from "../api/postApi";
 import { useAuth } from "../auth/AuthContext";
+import PostReportButton from "../components/PostReportButton.jsx";
 const FILTERS = [
   {
     key: "period",
@@ -40,6 +41,25 @@ function formatPhoneNumber(value) {
   if (digits.length <= 3) return digits;
   if (digits.length <= 7) return `${digits.slice(0, 3)}-${digits.slice(3)}`;
   return `${digits.slice(0, 3)}-${digits.slice(3, 7)}-${digits.slice(7)}`;
+}
+
+function formatWeightInput(value) {
+  const [whole, ...fraction] = value.replace(/[^0-9.]/g, "").split(".");
+  return fraction.length ? `${whole || "0"}.${fraction.join("")}` : whole;
+}
+
+function formatPostDate(value) {
+  if (typeof value !== "string" || !value.trim()) return "정보 없음";
+  const date = value.trim();
+  const calendarDate = date.match(/^\d{4}-\d{2}-\d{2}(?=T|\s|$)/)?.[0];
+  return calendarDate ? calendarDate.replaceAll("-", ".") : date;
+}
+
+function formatPostDetailValue(fieldName, value) {
+  if (fieldName === "date") return formatPostDate(value);
+  if (value == null || value === "") return "정보 없음";
+  if (fieldName === "weight") return `${String(value).replace(/kg$/i, "").trim()}kg`;
+  return value;
 }
 
 // 날짜 입력의 기본값은 UTC가 아닌 사용자의 오늘 날짜를 사용합니다.
@@ -139,10 +159,10 @@ function AnimalCard({ post, onClick }) {
     <button
       type="button"
       onClick={onClick}
-      className="group min-w-0 cursor-pointer text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-orange-400"
+      className="min-w-0 cursor-pointer text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-orange-400"
     >
       <div
-        className={`relative flex aspect-4/3 items-center justify-center overflow-hidden rounded-lg bg-gradient-to-br ${post.tone} transition-transform duration-200 group-hover:-translate-y-1`}
+        className={`relative flex aspect-4/3 items-center justify-center overflow-hidden rounded-lg bg-gradient-to-br ${post.tone}`}
       >
         <PostImage
             key={post.imageUrl}
@@ -167,22 +187,23 @@ function AnimalCard({ post, onClick }) {
           <span className="mx-1">·</span>
           {post.breed}
         </p>
-        <span className="flex shrink-0 items-center gap-1 text-[11px] text-gray-500">
-          <span className="text-[#f28b21]">♥</span>
-          {post.likes}
+        <span
+          className="flex shrink-0 items-center gap-1 text-[11px] text-gray-500"
+          aria-label={post.commentCount == null ? "댓글 수 확인 중이거나 알 수 없음" : `댓글 ${post.commentCount}개`}
+        >
           <img
             src={commentIcon}
             alt=""
             aria-hidden="true"
-            className="ml-1 h-3 w-3 object-contain"
+            className="h-3 w-3 object-contain"
           />
-          {post.comments}
+          {post.commentCount ?? "—"}
         </span>
       </div>
       <dl className="mt-1 space-y-0.5 text-[10px] leading-4 text-gray-500 sm:text-[11px]">
         <div className="flex gap-2">
           <dt className="shrink-0">등록일</dt>
-          <dd>{post.date}</dd>
+          <dd>{formatPostDate(post.date)}</dd>
         </div>
         <div className="truncate">
           {post.breed} | {post.gender} | {post.age}
@@ -199,11 +220,13 @@ function AnimalCard({ post, onClick }) {
 // 게시글 상세와 댓글 영역
 function PostDetail({ post: fallbackPost, postId }) {
   const navigate = useNavigate();
-  const { isLoggedIn, isAuthLoading } = useAuth();
+  const { user, isLoggedIn, isAuthLoading } = useAuth();
   const deleteDialogRef = useRef(null);
   const [deletePending, setDeletePending] = useState(false);
   const [deleteMessage, setDeleteMessage] = useState("");
   const [post, setPost] = useState(fallbackPost);
+  const isAdmin = isLoggedIn && user?.role === "ADMIN";
+  const canDelete = isAdmin && post?.canDelete !== false;
   const [comments, setComments] = useState([]);
   const [commentText, setCommentText] = useState("");
   const [commentMessage, setCommentMessage] = useState("");
@@ -278,7 +301,7 @@ function PostDetail({ post: fallbackPost, postId }) {
   // 서버가 삭제에 성공한 경우에만 상세를 닫고 목록을 다시 조회합니다.
   async function handleDelete(event) {
     event.preventDefault();
-    if (deletePending || !isLoggedIn) return;
+    if (deletePending || !canDelete) return;
     setDeletePending(true);
     setDeleteMessage("");
     try {
@@ -325,7 +348,8 @@ function PostDetail({ post: fallbackPost, postId }) {
         >
           ← 목록으로
         </button>
-        {isLoggedIn && post.canDelete !== false && (
+        {isLoggedIn && !isAdmin && <PostReportButton postId={postId} disabled={detailLoading} />}
+        {canDelete && (
           <button
             type="button"
             disabled={detailLoading || commentPending || deletePending}
@@ -364,7 +388,7 @@ function PostDetail({ post: fallbackPost, postId }) {
                 >
                   <dt className="text-gray-500">{label}</dt>
                   <dd className="break-words text-gray-800">
-                    {post[fieldName] == null || post[fieldName] === "" ? "정보 없음" : fieldName === "weight" ? `${String(post.weight).replace(/kg$/i, "").trim()}kg` : post[fieldName]}
+                    {formatPostDetailValue(fieldName, post[fieldName])}
                   </dd>
                 </div>
               ))}
@@ -384,7 +408,13 @@ function PostDetail({ post: fallbackPost, postId }) {
               <li key={item.id ?? `comment-${index}`} className="py-3">
                 <p className="whitespace-pre-wrap break-words text-sm text-gray-800">{item.content}</p>
                 <p className="mt-1 text-xs text-gray-400">
-                  {typeof item.author === "string" ? item.author : item.author?.username ?? item.author?.name ?? "사용자"}
+                  {[
+                    item.nickname,
+                    item.author?.nickname,
+                    item.authorNickname,
+                    typeof item.author === "string" ? item.author : item.author?.name,
+                    item.author?.username,
+                  ].find((name) => typeof name === "string" && name.trim())?.trim() ?? "사용자"}
                   {item.createdAt
                     ? ` · ${String(item.createdAt).slice(0, 10)}`
                     : ""}
@@ -429,7 +459,7 @@ function PostDetail({ post: fallbackPost, postId }) {
           )}
         </section>
       </article>
-      <dialog
+      {canDelete && <dialog
         ref={deleteDialogRef}
         aria-labelledby="delete-post-title"
         aria-describedby="delete-post-description"
@@ -454,7 +484,7 @@ function PostDetail({ post: fallbackPost, postId }) {
             >{deletePending ? "삭제 중…" : "삭제"}</button>
           </div>
         </form>
-      </dialog>
+      </dialog>}
     </section>
   );
 }
@@ -502,6 +532,7 @@ function Post() {
     if (id || isAuthLoading) return undefined;
 
     let active = true;
+    const commentRequests = new AbortController();
     const timer = window.setTimeout(
       async () => {
         setListLoading(true);
@@ -520,16 +551,32 @@ function Post() {
             setCurrentPage(totalPages);
             return;
           }
-          setPosts(
-            result.items.map((post) => ({
-              ...post,
-              id: String(post.id),
-              likes: post.likeCount ?? post.likes ?? 0,
-              comments: post.commentCount ?? post.comments ?? 0,
-              emoji: /강아지|견|개/.test(post.breed || "") ? "🐶" : "🐱",
-              tone: "from-orange-100 to-amber-100",
-            })),
-          );
+          const pagePosts = result.items.map((post) => ({
+            ...post,
+            id: String(post.id),
+            commentCount: Number.isInteger(post.commentCount) && post.commentCount >= 0
+              ? post.commentCount
+              : null,
+            emoji: /강아지|견|개/.test(post.breed || "") ? "🐶" : "🐱",
+            tone: "from-orange-100 to-amber-100",
+          }));
+          setPosts(pagePosts);
+
+          // 목록 API에 댓글 수가 없는 게시글만 현재 페이지에서 별도로 조회합니다.
+          for (const post of pagePosts) {
+            if (post.commentCount != null) continue;
+            getComments(post.id, { signal: commentRequests.signal })
+              .then((comments) => {
+                if (active) {
+                  setPosts((current) => current.map((item) =>
+                    item.id === post.id ? { ...item, commentCount: comments.length } : item,
+                  ));
+                }
+              })
+              .catch(() => {
+                // 확인하지 못한 수를 0으로 표시하지 않습니다.
+              });
+          }
           setPageCount(totalPages);
           setListMessage("");
         } catch (error) {
@@ -546,6 +593,7 @@ function Post() {
     return () => {
       active = false;
       window.clearTimeout(timer);
+      commentRequests.abort();
     };
   }, [id, filterValues, sortOrder, searchTerm, currentPage, listVersion, isLoggedIn, isAuthLoading]);
 
@@ -876,15 +924,14 @@ function Post() {
                   ) : fieldName === "weight" ? (
                     <div className="relative">
                       <input
-                        type="number"
-                        min="0"
-                        step="any"
+                        type="text"
                         inputMode="decimal"
+                        pattern="[0-9]+([.][0-9]*)?"
                         value={newPost.weight}
                         onChange={(event) =>
                           setNewPost((previousPost) => ({
                             ...previousPost,
-                            weight: event.target.value,
+                            weight: formatWeightInput(event.target.value),
                           }))
                         }
                         className={`${FORM_CONTROL_CLASS} pr-10`}

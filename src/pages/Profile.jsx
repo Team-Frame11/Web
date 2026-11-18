@@ -1,18 +1,23 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { changePassword, logout as logoutApi } from "../api/authApi";
+import { getProfile, updateProfile, uploadProfileImage } from "../api/profileApi";
 import { useAuth } from "../auth/AuthContext";
 
-function Profile({ onSave }) {
+function Profile() {
   const navigate = useNavigate();
-  const { user, isLoggedIn, isAuthLoading, logout } = useAuth();
+  const { user, isLoggedIn, isAuthLoading, logout, updateUser: updateSessionUser } = useAuth();
   const imageInputRef = useRef(null);
   const passwordRequestRef = useRef(false);
+  const saveRequestRef = useRef(false);
+  const profileLoadVersion = useRef(0);
+  const [savedProfile, setSavedProfile] = useState(null);
+  const [imageFile, setImageFile] = useState(null);
   const [profileImage, setProfileImage] = useState("");
   const [profileOverrides, setProfileOverrides] = useState({});
   const [activeField, setActiveField] = useState("");
   // 서버의 name 필드를 이름 입력창과 연결합니다.
-  const originalName = user?.name ?? "";
+  const originalName = savedProfile?.name ?? user?.name ?? "";
   const profile = {
     name: profileOverrides.name ?? originalName,
     username: user?.username ?? "",
@@ -30,7 +35,19 @@ function Profile({ onSave }) {
   const [message, setMessage] = useState("");
   const busy = pending || logoutPending || passwordPending;
   const hasChanges =
-    profile.name !== originalName || Boolean(profileImage);
+    profile.name !== originalName || Boolean(imageFile);
+
+  useEffect(() => {
+    if (!isLoggedIn) return;
+    let active = true;
+    const version = ++profileLoadVersion.current;
+    getProfile().then((data) => {
+      if (active && version === profileLoadVersion.current) setSavedProfile(data);
+    }).catch((error) => {
+      if (active && version === profileLoadVersion.current) setMessage(error.response?.data?.message || "프로필 사진을 불러오지 못했습니다. 다시 시도해 주세요.");
+    });
+    return () => { active = false; };
+  }, [isLoggedIn, user?.userId]);
 
   // 선택한 미리보기 이미지 URL은 교체되거나 페이지를 나갈 때 해제합니다.
   useEffect(() => {
@@ -44,17 +61,25 @@ function Profile({ onSave }) {
     const file = event.target.files?.[0];
     if (!file) return;
 
-    if (!file.type.startsWith("image/")) {
-      setMessage("이미지 파일을 선택해 주세요.");
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+      event.target.value = "";
+      setMessage("JPG, PNG, WebP 사진만 선택할 수 있습니다.");
       return;
     }
 
+    if (file.size === 0 || file.size > 5 * 1024 * 1024) {
+      event.target.value = "";
+      setMessage("프로필 사진은 0바이트 초과, 5MB 이하여야 합니다.");
+      return;
+    }
+    setImageFile(file);
     setProfileImage(URL.createObjectURL(file));
     setMessage("");
   }
 
   function handleCancel() {
     setProfileOverrides({});
+    setImageFile(null);
     setProfileImage("");
     setActiveField("");
     if (imageInputRef.current) imageInputRef.current.value = "";
@@ -68,21 +93,34 @@ function Profile({ onSave }) {
       setMessage("이름을 2~20자로 입력해 주세요.");
       return;
     }
-    if (!onSave) {
-      setMessage("프로필 수정 API가 연결되면 저장할 수 있습니다.");
-      return;
-    }
-
+    if (!hasChanges || saveRequestRef.current) return;
+    saveRequestRef.current = true;
+    profileLoadVersion.current += 1;
     setPending(true);
+    setMessage("");
     try {
-      const changes = { ...profile, name: profile.name.trim() };
-      await onSave(changes);
+      if (profile.name !== originalName) {
+        const current = savedProfile || await getProfile();
+        const updated = await updateProfile({ ...current, name: profile.name.trim() });
+        setSavedProfile(updated);
+        updateSessionUser(updated);
+        setProfileOverrides({});
+      }
+      if (imageFile) {
+        const updated = await uploadProfileImage(imageFile);
+        setSavedProfile(updated);
+        updateSessionUser(updated);
+        setImageFile(null);
+        setProfileImage("");
+        if (imageInputRef.current) imageInputRef.current.value = "";
+      }
       setMessage("프로필을 저장했습니다.");
     } catch (error) {
       setMessage(
         error.response?.data?.message || "프로필 저장에 실패했습니다.",
       );
     } finally {
+      saveRequestRef.current = false;
       setPending(false);
     }
   }
@@ -122,8 +160,7 @@ function Profile({ onSave }) {
     setPasswordPending(true);
     setPasswordFeedback(null);
     try {
-      // 요청 규격에 따라 현재 비밀번호는 password로 보내고, 확인 입력값은 보내지 않습니다.
-      const result = await changePassword({ password: currentPassword, newPassword });
+      const result = await changePassword({ currentPassword, newPassword });
       setCurrentPassword("");
       setNewPassword("");
       setPasswordConfirmation("");
@@ -203,10 +240,10 @@ function Profile({ onSave }) {
               onClick={() => imageInputRef.current?.click()}
               className="group relative flex aspect-square w-72 items-center justify-center overflow-hidden rounded-full border border-gray-200 bg-[#f4f4f4] text-center text-base text-gray-600 transition  sm:w-80 lg:w-96"
             >
-              {profileImage ? (
+              {(profileImage || savedProfile?.profileImageUrl || user?.profileImageUrl) ? (
                 <img
-                  src={profileImage}
-                  alt="선택한 프로필 사진 미리보기"
+                  src={profileImage || savedProfile?.profileImageUrl || user?.profileImageUrl}
+                  alt={imageFile ? "선택한 프로필 사진 미리보기" : "프로필 사진"}
                   className="absolute inset-0 h-full w-full object-cover"
                 />
               ) : null}
@@ -219,7 +256,7 @@ function Profile({ onSave }) {
               ref={imageInputRef}
               type="file"
               disabled={busy}
-              accept="image/*"
+              accept="image/jpeg,image/png,image/webp"
               onChange={handleImageChange}
               className="sr-only"
               aria-label="프로필 사진 선택"
@@ -334,6 +371,8 @@ function Profile({ onSave }) {
             </div>
           </div>
         </div>
+
+        {message && !hasChanges && <p role="status" className="mt-6 text-base text-gray-700">{message}</p>}
 
         <form
           id="profile-details-form"

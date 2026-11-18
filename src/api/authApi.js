@@ -1,4 +1,5 @@
 import client from "./client";
+import { allowSessionRestore, rememberLogout } from "../auth/sessionPreference";
 import { tokenStore } from "../auth/tokenStore";
 
 export async function login(credentials) {
@@ -16,7 +17,9 @@ export async function login(credentials) {
   tokenStore.set(data.accessToken);
   try {
     // 로그인 응답의 user에는 PK만 있을 수 있으므로 프로필은 항상 /api/auth/me에서 조회합니다.
-    return await getMe();
+    const user = await getMe();
+    allowSessionRestore();
+    return user;
   } catch (error) {
     tokenStore.clear();
     throw error;
@@ -50,13 +53,16 @@ export async function logout() {
   // POST /api/auth/logout: 서버에서 리프레시 쿠키를 만료 처리합니다.
   await client.post("/api/auth/logout");
 
+  // 성공한 로그아웃은 새로고침 후에도 기억하고 자동 재발급을 막습니다.
+  rememberLogout();
+
   // 서버 로그아웃에 성공한 뒤 브라우저 메모리의 액세스 토큰도 제거합니다.
   tokenStore.clear();
 }
 
 // 공통 client가 인증 토큰을 첨부하여 로그인한 사용자의 비밀번호를 변경합니다.
-export async function changePassword({ password, newPassword }) {
-  const { data } = await client.patch("/api/auth/password", { password, newPassword });
+export async function changePassword({ currentPassword, newPassword }) {
+  const { data } = await client.patch("/api/auth/password", { currentPassword, newPassword });
   return data;
 }
 

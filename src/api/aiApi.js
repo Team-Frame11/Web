@@ -1,16 +1,4 @@
-import axios from "axios";
-import client from "./client";
-
-const BASE_URL = import.meta.env.VITE_API_AI_URL;
-
-const aiClient = axios.create({
-  baseURL: BASE_URL,
-  headers: {
-    "Content-Type": "application/json",
-    "ngrok-skip-browser-warning": "true",
-  },
-  timeout: 60000,
-});
+import aiClient from "./aiClient.js";
 
 let savedInterviewResult = null;
 
@@ -20,6 +8,7 @@ export function setSavedInterviewResult(data) {
     try {
       window.sessionStorage.setItem("interview_result", JSON.stringify(data));
     } catch {
+      // Keep using the in-memory result if browser storage is unavailable.
     }
   }
 }
@@ -34,6 +23,7 @@ export function getSavedInterviewResult() {
         return savedInterviewResult;
       }
     } catch {
+      // Keep using the in-memory result if browser storage is unavailable.
     }
   }
   return null;

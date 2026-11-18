@@ -27,10 +27,9 @@ function Field({ name, label, value, onChange, error, type = 'text', children, a
 
 export default function Signup({ onSignup, onRequestEmailCode = ({ email }) => requestEmailVerification(email), onVerifyEmailCode = confirmEmailVerification }) {
   const navigate = useNavigate()
-  const [form, setForm] = useState({ name: '', gender: '', username: '', password: '', email: '', domain: 'gmail.com', year: '', month: '', day: '' })
+  const [form, setForm] = useState({ name: '', gender: '', username: '', password: '', email: '', domain: '', year: '', month: '', day: '' })
   const [errors, setErrors] = useState({})
   const [showPassword, setShowPassword] = useState(false)
-  const [customDomain, setCustomDomain] = useState(false)
   const [pending, setPending] = useState(false)
   const [message, setMessage] = useState('')
   const [emailVerification, setEmailVerification] = useState(null)
@@ -93,7 +92,7 @@ export default function Signup({ onSignup, onRequestEmailCode = ({ email }) => r
     <main className="flex min-h-dvh items-center justify-center bg-[#F6F6F6] px-4 py-6 text-[#454545] sm:px-6 sm:py-10">
       <section aria-label="회원가입" className="w-full min-w-0 max-w-120 rounded-2xl border border-[#EAEAEA] bg-white px-5 pb-6 pt-7 shadow-[0_3px_3px_rgba(0,0,0,0.18)] sm:rounded-3xl sm:px-8 sm:pb-7 sm:pt-7">
         <header className="mb-5 text-center">
-          <img src={Logo} alt="잇다" className="mx-auto h-18 w-22.5 object-contain sm:h-20 sm:w-25" />
+          <Link to="/home"><img src={Logo} alt="잇다" className="mx-auto h-18 w-22.5 object-contain sm:h-20 sm:w-25" /></Link>
           <h1 className="mt-2 text-sm font-normal">회원가입을 통해 잇다를 시작하세요!</h1>
         </header>
         <form noValidate onSubmit={submit} aria-busy={pending}>
@@ -130,18 +129,43 @@ export default function Signup({ onSignup, onRequestEmailCode = ({ email }) => r
             <div className="flex items-start gap-2 sm:gap-3">
               <div className="min-w-0 flex-1"><Field name="email" label="이메일 주소" value={form.email} onChange={change} error={errors.email} autoComplete="off" /></div>
               <span className="pt-6 text-sm" aria-hidden="true">@</span>
-              <label className="min-w-0 flex-1 pt-3">
-                <span className="sr-only">이메일 도메인</span>
-                <select name="domain" value={customDomain ? '직접 입력' : form.domain} onChange={(event) => { const custom = event.target.value === '직접 입력'; setCustomDomain(custom); change({ target: { name: 'domain', value: custom ? '' : event.target.value } }) }} className={`w-full border-b border-gray-300 bg-white px-1 py-3 text-sm ${focus}`}>
-                  <option>gmail.com</option>
-                  <option>naver.com</option>
-                  <option>daum.net</option>
-                  <option>nate.com</option>
-                  <option>직접 입력</option>
-                </select>
-              </label>
+              <div className="min-w-0 flex-1 pt-3">
+                <div className="relative">
+                  <input
+                    type="text"
+                    name="domain"
+                    aria-label="이메일 도메인"
+                    aria-invalid={Boolean(errors.email)}
+                    aria-describedby={errors.email ? 'email-error' : undefined}
+                    value={form.domain}
+                    onChange={change}
+                    placeholder="직접 입력"
+                    inputMode="url"
+                    autoComplete="off"
+                    autoCapitalize="none"
+                    spellCheck={false}
+                    className="w-full border-b border-gray-300 bg-white py-3 pl-1 pr-8 text-sm outline-none focus:border-orange-400"
+                  />
+                  <div className="absolute inset-y-0 right-0 w-7 focus-within:outline-2 focus-within:outline-orange-400">
+                    <svg aria-hidden="true" viewBox="0 0 16 16" className="pointer-events-none absolute left-1/2 top-1/2 size-3 -translate-x-1/2 -translate-y-1/2" fill="none" stroke="currentColor" strokeWidth="1.5">
+                      <path d="m3 6 5 5 5-5" />
+                    </svg>
+                    <select
+                      aria-label="기본 이메일 도메인 선택"
+                      value={['gmail.com', 'naver.com', 'daum.net', 'nate.com'].includes(form.domain) ? form.domain : ''}
+                      onChange={(event) => change({ target: { name: 'domain', value: event.target.value } })}
+                      className="absolute inset-0 size-full cursor-pointer opacity-0"
+                    >
+                      <option value="" disabled>기본 도메인 선택</option>
+                      <option>gmail.com</option>
+                      <option>naver.com</option>
+                      <option>daum.net</option>
+                      <option>nate.com</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
             </div>
-            {customDomain && <Field name="domain" label="이메일 도메인 직접 입력" value={form.domain} onChange={change} autoComplete="off" />}
             <div inert={!isEmailValid} aria-hidden={!isEmailValid}
               className={`grid transition-[grid-template-rows,opacity] duration-300 ease-out motion-reduce:transition-none ${isEmailValid ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'}`}>
               <div className={`min-h-0 overflow-hidden transition-transform duration-300 ease-out motion-reduce:transition-none ${isEmailValid ? 'translate-y-0' : '-translate-y-2'}`}>
@@ -175,15 +199,10 @@ export default function Signup({ onSignup, onRequestEmailCode = ({ email }) => r
           <p role="status" className="mt-2 text-center text-xs text-orange-600">{message}</p>
         </form>
         <footer className="mt-3 flex flex-wrap items-center justify-between gap-3 text-xs text-gray-500">
-          <Link to="/login" className={`hover:text-orange-500 ${focus}`}>
+          <span>이미 계정이 있으신가요?</span>
+          <Link to="/login" className={`text-orange-500 hover:underline ${focus}`}>
             로그인
           </Link>
-          <span>
-              이미 계정이 있으신가요? 
-            <Link to="/login" className={`text-orange-500 hover:underline ${focus}`}>
-              로그인
-            </Link>
-          </span>
           </footer>
       </section>
     </main>

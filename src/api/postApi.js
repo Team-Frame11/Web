@@ -86,8 +86,8 @@ export async function createPost(post, image) {
 }
 
 // 게시글 댓글 목록 조회
-export async function getComments(postId) {
-  const { data } = await client.get(`/api/posts/${encodeURIComponent(postId)}/comments`, { optionalAuth: true })
+export async function getComments(postId, { signal } = {}) {
+  const { data } = await client.get(`/api/posts/${encodeURIComponent(postId)}/comments`, { optionalAuth: true, signal })
   const items = Array.isArray(data) ? data : data?.items
   if (!Array.isArray(items)) throw new Error('댓글 목록 응답 형식을 확인해 주세요.')
   return items.map(normalizeComment)

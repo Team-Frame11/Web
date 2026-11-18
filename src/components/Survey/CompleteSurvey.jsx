@@ -8,6 +8,7 @@ const CompleteSurvey = ({
     surveyData,
     userName = "OO",
     onNavigateMain,
+    onNavigateMatch,
     showDevToggle = false,
 }) => {
     const [status, setStatus] = useState(() => {
@@ -36,7 +37,7 @@ const CompleteSurvey = ({
                     userName={userName}
                     assessmentId={assessmentId}
                     surveyData={surveyData}
-                    onNavigateMain={onNavigateMain}
+                    onNavigateMatch={onNavigateMatch || onNavigateMain}
                 />
             ) : (
                 <CompleteFailure userName={userName} onNavigateMain={onNavigateMain} />
