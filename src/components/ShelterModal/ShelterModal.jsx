@@ -1,11 +1,15 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
+import { useQueries, useQuery } from "@tanstack/react-query";
 import ImageCarousel from "../ImageCarousel/ImageCarousel";
 import Pagination from "../Pagination/Pagination";
 import SafeImage from "../SafeImage/SafeImage";
-import useFetch from "../../hooks/useFetch";
-import { fetchShelter, fetchShelterPets } from "../../api/petApi";
-import { noticePeriod, petSummary } from "../../utils/formatPet";
+import { ShelterMapFrame } from "../AdoptionLocationMap.jsx";
+import { fetchAllPets, fetchPet, fetchShelter, norm } from "../../api/petApi";
+import { petSummary } from "../../utils/formatPet";
+
+const PAGE_SIZE = 12;
+const STALE = 5 * 60 * 1000;
 
 const Row = ({ k, children, labelW = "min-w-14" }) => (
     <div className="flex gap-10">
@@ -16,8 +20,43 @@ const Row = ({ k, children, labelW = "min-w-14" }) => (
 
 const ShelterModal = ({ shelterId, onClose }) => {
     const [page, setPage] = useState(1);
-    const { data: shelter, error } = useFetch(() => fetchShelter(shelterId), [shelterId]);
-    const { data: pets } = useFetch(() => fetchShelterPets(shelterId, page), [shelterId, page]);
+
+    const { data: shelter, error } = useQuery({
+        queryKey: ["shelter", Number(shelterId)],
+        queryFn: () => fetchShelter(shelterId),
+        staleTime: STALE,
+    });
+
+    const { data: allPets } = useQuery({
+        queryKey: ["pets", "all"],
+        queryFn: fetchAllPets,
+        staleTime: STALE,
+    });
+
+    const matched = useMemo(() => {
+        if (!shelter || !allPets) return null;
+        return allPets.filter((a) => norm(a.center) === norm(shelter.name));
+    }, [shelter, allPets]);
+
+    const pageItems = useMemo(
+        () => (matched ? matched.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE) : []),
+        [matched, page]
+    );
+
+    const detailQueries = useQueries({
+        queries: pageItems.map((a) => ({
+            queryKey: ["pet", a.id],
+            queryFn: () => fetchPet(a.id),
+            staleTime: STALE,
+        })),
+    });
+
+    const pets = pageItems.map((a, i) => {
+        const d = detailQueries[i]?.data;
+        return d ? { ...a, color: d.color, neutered: d.neutered } : a;
+    });
+
+    const totalPages = Math.max(1, Math.ceil((matched?.length ?? 0) / PAGE_SIZE));
 
     useEffect(() => {
         const prev = document.body.style.overflow;
@@ -53,10 +92,16 @@ const ShelterModal = ({ shelterId, onClose }) => {
                                 frameClassName="aspect-[575/372] w-[575px] max-w-[60%] rounded-[10px] border border-black"
                             />
 
-                            <div className="mx-auto w-[min(575px,60%)]">
+                            <div className="mx-auto w-[min(575px,85%)] sm:w-[min(575px,60%)]">
                                 <h2 className="mt-7 mb-3 text-[32px] font-bold">{shelter.name}</h2>
                                 <dl className="mb-7 grid gap-3.5 text-base">
-                                    <Row k="위치">{shelter.address}</Row>
+                                    <div className="grid grid-cols-[3.5rem_minmax(0,1fr)] gap-x-10 gap-y-3">
+                                        <dt className="text-gray-500">위치</dt>
+                                        <dd>{shelter.address}</dd>
+                                        <dd className="col-span-2 empty:hidden">
+                                            <ShelterMapFrame center={shelter.name} address={shelter.address} className="h-64 sm:h-72" />
+                                        </dd>
+                                    </div>
                                     <Row k="연락처">{shelter.phone}</Row>
                                     <Row k="운영시간">{shelter.hours}</Row>
                                     <Row k="홈페이지">
@@ -72,18 +117,19 @@ const ShelterModal = ({ shelterId, onClose }) => {
                     )}
 
                     <ul id="sm-animals" className="mx-auto mt-14 grid w-[min(720px,80%)] gap-6">
-                        {pets?.items.length === 0 && <li className="py-10 text-center text-sm text-gray-500">보호 중인 동물이 없어요.</li>}
-                        {pets?.items.map((a) => (
+                        {matched && matched.length === 0 && <li className="py-10 text-center text-sm text-gray-500">보호 중인 동물이 없어요.</li>}
+                        {pets.map((a) => (
                             <li key={a.id}>
                                 <Link to={`/adopt/${a.id}`} className="flex gap-4 text-inherit no-underline">
-                                    <SafeImage src={a.thumbnail} alt={a.name} className="h-[184px] w-[161px] rounded-lg object-cover" />
+                                    <SafeImage src={a.thumbnail} alt={a.breed || a.name} className="h-[184px] w-[161px] rounded-lg object-cover" />
                                     <div>
-                                        <h3 className="text-[22px] font-bold">{a.name}</h3>
+                                        <h3 className="text-[22px] font-bold">{a.breed || a.name}</h3>
                                         <p className="mt-1 mb-5 text-sm">{petSummary(a)}</p>
                                         <dl className="grid gap-2 text-sm">
-                                            <Row k="공고기간" labelW="min-w-[52px]">{noticePeriod(a)}</Row>
-                                            <Row k="발견장소" labelW="min-w-[52px]">{a.foundPlace}</Row>
-                                            <Row k="특이사항" labelW="min-w-[52px]">{a.note}</Row>
+                                            <Row k="보호상태" labelW="min-w-[52px]">{a.state || "정보 없음"}</Row>
+                                            <Row k="발견장소" labelW="min-w-[52px]">{a.foundPlace || "정보 없음"}</Row>
+                                            <Row k="색상" labelW="min-w-[52px]">{a.color || "정보 없음"}</Row>
+                                            <Row k="중성화" labelW="min-w-[52px]">{a.neutered || "정보 없음"}</Row>
                                         </dl>
                                     </div>
                                 </Link>
@@ -91,7 +137,7 @@ const ShelterModal = ({ shelterId, onClose }) => {
                         ))}
                     </ul>
 
-                    <Pagination page={page} totalPages={pets?.totalPages ?? 1} onChange={setPage} />
+                    <Pagination page={page} totalPages={totalPages} onChange={setPage} />
                 </div>
             </div>
         </div>

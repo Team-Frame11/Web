@@ -7,6 +7,7 @@ const ImageCarousel = ({
                            gap = "gap-4",
                            frameClassName = "",
                            imgClassName = "object-cover",
+                           blurred = false,
                        }) => {
     const list = images?.length ? images : [null];
     const many = list.length > 1;
@@ -29,7 +30,7 @@ const ImageCarousel = ({
                     style={{ transform: `translateX(-${index * 100}%)` }}
                 >
                     {list.map((src, i) => (
-                        <SafeImage key={i} src={src} alt={`${alt} ${i + 1}`} className={`h-full w-full shrink-0 ${imgClassName}`} />
+                        <SafeImage key={i} src={src} alt={`${alt} ${i + 1}`} blurred={blurred} className={`h-full w-full shrink-0 ${imgClassName}`} />
                     ))}
                 </div>
 

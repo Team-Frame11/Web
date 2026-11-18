@@ -27,10 +27,17 @@ const LogoutIcon = ({ className }) => (
     </svg>
 );
 
+const adminItem = [
+    { key: "post-reports", label: "게시물 신고 관리", Icon: UserIcon, path: "/admin/post-reports" },
+    { key: "animalHide", label: "유기동물 비식별화", Icon: UserIcon, path: "/admin/animalHide" }
+];
+
 const ITEMS = [
     { key: "profile", label: "프로필", Icon: UserIcon, path: "/profile" },
     { key: "logout", label: "로그아웃", Icon: LogoutIcon },
 ];
+
+const menuItems = (isAdmin) => isAdmin ? [ITEMS[0], adminItem[0],adminItem[1], ITEMS[1]] : ITEMS;
 
 const useSelectItem = (onLogout) => {
     const navigate = useNavigate();
@@ -46,7 +53,7 @@ const useSelectItem = (onLogout) => {
     };
 };
 
-export const ProfileDropdown = ({ src, onLogout }) => {
+export const ProfileDropdown = ({ src, onLogout, isAdmin }) => {
     const [open, setOpen] = useState(false);
     const ref = useRef(null);
     const select = useSelectItem(onLogout);
@@ -84,7 +91,7 @@ export const ProfileDropdown = ({ src, onLogout }) => {
                     role="menu"
                     className="absolute top-full right-0 z-50 mt-3 w-56 divide-y divide-gray-300 rounded-2xl border border-gray-200 bg-white px-3 py-1 shadow-[0_4px_16px_rgba(0,0,0,0.12)]"
                 >
-                    {ITEMS.map((item) => (
+                    {menuItems(isAdmin).map((item) => (
                         <li key={item.key} className="py-2">
                             <button
                                 type="button"
@@ -103,12 +110,12 @@ export const ProfileDropdown = ({ src, onLogout }) => {
     );
 };
 
-export const MobileProfileItems = ({ onClose, onLogout }) => {
+export const MobileProfileItems = ({ onClose, onLogout, isAdmin }) => {
     const select = useSelectItem(onLogout);
 
     return (
         <ul className="border-t border-gray-300 pt-3">
-            {ITEMS.map((item) => (
+            {menuItems(isAdmin).map((item) => (
                 <li key={item.key}>
                     <button
                         type="button"

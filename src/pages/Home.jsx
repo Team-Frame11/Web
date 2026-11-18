@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import Pagination from "../components/Pagination/Pagination";
 import SafeImage from "../components/SafeImage/SafeImage";
+import RecentPostPanel from "../components/RecentPostPanel.jsx";
 import useFetch from "../hooks/useFetch";
 import { fetchPets } from "../api/petApi";
 import { petSummary } from "../utils/formatPet";
@@ -75,7 +76,7 @@ const QUICK_MENUS = [
     { label: "입양하기", to: "/adopt", Icon: UsersIcon },
     { label: "실종/발견", to: "/post", Icon: PictureBoardIcon },
     { label: "보호소", to: "/shelter", Icon: OctagonAlertIcon },
-    { label: "나의 가족은?", to: "/survey", Icon: PawIcon },
+    { label: "PBI 검사하기", to: "/survey", Icon: PawIcon },
 ];
 
 const Home = () => {
@@ -99,52 +100,55 @@ const Home = () => {
     }, []);
 
     return (
-        <div className="mx-auto max-w-[1200px] px-6 pt-10 pb-28">
-            <section className="relative h-[220px] overflow-hidden rounded-[20px] border-2 border-gray-300 bg-gray-100 md:h-[300px]">
-                {SLIDES.map((s, i) => (
-                    <div
-                        key={s.src}
-                        className={`absolute inset-0 transition-opacity duration-700 ${
-                            i === slide ? "opacity-100" : "opacity-0"
-                        }`}
-                        aria-hidden={i !== slide}
-                    >
-                        <SafeImage
-                            src={s.src}
-                            alt=""
-                            className="h-full w-full object-cover"
-                        />
-
-                        <h2
-                            className="absolute bottom-10 left-8 text-[32px] font-bold leading-[1.25] text-white md:bottom-14 md:left-10 md:text-[44px]"
-                            style={{
-                                WebkitTextStroke: "1.5px rgba(70, 70, 70, 0.55)",
-                                paintOrder: "stroke fill",
-                            }}
-                        >
-                            {s.lines.map((line) => (
-                                <span key={line} className="block">
-                                    {line}
-                                </span>
-                            ))}
-                        </h2>
-                    </div>
-                ))}
-
-                <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 gap-2">
+        <div className="mx-auto max-w-[1200px] px-6 pt-14 pb-28 md:pt-20">
+            <div className="grid overflow-hidden rounded-[20px] border border-gray-200 md:grid-cols-[minmax(0,2fr)_minmax(290px,1fr)]">
+                <section aria-label="홈 배너" className="relative min-h-[260px] overflow-hidden bg-gray-100 md:min-h-[360px]">
                     {SLIDES.map((s, i) => (
-                        <button
+                        <div
                             key={s.src}
-                            type="button"
-                            aria-label={`${i + 1}번 배너 보기`}
-                            onClick={() => setSlide(i)}
-                            className={`h-2.5 w-2.5 cursor-pointer rounded-full border border-white transition-colors ${
-                                i === slide ? "bg-white" : "bg-transparent"
+                            className={`absolute inset-0 transition-opacity duration-700 ${
+                                i === slide ? "opacity-100" : "opacity-0"
                             }`}
-                        />
+                            aria-hidden={i !== slide}
+                        >
+                            <SafeImage
+                                src={s.src}
+                                alt=""
+                                className="h-full w-full object-cover"
+                            />
+
+                            <h2
+                                className="absolute bottom-10 left-8 text-[32px] font-bold leading-[1.25] text-white md:bottom-14 md:left-10 md:text-[44px]"
+                                style={{
+                                    WebkitTextStroke: "1.5px rgba(70, 70, 70, 0.55)",
+                                    paintOrder: "stroke fill",
+                                }}
+                            >
+                                {s.lines.map((line) => (
+                                    <span key={line} className="block">
+                                        {line}
+                                    </span>
+                                ))}
+                            </h2>
+                        </div>
                     ))}
-                </div>
-            </section>
+
+                    <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 gap-2">
+                        {SLIDES.map((s, i) => (
+                            <button
+                                key={s.src}
+                                type="button"
+                                aria-label={`${i + 1}번 배너 보기`}
+                                onClick={() => setSlide(i)}
+                                className={`h-2.5 w-2.5 cursor-pointer rounded-full border border-white transition-colors ${
+                                    i === slide ? "bg-white" : "bg-transparent"
+                                }`}
+                            />
+                        ))}
+                    </div>
+                </section>
+                <RecentPostPanel />
+            </div>
 
             <section className="mt-10">
                 <h2 className="mb-6 text-center text-xl font-medium">
@@ -154,33 +158,18 @@ const Home = () => {
                 <ul className="flex flex-wrap justify-center gap-10 md:gap-16">
                     {QUICK_MENUS.map(({ label, to, Icon }) => (
                         <li key={label}>
-                            {to ? (
-                                <Link
-                                    to={to}
-                                    className="flex w-24 flex-col items-center gap-3 text-inherit no-underline"
-                                >
-                                    <span className="flex h-[76px] w-[76px] items-center justify-center rounded-full border border-[#8C95A1] text-black transition-colors hover:border-[#FF8D1B] hover:text-[#FF8D1B]">
-                                        <Icon />
-                                    </span>
+                            <Link
+                                to={to}
+                                className="flex w-24 flex-col items-center gap-3 text-inherit no-underline"
+                            >
+                                <span className="flex h-[76px] w-[76px] items-center justify-center rounded-full border border-[#8C95A1] text-black transition-colors hover:border-[#FF8D1B] hover:text-[#FF8D1B]">
+                                    <Icon />
+                                </span>
 
-                                    <span className="text-center text-[13px] font-medium text-black">
-                                        {label}
-                                    </span>
-                                </Link>
-                            ) : (
-                                <div
-                                    aria-disabled="true"
-                                    className="flex w-24 cursor-pointer flex-col items-center gap-3 text-black"
-                                >
-                                    <span className="flex h-[76px] w-[76px] items-center justify-center rounded-full border border-[#8C95A1] text-black transition-colors hover:border-[#FF8D1B] hover:text-[#FF8D1B]">
-                                        <Icon />
-                                    </span>
-
-                                    <span className="text-center text-[13px] font-medium text-black">
-                                        {label}
-                                    </span>
-                                </div>
-                            )}
+                                <span className="text-center text-[13px] font-medium text-black">
+                                    {label}
+                                </span>
+                            </Link>
                         </li>
                     ))}
                 </ul>

@@ -1,4 +1,3 @@
-import { Link } from "react-router-dom";
 import logoImg from "../../assets/logo_width.png";
 
 const FE_MEMBERS = ["b0kuyaba", "Hhc-coder", "lyr03150"];
@@ -56,16 +55,6 @@ const Footer = () => {
                         </div>
                     </div>
                 </div>
-
-                <div className="flex justify-center gap-8 md:gap-12 mt-10 md:mt-12 opacity-60">
-                    <Link to="/terms" className="text-[13px] md:text-[14px] text-black no-underline hover:underline font-medium">
-                        이용약관
-                    </Link>
-                    <Link to="/privacy" className="text-[13px] md:text-[14px] text-black no-underline hover:underline font-medium">
-                        개인정보처리방침
-                    </Link>
-                </div>
-
                 <p className="mt-3 md:mt-4 mb-0 text-center text-[13px] md:text-[14px] text-black opacity-60">
                     © 2026 잇다. All rights reserved.
                 </p>
@@ -73,5 +62,4 @@ const Footer = () => {
         </footer>
     );
 };
-
 export default Footer;

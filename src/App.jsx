@@ -4,6 +4,9 @@ import Login from './pages/Login.jsx'
 import Signup from './pages/Signup.jsx'
 import ResetPassword from './pages/ResetPassword.jsx'
 import Post from './pages/Post.jsx'
+import PostReportsLayout from './pages/admin/PostReportsLayout.jsx'
+import PostReportList from './pages/admin/PostReportList.jsx'
+import PostReportDetail from './pages/admin/PostReportDetail.jsx'
 import Profile from './pages/Profile.jsx'
 import AdoptList from './pages/AdoptList.jsx'
 import AdoptDetail from './pages/AdoptDetail.jsx'
@@ -16,6 +19,8 @@ import Survey from "./pages/Survey.jsx";
 
 import { login as loginApi, signup as signupApi } from './api/authApi'
 import { useAuth } from './auth/AuthContext'
+import AnimalHideLayout from "./pages/admin/AnimalHideLayout.jsx";
+import AnimalHideList from "./pages/admin/AnimalHideList.jsx";
 
 function App() {
     const location = useLocation();
@@ -25,7 +30,7 @@ function App() {
     async function handleLogin(credentials) {
         const userInfo = await loginApi(credentials);
         login(userInfo);
-        navigate('/home');
+        navigate('/survey');
     }
 
     const isAuthPage = location.pathname === '/login' || location.pathname === '/signup' || location.pathname === '/resetpassword' || location.pathname === '/reset-password' || location.pathname === '/chat' || location.pathname === '/survey' ;
@@ -44,6 +49,10 @@ function App() {
                     <Route path="/reset-password" element={<Navigate to="/resetpassword" replace />} />
                     <Route path="/post" element={<Post />} />
                     <Route path="/post/:id" element={<Post />} />
+                    <Route path="/admin/post-reports" element={<PostReportsLayout />}>
+                        <Route index element={<PostReportList />} />
+                        <Route path=":reportId" element={<PostReportDetail />} />
+                    </Route>
                     <Route path="/profile" element={<Profile />} />
                     <Route path="/adopt" element={<AdoptList />} />
                     <Route path="/adopt/:id" element={<AdoptDetail />} />
@@ -51,6 +60,9 @@ function App() {
                     <Route path="/chat" element={<Chat />} />
                     <Route path="/survey" element={<Survey />} />
                     <Route path="/match" element={<Match />} />
+                    <Route path="/admin/animalHide" element={<AnimalHideLayout />}>
+                        <Route index element={<AnimalHideList />} />
+                    </Route>
                 </Routes>
             </main>
 

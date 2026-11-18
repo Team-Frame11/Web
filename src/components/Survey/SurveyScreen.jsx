@@ -22,6 +22,9 @@ const SurveyScreen = ({ onComplete }) => {
     const [submitting, setSubmitting] = useState(false);
 
     const currentQuestion = surveyData[currentStep - 1];
+    const answeredCount = surveyData.filter(
+        (q) => answers[q.id] !== undefined && answers[q.id] !== null
+    ).length;
 
     const handleAnswerChange = (val) => {
         setAnswers((prev) => ({
@@ -96,17 +99,22 @@ const SurveyScreen = ({ onComplete }) => {
     return (
         <div className="w-full h-full flex flex-col items-center">
             <div className="flex items-center gap-3 pt-5 pb-12">
-                {Array.from({ length: totalSteps }).map((_, index) => (
-                    <div
-                        key={index}
-                        onClick={() => setCurrentStep(index + 1)}
-                        className={`w-9 h-1.5 rounded-xs transition-all duration-200 cursor-pointer ${
-                            index < currentStep
-                                ? "bg-linear-to-r from-[#FFCA77] to-[#FF8D1B]"
-                                : "bg-CDCDCD"
-                        }`}
-                    />
-                ))}
+                {Array.from({ length: totalSteps }).map((_, index) => {
+                    const isFilled = index < answeredCount;
+                    return (
+                        <div
+                            key={index}
+                            onClick={() => setCurrentStep(index + 1)}
+                            className="relative w-9 h-1.5 rounded-xs bg-CDCDCD overflow-hidden cursor-pointer"
+                        >
+                            <div
+                                className={`h-full bg-linear-to-r from-[#FFCA77] to-[#FF8D1B] transition-[width] duration-300 ease-out ${
+                                    isFilled ? "w-full" : "w-0"
+                                }`}
+                            />
+                        </div>
+                    );
+                })}
                 <span className="text-[#A0A0A0] text-sm font-normal ml-1">
                     {currentStep}/{totalSteps}
                 </span>

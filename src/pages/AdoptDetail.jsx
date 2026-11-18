@@ -1,21 +1,19 @@
-
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import ShelterModal from "../components/ShelterModal/ShelterModal";
 import ImageCarousel from "../components/ImageCarousel/ImageCarousel";
 import SafeImage from "../components/SafeImage/SafeImage";
+import AdoptionLocationMap from "../components/AdoptionLocationMap.jsx";
 import useFetch from "../hooks/useFetch";
 import { fetchPet } from "../api/petApi";
 import { petSummary } from "../utils/formatPet";
 import defaultLogo from "../assets/shelter-default.png";
 
-const AdoptDetail = () => {
-    const { id } = useParams();
+const AdoptDetailContent = ({ id }) => {
     const navigate = useNavigate();
     const { data: pet, loading, error } = useFetch(() => fetchPet(id), [id]);
     const [shelterOpen, setShelterOpen] = useState(false);
-
-    useEffect(() => setShelterOpen(false), [id]);
+    const [revealed, setRevealed] = useState(false);
 
     const goBack = () => {
         if (window.history.state && window.history.state.idx > 0) {
@@ -75,12 +73,29 @@ const AdoptDetail = () => {
     return (
         <>
             {backButton}
-            <div className="mx-auto flex max-w-[1100px] flex-col items-center justify-center gap-16 px-6 pt-8 pb-40 lg:flex-row lg:pt-[80px]">
-                <ImageCarousel
-                    images={pet.images}
-                    alt={pet.name}
-                    frameClassName="h-[494px] w-[400px] max-w-full rounded-lg"
-                />
+            <div className="mx-auto flex max-w-[1100px] flex-col items-center justify-center gap-16 px-6 pt-8 pb-10 lg:flex-row lg:pt-[80px]">
+                <div className="relative">
+                    <ImageCarousel
+                        images={pet.images}
+                        alt={pet.breed || pet.name}
+                        blurred={pet.hide && !revealed}
+                        frameClassName="h-[494px] w-[400px] max-w-full rounded-lg"
+                    />
+                    {pet.hide && !revealed && (
+                        <button
+                            type="button"
+                            onClick={() => setRevealed(true)}
+                            aria-label="모자이크 해제"
+                            title="모자이크 해제"
+                            className="absolute top-3 right-3 z-10 grid h-11 w-11 cursor-pointer place-items-center rounded-full bg-white/90 text-gray-700 shadow-md hover:bg-white"
+                        >
+                            <svg aria-hidden="true" viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                <rect x="5" y="11" width="14" height="10" rx="2" />
+                                <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+                            </svg>
+                        </button>
+                    )}
+                </div>
 
                 <section>
                     {pet.shelter ? (
@@ -97,7 +112,7 @@ const AdoptDetail = () => {
                         </div>
                     )}
 
-                    <h1 className="mt-5 mb-1.5 text-4xl font-bold">{pet.name}</h1>
+                    <h1 className="mt-5 mb-1.5 text-4xl font-bold">{pet.breed || pet.name}</h1>
                     <p className="mb-5 text-xs">{petSummary(pet)}</p>
 
                     <dl className="grid gap-2">
@@ -117,8 +132,16 @@ const AdoptDetail = () => {
                     />
                 )}
             </div>
+            <AdoptionLocationMap
+                center={pet.center}
+                address={pet.shelter?.address}
+                jurisdiction={pet.jurisdiction}
+            />
         </>
     );
 };
 
-export default AdoptDetail;
+export default function AdoptDetail() {
+    const { id } = useParams();
+    return <AdoptDetailContent key={id} id={id} />;
+}
