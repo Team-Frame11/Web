@@ -28,12 +28,15 @@ const CompleteSurvey = ({
     }, [controlledStatus, surveyData]);
 
     const isSuccess = status === "success";
+    const assessmentId = surveyData?.assessment_id || surveyData?.assessmentId;
 
     return (
         <div className="relative w-full animate-welcome-blur">
             {isSuccess ? (
                 <CompleteSuccess
                     userName={userName}
+                    assessmentId={assessmentId}
+                    surveyData={surveyData}
                     onNavigateMatch={onNavigateMatch || onNavigateMain}
                 />
             ) : (
