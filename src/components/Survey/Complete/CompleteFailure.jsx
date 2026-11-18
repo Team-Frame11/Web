@@ -1,4 +1,3 @@
-import React from "react";
 import { useNavigate } from "react-router-dom";
 import arrowIcon from "../../../assets/ui/arrow.svg";
 
@@ -9,7 +8,7 @@ const CompleteFailure = ({ userName = "OO", onNavigateMain }) => {
         if (onNavigateMain) {
             onNavigateMain();
         } else {
-            navigate("/");
+            navigate("/home");
         }
     };
 
