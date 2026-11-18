@@ -32,7 +32,7 @@ export default function InfoShelterCarousel({ reduceMotion }) {
     const positions = count > 2 ? [-1, 0, 1] : count === 2 ? [0, 1] : [0];
 
     return (
-        <div ref={carouselRef} role="region" aria-label="보호소 둘러보기" className="info-reveal info-reveal-right mx-auto w-full max-w-lg min-w-0" onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)} onFocus={() => setFocused(true)} onBlur={(event) => {
+        <div ref={carouselRef} role="region" aria-label="보호소 둘러보기" className="info-reveal info-reveal-up info-delay-2 mx-auto w-full max-w-lg min-w-0" onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)} onFocus={() => setFocused(true)} onBlur={(event) => {
             if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false);
         }}>
             {loading && <p className="px-4 py-10 text-center text-gray-600">보호소를 불러오는 중이에요.</p>}
