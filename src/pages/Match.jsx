@@ -2,6 +2,7 @@ import { Link, useLocation } from "react-router-dom";
 import SafeImage from "../components/SafeImage/SafeImage.jsx";
 import useFetch from "../hooks/useFetch.js";
 import MatchApi from "../api/matchApi.js";
+import Dog from "../assets/ui/dog.svg"
 import { getSavedInterviewResult } from "../api/aiApi.js";
 import { petSummary } from "../utils/formatPet.js";
 import { useAuth } from "../auth/AuthContext.jsx";
@@ -66,7 +67,7 @@ const Match = () => {
             : "최종 판정: 부적격. 설문과 면접을 종합한 결과, 현재 생활 패턴과 돌봄 준비도가 다소 부족하여 반려동물 입양에 신중한 준비가 필요합니다.");
 
     return (
-        <div className="mx-auto max-w-[680px] px-6 py-12">
+        <div className="mx-auto max-w-170 px-6 py-12">
             <header className="mb-8 text-center">
                 <h1 className="text-[32px] font-bold text-[#FF8D1B]">결과</h1>
                 <p className="mt-2 text-sm text-gray-500">나와 가장 잘 맞는 반려동물 찾기</p>
@@ -81,13 +82,7 @@ const Match = () => {
 
                 <div className="mx-auto mt-6 flex w-full max-w-[320px] flex-col items-center justify-center rounded-[20px] border border-[#FFE7D1] bg-white px-8 py-6 shadow-xs">
                     <div className="flex h-14 w-14 items-center justify-center rounded-full border border-[#FFA54A]/30 bg-[#FFF5EA]">
-                        <svg className="h-7 w-7 fill-[#FF8D1B]" viewBox="0 0 24 24" aria-hidden="true">
-                            <circle cx="5.5" cy="8.5" r="2" />
-                            <circle cx="10" cy="5.5" r="2.2" />
-                            <circle cx="14.5" cy="5.5" r="2.2" />
-                            <circle cx="19" cy="8.5" r="2" />
-                            <path d="M7 14.5c0-1.8 1.8-3.5 5-3.5s5 1.7 5 3.5c0 2.2-2 4.5-5 4.5s-5-2.3-5-4.5z" />
-                        </svg>
+                        <img src={Dog} alt="" className={"w-10 [#FF8D1B]"}/>
                     </div>
                     <span className="mt-3 text-xs font-medium text-[#8C5E35]">추천 견종</span>
                     <span className="mt-1 text-2xl font-bold text-[#FF8D1B]">
@@ -107,7 +102,7 @@ const Match = () => {
             </section>
 
             {isEligible && (
-                <section className="mt-8 rounded-[24px] border border-gray-200 bg-white px-6 py-8 shadow-xs sm:px-10 sm:py-10">
+                <section className="mt-8 rounded-3xl border border-gray-200 bg-white px-6 py-8 shadow-xs sm:px-10 sm:py-10">
                     <h2 className="text-center text-xl font-bold text-[#5C320A]">
                         이 아이는 어떠세요?
                     </h2>
@@ -118,12 +113,12 @@ const Match = () => {
                         <div className="mt-6 flex flex-col items-center">
                             <Link
                                 to={`/adopt/${pet.id}`}
-                                className="block w-[340px] max-w-full text-inherit no-underline"
+                                className="block w-85 max-w-full text-inherit no-underline"
                             >
                                 <SafeImage
                                     src={pet.thumbnail}
                                     alt={pet.name}
-                                    className="aspect-square w-full rounded-[16px] border border-gray-300 object-cover"
+                                    className="aspect-square w-full rounded-2xl border border-gray-300 object-cover"
                                 />
                                 <p className="mt-3.5 mb-1 text-base">
                                     <b>{pet.name}</b>

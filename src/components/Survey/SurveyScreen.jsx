@@ -56,16 +56,21 @@ const SurveyScreen = ({ onComplete }) => {
         setSubmitting(true);
         try {
             const data = await createAssessment(targetAnswers);
+            const receivedAssessmentId = data?.assessment_id || data?.assessmentId;
 
             if (data?.session_id) {
                 sessionStorage.setItem("assessment_session_id", data.session_id);
             }
-            if (data?.assessment_id) {
-                sessionStorage.setItem("assessment_id", data.assessment_id);
+            if (receivedAssessmentId) {
+                sessionStorage.setItem("assessment_id", receivedAssessmentId);
             }
 
             if (onComplete) {
-                onComplete(data);
+                onComplete({
+                    ...data,
+                    assessment_id: receivedAssessmentId,
+                    assessmentId: receivedAssessmentId,
+                });
             } else {
                 setPopupText(
                     `설문 평가가 성공적으로 완료되었습니다!\n(${data?.total ? "적합" : "재검토"})`
@@ -136,16 +141,16 @@ const SurveyScreen = ({ onComplete }) => {
                     }
                     color="#FF8D1B"
                     arrowDirection="right"
-                    currentStep={currentStep}
-                    setCurrentStep={setCurrentStep}
-                    totalSteps={totalSteps}
-                    answers={answers}
-                    currentQuestion={currentQuestion}
-                    setPopupText={setPopupText}
-                    setShowPopup={setShowPopup}
-                    onComplete={handleComplete}
                     disabled={submitting}
+                    onClick={() => {
+                        if (currentStep === totalSteps) {
+                            handleComplete();
+                        } else {
+                            setCurrentStep((prev) => prev + 1);
+                        }
+                    }}
                 />
+
             </div>
 
             {showPopup && (
