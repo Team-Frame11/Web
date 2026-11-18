@@ -30,7 +30,7 @@ const CompleteSurvey = ({
     const isSuccess = status === "success";
 
     return (
-        <div className="relative w-full">
+        <div className="relative w-full animate-welcome-blur">
             {isSuccess ? (
                 <CompleteSuccess
                     userName={userName}
