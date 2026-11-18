@@ -61,11 +61,7 @@ const Match = () => {
 
     const totalVerdict =
         interviewResult?.total_verdict ||
-        interviewResult?.verdict ||
-        (isEligible
-            ? "최종 판정: 적격. 설문과 면접을 종합하면 돌봄 계획이 구체적이고 책임감이 높아 입양 적합으로 판단됩니다."
-            : "최종 판정: 부적격. 설문과 면접을 종합한 결과, 현재 생활 패턴과 돌봄 준비도가 다소 부족하여 반려동물 입양에 신중한 준비가 필요합니다.");
-
+        interviewResult?.verdict || "";
     return (
         <div className="mx-auto max-w-170 px-6 py-12">
             <header className="mb-8 text-center">

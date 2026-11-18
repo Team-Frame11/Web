@@ -53,7 +53,6 @@ const Button = ({
             if (currentStep < totalSteps) {
                 setCurrentStep((prev) => prev + 1);
             } else {
-                // 마지막 단계에서는 Survey 컴포넌트의 onComplete를 호출하여 API 연동 처리
                 if (onComplete) {
                     onComplete(answers);
                 }

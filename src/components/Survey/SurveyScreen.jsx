@@ -7,7 +7,14 @@ import { createAssessment } from "../../api/assessmentApi.js";
 
 const SurveyScreen = ({ onComplete }) => {
     const [currentStep, setCurrentStep] = useState(1);
+    const [prevStep, setPrevStep] = useState(1);
+    const [slideDirection, setSlideDirection] = useState(null);
     const totalSteps = surveyData.length;
+
+    if (currentStep !== prevStep) {
+        setSlideDirection(currentStep > prevStep ? "next" : "prev");
+        setPrevStep(currentStep);
+    }
 
     const [answers, setAnswers] = useState({});
     const [showPopup, setShowPopup] = useState(false);
@@ -15,6 +22,14 @@ const SurveyScreen = ({ onComplete }) => {
     const [submitting, setSubmitting] = useState(false);
 
     const currentQuestion = surveyData[currentStep - 1];
+    const isCurrentAnswered =
+        Boolean(currentQuestion) &&
+        answers[currentQuestion.id] !== undefined &&
+        answers[currentQuestion.id] !== null;
+    const answeredCount = surveyData.filter(
+        (q) => answers[q.id] !== undefined && answers[q.id] !== null
+    ).length;
+    const isAllAnswered = answeredCount === totalSteps;
 
     const handleAnswerChange = (val) => {
         setAnswers((prev) => ({
@@ -94,33 +109,50 @@ const SurveyScreen = ({ onComplete }) => {
     return (
         <div className="w-full h-full flex flex-col items-center">
             <div className="flex items-center gap-3 pt-5 pb-12">
-                {Array.from({ length: totalSteps }).map((_, index) => (
-                    <div
-                        key={index}
-                        onClick={() => setCurrentStep(index + 1)}
-                        className={`w-9 h-1.5 rounded-xs transition-all duration-200 cursor-pointer ${
-                            index < currentStep
-                                ? "bg-linear-to-r from-[#FFCA77] to-[#FF8D1B]"
-                                : "bg-CDCDCD"
-                        }`}
-                    />
-                ))}
+                {Array.from({ length: totalSteps }).map((_, index) => {
+                    const isFilled = index < answeredCount;
+                    return (
+                        <div
+                            key={index}
+                            onClick={() => setCurrentStep(index + 1)}
+                            className="relative w-9 h-1.5 rounded-xs bg-CDCDCD overflow-hidden cursor-pointer"
+                        >
+                            <div
+                                className={`h-full bg-linear-to-r from-[#FFCA77] to-[#FF8D1B] transition-[width] duration-300 ease-out ${
+                                    isFilled ? "w-full" : "w-0"
+                                }`}
+                            />
+                        </div>
+                    );
+                })}
                 <span className="text-[#A0A0A0] text-sm font-normal ml-1">
-                    {currentStep}/{totalSteps}
+                    {answeredCount}/{totalSteps}
                 </span>
             </div>
 
             {currentQuestion && (
-                <Questions
-                    key={currentQuestion.id}
-                    question={"Q" + currentQuestion.id + ". " + currentQuestion.question}
-                    options={currentQuestion.options}
-                    selected={answers[currentQuestion.id]}
-                    onChange={handleAnswerChange}
-                    currentStep={currentStep}
-                    setCurrentStep={setCurrentStep}
-                    totalSteps={totalSteps}
-                />
+                <div className="w-full overflow-hidden flex justify-center">
+                    <div
+                        key={currentQuestion.id}
+                        className={
+                            slideDirection === "next"
+                                ? "animate-slide-next"
+                                : slideDirection === "prev"
+                                    ? "animate-slide-prev"
+                                    : ""
+                        }
+                    >
+                        <Questions
+                            question={"Q" + currentQuestion.id + ". " + currentQuestion.question}
+                            options={currentQuestion.options}
+                            selected={answers[currentQuestion.id]}
+                            onChange={handleAnswerChange}
+                            currentStep={currentStep}
+                            setCurrentStep={setCurrentStep}
+                            totalSteps={totalSteps}
+                        />
+                    </div>
+                </div>
             )}
 
             <div className="w-120 flex justify-between items-center mt-10">
@@ -132,26 +164,30 @@ const SurveyScreen = ({ onComplete }) => {
                     disabled={currentStep <= 1 || submitting}
                 />
                 <Button
-                    text={
-                        submitting
-                            ? "제출 중…"
-                            : currentStep === totalSteps
-                                ? "완료하기"
-                                : "다음으로"
-                    }
-                    color="#FF8D1B"
+                    text="다음으로"
+                    color={currentStep >= totalSteps || !isCurrentAnswered ? "#CDCDCD" : "#FF8D1B"}
                     arrowDirection="right"
-                    disabled={submitting}
-                    onClick={() => {
-                        if (currentStep === totalSteps) {
-                            handleComplete();
-                        } else {
-                            setCurrentStep((prev) => prev + 1);
-                        }
-                    }}
+                    currentStep={currentStep}
+                    setCurrentStep={setCurrentStep}
+                    totalSteps={totalSteps}
+                    answers={answers}
+                    currentQuestion={currentQuestion}
+                    setPopupText={setPopupText}
+                    setShowPopup={setShowPopup}
+                    disabled={currentStep >= totalSteps || !isCurrentAnswered || submitting}
                 />
-
             </div>
+
+            {isAllAnswered && (
+                <button
+                    type="button"
+                    onClick={() => handleComplete(answers)}
+                    disabled={submitting}
+                    className="animate-scale-in mt-5 w-full max-w-120 h-15 bg-[#FF8D1B] hover:bg-[#FF9F13] text-white rounded-[10px] cursor-pointer disabled:opacity-60 transition-colors"
+                >
+                    {submitting ? "제출 중…" : "제출하기"}
+                </button>
+            )}
 
             {showPopup && (
                 <Popup

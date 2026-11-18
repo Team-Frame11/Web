@@ -2,7 +2,7 @@ import { useState, useRef, useEffect, memo, useCallback } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
 import Arrow from "../assets/ui/arrow.svg"
 import Logo from '../assets/ui/Logo.svg'
-import Message from '../components/Message.jsx'
+import Message from '../components/Message/Message.jsx'
 import aiApi from '../api/aiApi.js'
 import { useAuth } from '../auth/AuthContext.jsx'
 
