@@ -14,7 +14,7 @@ export const OptionItem = ({
             className={`w-120 h-16.25 rounded-[10px] border-2 flex items-center justify-between px-6 cursor-pointer select-none transition-all duration-150 ${
                 selected
                     ? "bg-[#FFDDC3] border-[#FF8D1B]"   
-                    : "bg-F4F4F4 border-white "
+                    : "bg-F4F4F4 border-[#DDDDDD] "
             } ${disabled ? "opacity-50 cursor-not-allowed" : ""} ${className}`}
         >
             <span className="text-black text-xl font-normal leading-none">
@@ -35,8 +35,8 @@ const Option = ({
     text,
     onClick,
     disabled = false,
-    className = "",
-    gap = "gap-[30px]",
+    className = "h-96.25 justify-center",
+    gap = "gap-[15px]",
 }) => {
 
     if (!options) {

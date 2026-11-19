@@ -224,12 +224,10 @@ const SurveyGuide = ({ onStart,onNavigateMain }) => {
         if (!container) return;
 
         if (isSnappingRef.current) {
-            event.preventDefault();
             return;
         }
 
         if (event.deltaY > 0 && activeSection === 0) {
-            event.preventDefault();
             scrollToSection(1);
         } else if (event.deltaY < 0 && activeSection === 1) {
             const secondTop = secondSectionRef.current?.offsetTop ?? 0;
