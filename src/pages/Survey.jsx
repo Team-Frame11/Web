@@ -15,10 +15,10 @@ const Survey = () => {
     return (
         <div>
             {pageStep === "start" && (
-                <WelcomeSurvey onStart={() => setPageStep("guide")} />
+                <WelcomeSurvey onStart={() => setPageStep("guide")} onNavigateMain={() => navigate("/home")} />
             )}
             {pageStep === "guide" && (
-                <SurveyGuide onStart={() => setPageStep("survey")} />
+                <SurveyGuide onStart={() => setPageStep("survey")} onNavigateMain={() => navigate("/home")}/>
             )}
             {pageStep === "survey" && (
                 <SurveyScreen

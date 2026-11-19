@@ -171,7 +171,7 @@ const SurveyMouseDemo = () => {
     );
 };
 
-const SurveyGuide = ({ onStart }) => {
+const SurveyGuide = ({ onStart,onNavigateMain }) => {
     const containerRef = useRef(null);
     const firstSectionRef = useRef(null);
     const secondSectionRef = useRef(null);
@@ -343,6 +343,7 @@ const SurveyGuide = ({ onStart }) => {
                     >
                         설문 시작하기
                     </button>
+                    <span onClick={onNavigateMain} className={"text-[#909090] hover:cursor-pointer hover:underline hover:text-[#FF8D1B] active:text-[#FF9F13] mt-3 duration-400"}>다음에 하기</span>
                 </div>
             </section>
         </div>
