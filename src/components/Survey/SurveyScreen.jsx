@@ -131,7 +131,7 @@ const SurveyScreen = ({ onComplete }) => {
             </div>
 
             {currentQuestion && (
-                <div className="w-full overflow-hidden flex justify-center ">
+                <div className="w-full overflow-hidden flex justify-center">
                     <div
                         key={currentQuestion.id}
                         className={
