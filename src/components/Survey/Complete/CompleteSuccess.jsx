@@ -2,15 +2,34 @@ import React from "react";
 import { useNavigate } from "react-router-dom";
 import arrowIcon from "../../../assets/ui/arrow.svg";
 
-const CompleteSuccess = ({ userName = "OO", onNavigateMain }) => {
+const CompleteSuccess = ({ userName = "OO",
+                             assessmentId,
+                             surveyData,
+                             onNavigateMatch,
+                             onNavigateMain
+}) => {
     const navigate = useNavigate();
 
     const handleNavigate = () => {
-        if (onNavigateMain) {
-            onNavigateMain();
+        if (onNavigateMatch) {
+            onNavigateMatch();
         } else {
-            navigate("/");
+            navigate("/chat");
         }
+
+        const targetAssessmentId =
+            assessmentId ||
+            surveyData?.assessment_id ||
+            surveyData?.assessmentId ||
+            sessionStorage.getItem("assessment_id");
+
+        navigate("/chat", {
+            state: {
+                assessment_id: targetAssessmentId,
+                assessmentId: targetAssessmentId,
+                surveyData,
+            },
+        });
     };
 
     return (
@@ -24,8 +43,12 @@ const CompleteSuccess = ({ userName = "OO", onNavigateMain }) => {
                     이제 한 단계 남았어요
                 </h1>
 
+                <p className="text-base sm:text-[18px] md:text-[19px] text-[#6B7280] font-normal mt-3 sm:mt-4">
+                    이제 AI와의 대화를 통해 심층 검사를 진행해보세요.
+                </p>
+
                 <div
-                    className="my-12 sm:my-16 text-[100px] sm:text-[120px] md:text-[130px] leading-none select-none drop-shadow-xs transition-transform duration-200 hover:scale-105"
+                    className="my-10 sm:my-12 text-[100px] sm:text-[120px] md:text-[130px] leading-none select-none drop-shadow-xs transition-transform duration-200 hover:scale-105"
                     style={{ fontFamily: "'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif" }}
                     aria-label="폭죽 이모지"
                     role="img"

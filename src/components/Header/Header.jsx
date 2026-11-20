@@ -1,6 +1,6 @@
-
 import { useEffect, useLayoutEffect, useRef, useState, useCallback } from "react";
 import { NavLink, useLocation } from "react-router-dom";
+import PbiLoginDialog from "../PbiLoginDialog";
 import logoImg from "../../assets/logo_width.png";
 import profileImg from "../../assets/profile.png";
 import menuIcon from "../../assets/ui/icon_menu.png";
@@ -18,11 +18,12 @@ const NAV_ITEMS = [
 
 const Header = () => {
     const location = useLocation();
-    const { user, isLoggedIn, logout } = useAuth();
+    const { user, isLoggedIn, isAuthLoading, logout } = useAuth();
 
     const userName = user?.name ?? user?.nickname ?? "";
     const profileSrc = user?.profileImage ?? user?.profileImageUrl ?? profileImg;
 
+    const loginDialogRef = useRef(null);
     const navRef = useRef(null);
     const itemRefs = useRef([]);
     const underlineRef = useRef(null);
@@ -75,6 +76,13 @@ const Header = () => {
         };
     }, [updateUnderline]);
 
+    const handleNavClick = (event, item) => {
+        if (item.path === "/survey" && !isLoggedIn) {
+            event.preventDefault();
+            if (!isAuthLoading) loginDialogRef.current?.showModal();
+        }
+    };
+
     return (
         <header className="w-full bg-white border-b border-[#f0f0f0] sticky top-0 z-50">
             <div className="w-full h-16 px-6 md:px-10 box-border flex items-center justify-between">
@@ -91,25 +99,40 @@ const Header = () => {
                         className="relative flex items-center h-full gap-10"
                         ref={navRef}
                     >
-                        {NAV_ITEMS.map((item, index) => (
-                            <NavLink
-                                key={item.path}
-                                to={item.path}
-                                ref={el => {
-                                    itemRefs.current[index] = el;
-                                }}
-                                className={({ isActive }) =>
-                                    `flex items-center h-full text-[15px] font-medium no-underline transition-colors duration-200 ${
-                                        isActive || activeIndex === index
-                                            ? "text-[#1a1a1a] font-bold"
-                                            : "text-[#8b8b8b] hover:text-[#4d4d4d]"
-                                    }`
-                                }
-                                end={item.path === "/home"}
-                            >
-                                {item.label}
-                            </NavLink>
-                        ))}
+                        {NAV_ITEMS.map((item, index) =>
+                            item.path === "/survey" && !isLoggedIn ? (
+                                <button
+                                    key={item.path}
+                                    type="button"
+                                    onClick={(event) => handleNavClick(event, item)}
+                                    ref={el => {
+                                        itemRefs.current[index] = el;
+                                    }}
+                                    className="flex items-center h-full text-[15px] font-medium text-[#8b8b8b] cursor-pointer hover:text-[#4d4d4d] bg-transparent border-0 p-0 transition-colors duration-200"
+                                >
+                                    {item.label}
+                                </button>
+                            ) : (
+                                <NavLink
+                                    key={item.path}
+                                    to={item.path}
+                                    onClick={(event) => handleNavClick(event, item)}
+                                    ref={el => {
+                                        itemRefs.current[index] = el;
+                                    }}
+                                    className={({ isActive }) =>
+                                        `flex items-center h-full text-[15px] font-medium no-underline transition-colors duration-200 ${
+                                            isActive || activeIndex === index
+                                                ? "text-[#1a1a1a] font-bold"
+                                                : "text-[#8b8b8b] hover:text-[#4d4d4d]"
+                                        }`
+                                    }
+                                    end={item.path === "/home"}
+                                >
+                                    {item.label}
+                                </NavLink>
+                            )
+                        )}
 
                         <span
                             ref={underlineRef}
@@ -118,7 +141,9 @@ const Header = () => {
                     </nav>
 
                     <div className="flex items-center gap-3">
-                        {isLoggedIn ? (
+                        {isAuthLoading ? (
+                            <div className="h-9.5 w-48" aria-hidden="true" />
+                        ) : isLoggedIn ? (
                             <div className="flex items-center gap-3">
                                 <span className="text-[15px] font-semibold text-[#1a1a1a]">
                                     {userName}
@@ -192,25 +217,37 @@ const Header = () => {
                     )}
 
                     <nav className="flex flex-col gap-4">
-                        {NAV_ITEMS.map((item, index) => (
-                            <NavLink
-                                key={item.path}
-                                to={item.path}
-                                className={({ isActive }) =>
-                                    `text-[16px] font-medium no-underline py-1 transition-colors ${
-                                        isActive || activeIndex === index
-                                            ? "text-[#ff8d1b] font-bold"
-                                            : "text-[#4d4d4d] hover:text-[#1a1a1a]"
-                                    }`
-                                }
-                                end={item.path === "/home"}
-                            >
-                                {item.label}
-                            </NavLink>
-                        ))}
+                        {NAV_ITEMS.map((item, index) =>
+                            item.path === "/survey" && !isLoggedIn ? (
+                                <button
+                                    key={item.path}
+                                    type="button"
+                                    onClick={(event) => handleNavClick(event, item)}
+                                    className="text-[16px] font-medium py-1 text-left text-[#8b8b8b] cursor-pointer hover:text-[#4d4d4d] bg-transparent border-0 transition-colors"
+                                >
+                                    {item.label}
+                                </button>
+                            ) : (
+                                <NavLink
+                                    key={item.path}
+                                    to={item.path}
+                                    onClick={(event) => handleNavClick(event, item)}
+                                    className={({ isActive }) =>
+                                        `text-[16px] font-medium no-underline py-1 transition-colors ${
+                                            isActive || activeIndex === index
+                                                ? "text-[#ff8d1b] font-bold"
+                                                : "text-[#4d4d4d] hover:text-[#1a1a1a]"
+                                        }`
+                                    }
+                                    end={item.path === "/home"}
+                                >
+                                    {item.label}
+                                </NavLink>
+                            )
+                        )}
                     </nav>
 
-                    {isLoggedIn ? (
+                    {isAuthLoading ? null : isLoggedIn ? (
                         <MobileProfileItems
                             isAdmin={user?.role === "ADMIN"}
                             onClose={() => setMenuLocation(null)}
@@ -235,6 +272,7 @@ const Header = () => {
                     )}
                 </div>
             )}
+            <PbiLoginDialog dialogRef={loginDialogRef} />
         </header>
     );
 };

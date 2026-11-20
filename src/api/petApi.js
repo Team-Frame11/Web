@@ -1,7 +1,7 @@
 import client from "./client";
 import { shelters } from "../mocks/shelters";
 
-const TYPE_MAP = { all: undefined, dog: "개", cat: "고양이", etc: "기타축종" };
+const TYPE_MAP = { all: undefined, dog: "개", cat: "고양이", etc: "기타" };
 
 const STATUS_MESSAGES = {
     400: "요청 값을 확인해 주세요.",
@@ -42,11 +42,12 @@ const toSummary = (a) => ({
     noticeNumber: a.noticeNumber,
     foundPlace: a.location,
     state: a.state,
+    hide: a.hide === true,
 });
 
 const findShelter = (center) => {
     const s = shelters.find((x) => norm(x.name) === norm(center));
-    return s ? { id: s.id, name: s.name, logo: s.logo } : null;
+    return s ? { id: s.id, name: s.name, logo: s.logo, address: s.address } : null;
 };
 
 const toDetail = (a) => ({

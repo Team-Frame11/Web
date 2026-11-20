@@ -29,7 +29,7 @@ export function useAuth() {
 
 async function loadFullUser() {
   const me = await getMe();
-  let profile = null;
+  let profile;
   try {
     profile = await getProfile();
   } catch {

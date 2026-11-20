@@ -1,4 +1,6 @@
+import { useLayoutEffect } from "react";
 import Home from './pages/Home.jsx'
+import Info from './pages/Info.jsx'
 import { Navigate ,Route, Routes, useNavigate, useLocation} from 'react-router-dom'
 import Login from './pages/Login.jsx'
 import Signup from './pages/Signup.jsx'
@@ -19,6 +21,8 @@ import Survey from "./pages/Survey.jsx";
 
 import { login as loginApi, signup as signupApi } from './api/authApi'
 import { useAuth } from './auth/AuthContext'
+import AnimalHideLayout from "./pages/admin/AnimalHideLayout.jsx";
+import AnimalHideList from "./pages/admin/AnimalHideList.jsx";
 
 function App() {
     const location = useLocation();
@@ -28,18 +32,31 @@ function App() {
     async function handleLogin(credentials) {
         const userInfo = await loginApi(credentials);
         login(userInfo);
-        navigate('/home');
+        navigate('/survey');
     }
 
     const isAuthPage = location.pathname === '/login' || location.pathname === '/signup' || location.pathname === '/resetpassword' || location.pathname === '/reset-password' || location.pathname === '/chat' || location.pathname === '/survey' ;
 
+    const pathname = location.pathname.replace(/\/+$/, '') || '/';
+    const isInfoPage = pathname === '/' || pathname === '/info';
+    const showSiteChrome = !isAuthPage && !isInfoPage;
+    const header = <Header isLoggedIn={isLoggedIn} userName={user?.name || ''} />;
+    const infoPage = <Info header={header} footer={<Footer />} />;
+
+    useLayoutEffect(() => {
+        if (isInfoPage || pathname === '/home') {
+            window.scrollTo({ top: 0, behavior: 'instant' });
+        }
+    }, [isInfoPage, pathname]);
+
     return (
         <div className="flex flex-col min-h-screen">
-            {!isAuthPage && <Header isLoggedIn={isLoggedIn} userName={user?.name || ''} />}
+            {showSiteChrome && header}
 
             <main className="flex-1">
                 <Routes>
-                    <Route path="/" element={<Navigate to="/home" replace />} />
+                    <Route path="/" element={infoPage} />
+                    <Route path="/info" element={infoPage} />
                     <Route path="/home" element={<Home />} />
                     <Route path="/login" element={<Login onLogin={handleLogin} onSignup={() => navigate('/signup')} />} />
                     <Route path="/signup" element={<Signup onSignup={signupApi} />} />
@@ -58,10 +75,13 @@ function App() {
                     <Route path="/chat" element={<Chat />} />
                     <Route path="/survey" element={<Survey />} />
                     <Route path="/match" element={<Match />} />
+                    <Route path="/admin/animalHide" element={<AnimalHideLayout />}>
+                        <Route index element={<AnimalHideList />} />
+                    </Route>
                 </Routes>
             </main>
 
-            {!isAuthPage && <Footer />}
+            {showSiteChrome && <Footer />}
         </div>
     )
 }

@@ -8,6 +8,7 @@ const CompleteSurvey = ({
     surveyData,
     userName = "OO",
     onNavigateMain,
+    onNavigateMatch,
     showDevToggle = false,
 }) => {
     const [status, setStatus] = useState(() => {
@@ -27,11 +28,17 @@ const CompleteSurvey = ({
     }, [controlledStatus, surveyData]);
 
     const isSuccess = status === "success";
+    const assessmentId = surveyData?.assessment_id || surveyData?.assessmentId;
 
     return (
-        <div className="relative w-full">
+        <div className="relative w-full animate-welcome-blur">
             {isSuccess ? (
-                <CompleteSuccess userName={userName} onNavigateMain={onNavigateMain} />
+                <CompleteSuccess
+                    userName={userName}
+                    assessmentId={assessmentId}
+                    surveyData={surveyData}
+                    onNavigateMatch={onNavigateMatch || onNavigateMain}
+                />
             ) : (
                 <CompleteFailure userName={userName} onNavigateMain={onNavigateMain} />
             )}

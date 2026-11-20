@@ -12,6 +12,7 @@ import {
   MAX_POST_IMAGE_SIZE,
 } from "../api/postApi";
 import { useAuth } from "../auth/AuthContext";
+import PostReportButton from "../components/PostReportButton.jsx";
 const FILTERS = [
   {
     key: "period",
@@ -219,11 +220,13 @@ function AnimalCard({ post, onClick }) {
 // 게시글 상세와 댓글 영역
 function PostDetail({ post: fallbackPost, postId }) {
   const navigate = useNavigate();
-  const { isLoggedIn, isAuthLoading } = useAuth();
+  const { user, isLoggedIn, isAuthLoading } = useAuth();
   const deleteDialogRef = useRef(null);
   const [deletePending, setDeletePending] = useState(false);
   const [deleteMessage, setDeleteMessage] = useState("");
   const [post, setPost] = useState(fallbackPost);
+  const isAdmin = isLoggedIn && user?.role === "ADMIN";
+  const canDelete = isAdmin && post?.canDelete !== false;
   const [comments, setComments] = useState([]);
   const [commentText, setCommentText] = useState("");
   const [commentMessage, setCommentMessage] = useState("");
@@ -298,7 +301,7 @@ function PostDetail({ post: fallbackPost, postId }) {
   // 서버가 삭제에 성공한 경우에만 상세를 닫고 목록을 다시 조회합니다.
   async function handleDelete(event) {
     event.preventDefault();
-    if (deletePending || !isLoggedIn) return;
+    if (deletePending || !canDelete) return;
     setDeletePending(true);
     setDeleteMessage("");
     try {
@@ -345,7 +348,8 @@ function PostDetail({ post: fallbackPost, postId }) {
         >
           ← 목록으로
         </button>
-        {isLoggedIn && post.canDelete !== false && (
+        {isLoggedIn && !isAdmin && <PostReportButton postId={postId} disabled={detailLoading} />}
+        {canDelete && (
           <button
             type="button"
             disabled={detailLoading || commentPending || deletePending}
@@ -455,7 +459,7 @@ function PostDetail({ post: fallbackPost, postId }) {
           )}
         </section>
       </article>
-      <dialog
+      {canDelete && <dialog
         ref={deleteDialogRef}
         aria-labelledby="delete-post-title"
         aria-describedby="delete-post-description"
@@ -480,7 +484,7 @@ function PostDetail({ post: fallbackPost, postId }) {
             >{deletePending ? "삭제 중…" : "삭제"}</button>
           </div>
         </form>
-      </dialog>
+      </dialog>}
     </section>
   );
 }
