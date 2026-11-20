@@ -32,7 +32,7 @@ const Questions = ({
     return (
             <div className="flex flex-col items-start justify-center">
                 {question && (
-                    <h1 className="text-[2rem] mb-10 text-center">
+                    <h1 className="text-[27px] mb-10 text-center">
                         {question}
                     </h1>
                 )}

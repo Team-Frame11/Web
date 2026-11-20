@@ -108,14 +108,14 @@ const SurveyScreen = ({ onComplete }) => {
 
     return (
         <div className="w-full h-full flex flex-col items-center">
-            <div className="flex items-center gap-3 pt-5 pb-12">
+            <div className="flex items-center gap-1 pt-5 pb-12">
                 {Array.from({ length: totalSteps }).map((_, index) => {
                     const isFilled = index < answeredCount;
                     return (
                         <div
                             key={index}
                             onClick={() => setCurrentStep(index + 1)}
-                            className="relative w-9 h-1.5 rounded-xs bg-CDCDCD overflow-hidden cursor-pointer"
+                            className="relative w-10 h-1 rounded-xs bg-CDCDCD overflow-hidden cursor-pointer"
                         >
                             <div
                                 className={`h-full bg-linear-to-r from-[#FFCA77] to-[#FF8D1B] transition-[width] duration-300 ease-out ${
@@ -131,7 +131,7 @@ const SurveyScreen = ({ onComplete }) => {
             </div>
 
             {currentQuestion && (
-                <div className="w-full overflow-hidden flex justify-center">
+                <div className="w-240 overflow-hidden flex justify-center font-semibold">
                     <div
                         key={currentQuestion.id}
                         className={
@@ -143,7 +143,7 @@ const SurveyScreen = ({ onComplete }) => {
                         }
                     >
                         <Questions
-                            question={"Q" + currentQuestion.id + ". " + currentQuestion.question}
+                            question={currentQuestion.question}
                             options={currentQuestion.options}
                             selected={answers[currentQuestion.id]}
                             onChange={handleAnswerChange}
@@ -155,7 +155,7 @@ const SurveyScreen = ({ onComplete }) => {
                 </div>
             )}
 
-            <div className="w-120 flex justify-between items-center mt-10">
+            <div className="w-240 flex justify-between items-center mt-10">
                 <Button
                     text="이전으로"
                     color={colorChange()}
@@ -163,6 +163,16 @@ const SurveyScreen = ({ onComplete }) => {
                     onClick={handlePrev}
                     disabled={currentStep <= 1 || submitting}
                 />
+                {isAllAnswered && (
+                    <button
+                        type="button"
+                        onClick={() => handleComplete(answers)}
+                        disabled={submitting}
+                        className="animate-scale-in w-full max-w-120 h-15 bg-[#FF8D1B] hover:bg-[#FF9F13] text-white rounded-[10px] cursor-pointer disabled:opacity-60 transition-colors"
+                    >
+                        {submitting ? "제출 중…" : "제출하기"}
+                    </button>
+                )}
                 <Button
                     text="다음으로"
                     color={currentStep >= totalSteps || !isCurrentAnswered ? "#CDCDCD" : "#FF8D1B"}
@@ -177,17 +187,6 @@ const SurveyScreen = ({ onComplete }) => {
                     disabled={currentStep >= totalSteps || !isCurrentAnswered || submitting}
                 />
             </div>
-
-            {isAllAnswered && (
-                <button
-                    type="button"
-                    onClick={() => handleComplete(answers)}
-                    disabled={submitting}
-                    className="animate-scale-in mt-5 w-full max-w-120 h-15 bg-[#FF8D1B] hover:bg-[#FF9F13] text-white rounded-[10px] cursor-pointer disabled:opacity-60 transition-colors"
-                >
-                    {submitting ? "제출 중…" : "제출하기"}
-                </button>
-            )}
 
             {showPopup && (
                 <Popup

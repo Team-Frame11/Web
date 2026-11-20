@@ -73,7 +73,7 @@ const Button = ({
             type={type}
             onClick={handleClick}
             disabled={disabled}
-            className={`w-50 h-15 ${getColorClass()} disabled:cursor-not-allowed cursor-pointer text-white rounded-[10px] transition-colors ${className}`}
+            className={`w-50 h-15 ${getColorClass()} disabled:cursor-not-allowed cursor-pointer text-white font-semibold rounded-2xl transition-colors ${className}`}
         >
             <div className="flex gap-4 justify-center items-center">
                 {hasArrow && direction === "left" && (

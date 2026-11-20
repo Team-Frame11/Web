@@ -11,7 +11,7 @@ export const OptionItem = ({
     return (
         <button
             onClick={!disabled ? onClick : undefined}
-            className={`w-240 h-20 rounded-xl border-2 flex items-center justify-start gap-4 px-6 cursor-pointer select-none transition-all duration-150 ${
+            className={`w-240 h-16 rounded-xl border-2 flex items-center justify-start gap-4 px-6 cursor-pointer select-none transition-all duration-150 ${
                 selected
                     ? "bg-[#FFDDC3] border-[#FF8D1B]"   
                     : "bg-F4F4F4 border-[#E2E8F0] "
