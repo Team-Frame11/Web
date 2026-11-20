@@ -1,8 +1,18 @@
-const getPages = (page, total) => {
-    if (total <= 5) return Array.from({ length: total }, (_, i) => i + 1);
-    if (page <= 3) return [1, 2, 3, "...", total];
-    if (page >= total - 2) return [1, "...", total - 2, total - 1, total];
-    return [1, "...", page, "...", total];
+const getPages = (page, total, siblings = 1) => {
+    if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1);
+
+    const start = Math.max(2, page - siblings);
+    const end = Math.min(total - 1, page + siblings);
+    const pages = [1];
+
+    if (start > 2) pages.push("...");
+
+    for (let i = start; i <= end; i++) pages.push(i);
+
+    if (end < total - 1) pages.push("...");
+
+    pages.push(total);
+    return pages;
 };
 
 const Pagination = ({ page, totalPages, onChange }) => (
