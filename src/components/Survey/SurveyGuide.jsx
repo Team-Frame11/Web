@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import surveyData from "../../mock/surveyData.js";
+import surveyData from "../../mocks/surveyData.js";
 
 const EXAM_NOTICES = [
     {
@@ -38,16 +38,17 @@ const DEMO_QUESTIONS = [
     },
 ];
 
-const SurveyMouseDemo = () => {
+const SurveyMouseDemo = ({ isActive }) => {
     const [phase, setPhase] = useState(0);
 
     useEffect(() => {
+        if (!isActive) return;
         const durations = [700, 700, 800, 700, 900, 1200];
         const timer = setTimeout(() => {
             setPhase((prev) => (prev + 1) % 6);
         }, durations[phase]);
         return () => clearTimeout(timer);
-    }, [phase]);
+    }, [isActive, phase]);
 
     const questionIndex = phase >= 4 ? 1 : 0;
     const currentDemo = DEMO_QUESTIONS[questionIndex];
@@ -95,20 +96,26 @@ const SurveyMouseDemo = () => {
                         return (
                             <div
                                 key={opt}
-                                className={`flex items-center justify-between rounded-lg border px-3.5 py-2 text-xs sm:text-sm transition-all duration-200 ${
+                                className={`flex items-center gap-2.5 rounded-lg border px-3.5 py-2 text-xs sm:text-sm transition-all duration-200 ${
                                     selected
                                         ? "border-[#FF8D1B] bg-[#FFF4E8] text-[#FF8D1B] font-semibold"
                                         : "border-[#E5E7EB] bg-[#FAFAFA] text-[#4B5563]"
                                 }`}
                             >
-                                <span>{opt}</span>
                                 <span
-                                    className={`h-3.5 w-3.5 rounded-full border transition-colors ${
+                                    className={`flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full border bg-white transition-colors ${
                                         selected
-                                            ? "border-[#FF8D1B] bg-[#FF8D1B]"
-                                            : "border-[#D1D5DB] bg-white"
+                                            ? "border-[#FF8D1B]"
+                                            : "border-[#D1D5DB]"
                                     }`}
-                                />
+                                >
+                                    <span
+                                        className={`h-2 w-2 rounded-full bg-[#FF8D1B] transition-transform duration-150 ${
+                                            selected ? "scale-100" : "scale-0"
+                                        }`}
+                                    />
+                                </span>
+                                <span>{opt}</span>
                             </div>
                         );
                     })}
@@ -171,7 +178,7 @@ const SurveyMouseDemo = () => {
     );
 };
 
-const SurveyGuide = ({ onStart }) => {
+const SurveyGuide = ({ onStart,onNavigateMain }) => {
     const containerRef = useRef(null);
     const firstSectionRef = useRef(null);
     const secondSectionRef = useRef(null);
@@ -224,12 +231,10 @@ const SurveyGuide = ({ onStart }) => {
         if (!container) return;
 
         if (isSnappingRef.current) {
-            event.preventDefault();
             return;
         }
 
         if (event.deltaY > 0 && activeSection === 0) {
-            event.preventDefault();
             scrollToSection(1);
         } else if (event.deltaY < 0 && activeSection === 1) {
             const secondTop = secondSectionRef.current?.offsetTop ?? 0;
@@ -332,7 +337,7 @@ const SurveyGuide = ({ onStart }) => {
                         </ul>
 
                         <div className="flex justify-center">
-                            <SurveyMouseDemo />
+                            <SurveyMouseDemo isActive={secondVisible} />
                         </div>
                     </div>
 
@@ -343,6 +348,7 @@ const SurveyGuide = ({ onStart }) => {
                     >
                         설문 시작하기
                     </button>
+                    <span onClick={onNavigateMain} className={"text-[#909090] hover:cursor-pointer hover:underline hover:text-[#FF8D1B] active:text-[#FF9F13] mt-3 duration-400"}>다음에 하기</span>
                 </div>
             </section>
         </div>

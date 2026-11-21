@@ -11,22 +11,50 @@ const Survey = () => {
     const { user } = useAuth();
     const [surveyData, setSurveyData] = useState({});
     const [pageStep, setPageStep] = useState("start");
+    const [isTransitioningToSurvey, setIsTransitioningToSurvey] = useState(false);
+
+    const handleStartSurvey = () => {
+        if (isTransitioningToSurvey) return;
+        setIsTransitioningToSurvey(true);
+        setPageStep("survey");
+    };
 
     return (
-        <div>
+        <div className="relative w-full min-h-screen overflow-x-hidden">
             {pageStep === "start" && (
-                <WelcomeSurvey onStart={() => setPageStep("guide")} />
+                <WelcomeSurvey onStart={() => setPageStep("guide")} onNavigateMain={() => navigate("/home")} />
             )}
-            {pageStep === "guide" && (
-                <SurveyGuide onStart={() => setPageStep("survey")} />
+            {(pageStep === "guide" || isTransitioningToSurvey) && (
+                <div
+                    className={
+                        isTransitioningToSurvey
+                            ? "fixed inset-0 z-10 pointer-events-none animate-page-out-left"
+                            : "w-full"
+                    }
+                >
+                    <SurveyGuide onStart={handleStartSurvey} onNavigateMain={() => navigate("/home")}/>
+                </div>
             )}
             {pageStep === "survey" && (
-                <SurveyScreen
-                    onComplete={(data) => {
-                        setSurveyData(data);
-                        setPageStep("complete");
+                <div
+                    className={
+                        isTransitioningToSurvey
+                            ? "relative z-20 min-h-screen w-full bg-white animate-page-in-right"
+                            : "w-full"
+                    }
+                    onAnimationEnd={(e) => {
+                        if (e.target === e.currentTarget && isTransitioningToSurvey) {
+                            setIsTransitioningToSurvey(false);
+                        }
                     }}
-                />
+                >
+                    <SurveyScreen
+                        onComplete={(data) => {
+                            setSurveyData(data);
+                            setPageStep("complete");
+                        }}
+                    />
+                </div>
             )}
 
             {pageStep === "complete" && (

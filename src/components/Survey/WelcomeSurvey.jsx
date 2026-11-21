@@ -1,6 +1,6 @@
 import React from "react";
 
-const WelcomeSurvey = ({ onStart }) => {
+const WelcomeSurvey = ({ onStart, onNavigateMain }) => {
     return (
         <div className="min-h-screen w-full flex flex-col items-center justify-center select-none px-4 bg-[radial-gradient(ellipse_120%_100%_at_80%_85%,#FEE0C8_0%,#FFF8F2_40%,#FFFFFF_80%)] animate-welcome-blur">
             <div className="flex flex-col items-center text-center max-w-xl">
@@ -28,6 +28,7 @@ const WelcomeSurvey = ({ onStart }) => {
                 >
                     PBI검사하러가기
                 </button>
+                <span onClick={onNavigateMain} className={"text-[#909090] hover:cursor-pointer hover:underline hover:text-[#FF8D1B] active:text-[#FF9F13] mt-3 duration-400"}>다음에 하기</span>
             </div>
         </div>
     );

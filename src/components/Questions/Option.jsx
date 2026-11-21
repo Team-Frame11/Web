@@ -11,19 +11,27 @@ export const OptionItem = ({
     return (
         <button
             onClick={!disabled ? onClick : undefined}
-            className={`w-120 h-16.25 rounded-[10px] border-2 flex items-center justify-between px-6 cursor-pointer select-none transition-all duration-150 ${
+            className={`w-240 h-16 rounded-xl border-2 flex items-center justify-start gap-4 px-6 cursor-pointer select-none transition-all duration-150 ${
                 selected
                     ? "bg-[#FFDDC3] border-[#FF8D1B]"   
-                    : "bg-F4F4F4 border-white "
+                    : "bg-F4F4F4 border-[#E2E8F0] "
             } ${disabled ? "opacity-50 cursor-not-allowed" : ""} ${className}`}
         >
-            <span className="text-black text-xl font-normal leading-none">
+            <div
+                className={`w-6.25 h-6.25 shrink-0 rounded-full bg-white flex items-center justify-center shadow-xs border transition-colors duration-150 ${
+                    selected ? "border-[#FF8D1B]" : "border-[#DDDDDD]"
+                }`}
+            >
+                <div
+                    className={`w-3.25 h-3.25 rounded-full bg-[#FF8D1B] transition-transform duration-150 ${
+                        selected ? "scale-100" : "scale-0"
+                    }`}
+                />
+            </div>
+
+            <span className="text-[#1D1D1F] text-xl font-normal leading-none text-left">
                 {text}
             </span>
-
-            <div className="w-6.25 h-6.25 bg-white rounded-[3px] flex items-center justify-center shadow-xs cursor-pointer">
-                {selected && <img src={Check} alt=""/>}
-            </div>
         </button>
     );
 };
@@ -35,8 +43,8 @@ const Option = ({
     text,
     onClick,
     disabled = false,
-    className = "",
-    gap = "gap-[30px]",
+    className = "h-100 justify-center",
+    gap = "gap-[15px]",
 }) => {
 
     if (!options) {
