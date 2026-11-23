@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import Pagination from "../components/Pagination/Pagination";
@@ -16,59 +15,49 @@ const SLIDES = [
 ];
 
 const iconProps = {
-    width: 28,
-    height: 28,
-    viewBox: "0 0 24 24",
-    fill: "currentColor",
+    width: 40,
+    height: 40,
+    viewBox: "0 0 132 131",
+    fill: "none",
+    stroke: "currentColor",
+    strokeWidth: 6,
+    strokeLinecap: "round",
+    strokeLinejoin: "round",
     "aria-hidden": true,
 };
 
 const UsersIcon = () => (
     <svg {...iconProps}>
-        <circle cx="8" cy="8" r="3.2" />
-        <path d="M2 19c0-3.2 2.6-5.2 6-5.2s6 2 6 5.2v.8H2v-.8z" />
-        <circle cx="16.5" cy="8" r="2.8" />
-        <path d="M15.5 13.9c2.8.2 4.5 1.8 4.5 4.6v.7h-3.8v-.7c0-1.8-.3-3.2-.7-4.6z" />
+        <circle cx="46" cy="48" r="17" />
+        <circle cx="84" cy="36" r="17" />
+        <path d="M20 102C20 84 31 74 46 74C61 74 72 84 72 102" />
+        <path d="M72 70C78 66 86 66 92 69C101 74 108 84 108 100" />
     </svg>
 );
 
 const PictureBoardIcon = () => (
-    <svg
-        {...iconProps}
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-    >
-        <path d="M19 3H5C3.9 3 3 3.9 3 5v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2Z" />
-        <path d="M7 7h6v6H7z" fill="currentColor" stroke="none" />
-        <path d="M15 8h2M15 11h2M7 16h10" />
+    <svg {...iconProps}>
+        <rect x="24" y="20" width="84" height="92" rx="12" />
+        <rect x="40" y="38" width="26" height="22" rx="3" />
+        <path d="M78 42H92M78 56H92M40 76H92M40 92H78" />
     </svg>
 );
 
 const OctagonAlertIcon = () => (
-    <svg
-        {...iconProps}
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-    >
-        <polygon points="7.86 2 16.14 2 22 7.86 22 16.14 16.14 22 7.86 22 2 16.14 2 7.86 7.86 2" />
-        <line x1="12" y1="8" x2="12" y2="12" strokeWidth="2.8" />
-        <circle cx="12" cy="16" r="1.2" fill="currentColor" />
+    <svg {...iconProps}>
+        <path d="M46.9 19.5H85.1L112 46.4V84.6L85.1 111.5H46.9L20 84.6V46.4Z" />
+        <path d="M66 42V70" />
+        <path d="M66 88V89" />
     </svg>
 );
 
 const PawIcon = () => (
     <svg {...iconProps}>
-        <ellipse cx="12" cy="15.5" rx="5.5" ry="4.5" />
-        <ellipse cx="5.5" cy="10" rx="2.3" ry="3" transform="rotate(-25 5.5 10)" />
-        <ellipse cx="10" cy="6.5" rx="2.2" ry="3" transform="rotate(-10 10 6.5)" />
-        <ellipse cx="15" cy="6.5" rx="2.2" ry="3" transform="rotate(10 15 6.5)" />
-        <ellipse cx="18.5" cy="10" rx="2.3" ry="3" transform="rotate(25 18.5 10)" />
+        <ellipse cx="20" cy="64" rx="9" ry="13" transform="rotate(-25 20 64)" />
+        <ellipse cx="45" cy="34" rx="10" ry="14" transform="rotate(-10 45 34)" />
+        <ellipse cx="87" cy="34" rx="10" ry="14" transform="rotate(10 87 34)" />
+        <ellipse cx="112" cy="64" rx="9" ry="13" transform="rotate(25 112 64)" />
+        <path d="M66 68C52 68 36 84 36 98C36 109 45 113 53 111C60 109 62 107 66 107C70 107 72 109 79 111C87 113 96 109 96 98C96 84 80 68 66 68Z" />
     </svg>
 );
 
@@ -162,7 +151,7 @@ const Home = () => {
                                 to={to}
                                 className="flex w-24 flex-col items-center gap-3 text-inherit no-underline"
                             >
-                                <span className="flex h-[76px] w-[76px] items-center justify-center rounded-full border border-[#8C95A1] text-black transition-colors hover:border-[#FF8D1B] hover:text-[#FF8D1B]">
+                                <span className="flex h-[76px] w-[76px] items-center justify-center rounded-full border border-[#8C95A1] text-[#FF8D1B] transition-colors hover:border-[#FF8D1B]">
                                     <Icon />
                                 </span>
 
