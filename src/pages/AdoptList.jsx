@@ -14,16 +14,28 @@ const FILTERS = [
     { label: "그 외 동물", value: "etc" },
 ];
 
+const SkeletonCard = () => (
+    <li className="overflow-hidden rounded-2xl border border-gray-100 bg-white">
+        <div className="aspect-[190/184] w-full animate-pulse bg-gray-200" />
+        <div className="space-y-2 p-4">
+            <div className="h-4 w-2/3 animate-pulse rounded bg-gray-200" />
+            <div className="h-3 w-1/2 animate-pulse rounded bg-gray-100" />
+        </div>
+    </li>
+);
+
 const AdoptList = () => {
     const [species, setSpecies] = useState("all");
     const [page, setPage] = useState(1);
     const { data, loading, error } = useFetch(() => fetchPets({ species, page }), [species, page]);
 
+    const showSkeleton = loading && !data;
+
     return (
-        <div className="mx-auto max-w-[1200px] px-6 pt-12">
+        <div className="mx-auto max-w-[1200px] px-6 pt-12 pb-16">
             <Link
                 to="/survey"
-                className="group relative flex h-72 flex-col items-start justify-end overflow-hidden rounded-[20px] border-2 border-white px-5 pb-6 no-underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-orange-500 sm:h-[320px] sm:px-8 sm:pb-10"
+                className="group relative flex h-72 flex-col items-start justify-end overflow-hidden rounded-3xl border-2 border-white px-5 pb-6 no-underline shadow-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-orange-500 sm:h-[320px] sm:px-8 sm:pb-10"
             >
                 <img
                     src={pbiBannerDog}
@@ -46,7 +58,12 @@ const AdoptList = () => {
                 </div>
             </Link>
 
-            <div className="my-8 flex gap-3">
+            <div className="mt-10 mb-8 text-center">
+                <h2 className="text-2xl font-bold text-[#333] md:text-[28px]">입양을 기다리는 아이들</h2>
+                <span className="mx-auto mt-3 block h-1 w-10 rounded-full bg-[#FF8D1B]" />
+            </div>
+
+            <div className="mb-8 flex flex-wrap justify-center gap-3">
                 {FILTERS.map((f) => (
                     <button
                         key={f.value}
@@ -54,10 +71,10 @@ const AdoptList = () => {
                             setSpecies(f.value);
                             setPage(1);
                         }}
-                        className={`cursor-pointer rounded-md px-5 py-2 text-sm font-medium transition-colors ${
+                        className={`cursor-pointer rounded-full px-6 py-2 text-sm font-semibold transition-colors ${
                             species === f.value
                                 ? "bg-[#FF8D1B] text-white"
-                                : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+                                : "border border-gray-200 bg-white text-gray-700 hover:bg-gray-50"
                         }`}
                     >
                         {f.label}
@@ -65,24 +82,34 @@ const AdoptList = () => {
                 ))}
             </div>
 
-            {loading && <p className="py-20 text-center text-sm text-gray-500">불러오는 중...</p>}
+            {showSkeleton && (
+                <ul className="grid grid-cols-2 gap-x-6 gap-y-8 md:grid-cols-3 md:gap-x-10 md:gap-y-10">
+                    {Array.from({ length: 6 }).map((_, i) => (
+                        <SkeletonCard key={i} />
+                    ))}
+                </ul>
+            )}
+
             {error && <p className="py-20 text-center text-sm text-gray-500">{error.message}</p>}
             {data?.items.length === 0 && <p className="py-20 text-center text-sm text-gray-500">등록된 동물이 없어요.</p>}
 
             <ul className="grid grid-cols-2 gap-x-6 gap-y-8 md:grid-cols-3 md:gap-x-10 md:gap-y-10">
                 {data?.items.map((p) => (
                     <li key={p.id}>
-                        <Link to={`/adopt/${p.id}`} className="block text-inherit no-underline">
+                        <Link
+                            to={`/adopt/${p.id}`}
+                            className="block overflow-hidden rounded-2xl border border-gray-200 bg-white text-inherit no-underline shadow-sm transition duration-200 hover:-translate-y-1 hover:shadow-md"
+                        >
                             <SafeImage
                                 src={p.thumbnail}
-                                alt={p.name}
+                                alt={p.breed || p.name}
                                 blurred={p.hide}
-                                className="aspect-[190/184] w-full rounded-md border border-gray-300 object-cover"
+                                className="aspect-[190/184] w-full object-cover"
                             />
-                            <p className="mt-2.5 mb-1 text-base">
-                                <b>{p.breed || p.name}</b>
-                            </p>
-                            <p className="text-xs text-gray-600">{petSummary(p)}</p>
+                            <div className="p-4">
+                                <p className="mb-1 text-base font-bold text-[#333]">{p.breed || p.name}</p>
+                                <p className="text-xs text-gray-500">{petSummary(p)}</p>
+                            </div>
                         </Link>
                     </li>
                 ))}

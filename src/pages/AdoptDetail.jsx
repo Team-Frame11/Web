@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import ShelterModal from "../components/ShelterModal/ShelterModal";
 import ImageCarousel from "../components/ImageCarousel/ImageCarousel";
@@ -27,7 +27,7 @@ const AdoptDetailContent = ({ id }) => {
         <button
             type="button"
             onClick={goBack}
-            className="mx-auto mt-8 flex w-full max-w-[1100px] cursor-pointer items-center gap-1 px-6 text-base text-gray-600 hover:text-gray-900 lg:mt-10"
+            className="mx-auto mt-8 flex w-full max-w-[1100px] cursor-pointer items-center gap-1 px-6 text-base font-medium text-gray-600 hover:text-gray-900 lg:mt-10"
         >
             <span aria-hidden="true">←</span>
             <span>뒤로가기</span>
@@ -35,7 +35,17 @@ const AdoptDetailContent = ({ id }) => {
     );
 
     if (loading) {
-        return <p className="py-40 text-center text-sm text-gray-500">불러오는 중...</p>;
+        return (
+            <div className="mx-auto flex max-w-[1100px] flex-col items-center justify-center gap-16 px-6 py-24 lg:flex-row">
+                <div className="h-[494px] w-[400px] max-w-full animate-pulse rounded-2xl bg-gray-200" />
+                <div className="w-full max-w-[420px] space-y-4">
+                    <div className="h-8 w-1/2 animate-pulse rounded bg-gray-200" />
+                    <div className="h-10 w-2/3 animate-pulse rounded bg-gray-200" />
+                    <div className="h-4 w-1/3 animate-pulse rounded bg-gray-100" />
+                    <div className="h-40 w-full animate-pulse rounded-2xl bg-gray-100" />
+                </div>
+            </div>
+        );
     }
 
     if (error) {
@@ -64,9 +74,9 @@ const AdoptDetailContent = ({ id }) => {
             <SafeImage
                 src={pet.shelter?.logo ?? defaultLogo}
                 alt=""
-                className="h-[52px] w-[52px] rounded-full border border-gray-800 object-cover"
+                className="h-[52px] w-[52px] rounded-full border border-gray-200 object-cover"
             />
-            <span>{pet.center}</span>
+            <span className="font-semibold">{pet.center}</span>
         </>
     );
 
@@ -79,7 +89,7 @@ const AdoptDetailContent = ({ id }) => {
                         images={pet.images}
                         alt={pet.breed || pet.name}
                         blurred={pet.hide && !revealed}
-                        frameClassName="h-[494px] w-[400px] max-w-full rounded-lg"
+                        frameClassName="h-[494px] w-[400px] max-w-full rounded-2xl shadow-sm"
                     />
                     {pet.hide && revealed  && (
                         <button
@@ -116,24 +126,24 @@ const AdoptDetailContent = ({ id }) => {
                         <button
                             type="button"
                             onClick={() => setShelterOpen(true)}
-                            className="flex cursor-pointer items-center gap-3.5 text-xl"
+                            className="flex cursor-pointer items-center gap-3.5 rounded-full bg-[#FFF4E8] py-1.5 pr-5 pl-1.5 text-lg transition-shadow hover:shadow-md"
                         >
                             {shelterHeader}
                         </button>
                     ) : (
-                        <div className="flex items-center gap-3.5 text-xl">
+                        <div className="flex items-center gap-3.5 text-lg">
                             {shelterHeader}
                         </div>
                     )}
 
-                    <h1 className="mt-5 mb-1.5 text-4xl font-bold">{pet.breed || pet.name}</h1>
-                    <p className="mb-5 text-xs">{petSummary(pet)}</p>
+                    <h1 className="mt-5 mb-1.5 text-4xl font-bold text-[#333]">{pet.breed || pet.name}</h1>
+                    <p className="mb-6 text-sm text-gray-500">{petSummary(pet)}</p>
 
-                    <dl className="grid gap-2">
+                    <dl className="grid">
                         {rows.map(([k, v]) => (
-                            <div key={k} className="flex gap-9 text-xl">
+                            <div key={k} className="flex gap-9 border-b border-gray-100 py-3 text-lg last:border-b-0">
                                 <dt className="min-w-20 text-gray-500">{k}</dt>
-                                <dd>{v}</dd>
+                                <dd className="text-[#333]">{v}</dd>
                             </div>
                         ))}
                     </dl>
