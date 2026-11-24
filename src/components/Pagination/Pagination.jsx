@@ -16,23 +16,23 @@ const getPages = (page, total, siblings = 1) => {
 };
 
 const Pagination = ({ page, totalPages, onChange }) => (
-    <nav className="flex items-center justify-center gap-5 pt-12 pb-16 text-xs">
+    <nav className="flex items-center justify-center gap-5 pt-12 pb-16 text-sm">
         <button
-            className="cursor-pointer text-[#333] disabled:cursor-default disabled:text-gray-300"
+            className="cursor-pointer font-light text-[#333] disabled:cursor-default disabled:text-gray-400"
             disabled={page === 1}
             onClick={() => onChange(page - 1)}
         >
-            <span className="text-xl align-[-2px]">‹</span> 이전
+            <span className="text-xl font-light align-[-2px]">‹</span> 이전
         </button>
         {getPages(page, totalPages).map((p, i) =>
             p === "..." ? (
-                <span key={`d${i}`} className="text-gray-500">...</span>
+                <span key={`d${i}`} className="font-normal text-gray-500">...</span>
             ) : (
                 <button
                     key={p}
                     onClick={() => onChange(p)}
                     className={`h-7 w-7 cursor-pointer rounded-full ${
-                        p === page ? "bg-[#FF8D1B] text-white" : "text-[#333]"
+                        p === page ? "bg-[#FF8D1B] font-bold text-white" : "font-semibold text-[#333]"
                     }`}
                 >
                     {p}
@@ -40,11 +40,11 @@ const Pagination = ({ page, totalPages, onChange }) => (
             )
         )}
         <button
-            className="cursor-pointer text-[#333] disabled:cursor-default disabled:text-gray-300"
+            className="cursor-pointer font-light text-[#333] disabled:cursor-default disabled:text-gray-400"
             disabled={page === totalPages}
             onClick={() => onChange(page + 1)}
         >
-            다음 <span className="text-xl align-[-2px]">›</span>
+            다음 <span className="text-xl font-light align-[-2px]">›</span>
         </button>
     </nav>
 );
