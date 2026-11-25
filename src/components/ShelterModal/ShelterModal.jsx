@@ -1,11 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useQueries, useQuery } from "@tanstack/react-query";
-import ImageCarousel from "../ImageCarousel/ImageCarousel";
 import Pagination from "../Pagination/Pagination";
 import SafeImage from "../SafeImage/SafeImage";
 import { ShelterMapFrame } from "../AdoptionLocationMap.jsx";
-import { fetchAllPets, fetchPet, fetchShelter, norm } from "../../api/petApi";
+import { fetchShelterAnimals, fetchPet, fetchShelter } from "../../api/petApi";
 import { petSummary } from "../../utils/formatPet";
 
 const PAGE_SIZE = 12;
@@ -22,21 +21,17 @@ const ShelterModal = ({ shelterId, onClose }) => {
     const [page, setPage] = useState(1);
 
     const { data: shelter, error } = useQuery({
-        queryKey: ["shelter", Number(shelterId)],
+        queryKey: ["shelter", shelterId],
         queryFn: () => fetchShelter(shelterId),
         staleTime: STALE,
     });
 
-    const { data: allPets } = useQuery({
-        queryKey: ["pets", "all"],
-        queryFn: fetchAllPets,
+    const { data: matched } = useQuery({
+        queryKey: ["shelterAnimals", shelter?.name],
+        queryFn: () => fetchShelterAnimals(shelter.name),
+        enabled: !!shelter,
         staleTime: STALE,
     });
-
-    const matched = useMemo(() => {
-        if (!shelter || !allPets) return null;
-        return allPets.filter((a) => norm(a.center) === norm(shelter.name));
-    }, [shelter, allPets]);
 
     const pageItems = useMemo(
         () => (matched ? matched.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE) : []),
@@ -53,7 +48,9 @@ const ShelterModal = ({ shelterId, onClose }) => {
 
     const pets = pageItems.map((a, i) => {
         const d = detailQueries[i]?.data;
-        return d ? { ...a, color: d.color, neutered: d.neutered } : a;
+        return d
+            ? { ...a, color: d.color, neutered: d.neutered, state: d.state, foundPlace: d.foundPlace }
+            : a;
     });
 
     const totalPages = Math.max(1, Math.ceil((matched?.length ?? 0) / PAGE_SIZE));
@@ -83,17 +80,8 @@ const ShelterModal = ({ shelterId, onClose }) => {
 
                     {shelter && (
                         <>
-                            <ImageCarousel
-                                images={shelter.images}
-                                alt={shelter.name}
-                                dark
-                                gap="gap-12"
-                                imgClassName="object-cover"
-                                frameClassName="aspect-[575/372] w-[575px] max-w-[60%] rounded-[10px] border border-black"
-                            />
-
-                            <div className="mx-auto w-[min(575px,85%)] sm:w-[min(575px,60%)]">
-                                <h2 className="mt-7 mb-3 text-[32px] font-bold">{shelter.name}</h2>
+                            <div className="mx-auto w-[min(720px,80%)]">
+                                <h2 className="mb-6 text-[32px] font-bold">{shelter.name}</h2>
                                 <dl className="mb-7 grid gap-3.5 text-base">
                                     <div className="grid grid-cols-[3.5rem_minmax(0,1fr)] gap-x-10 gap-y-3">
                                         <dt className="text-gray-500">위치</dt>
@@ -103,10 +91,12 @@ const ShelterModal = ({ shelterId, onClose }) => {
                                         </dd>
                                     </div>
                                     <Row k="연락처">{shelter.phone}</Row>
-                                    <Row k="운영시간">{shelter.hours}</Row>
-                                    <Row k="홈페이지">
-                                        <a href={shelter.homepage} target="_blank" rel="noreferrer" className="underline">{shelter.homepage}</a>
-                                    </Row>
+                                    {shelter.hours && <Row k="운영시간">{shelter.hours}</Row>}
+                                    {shelter.homepage && (
+                                        <Row k="홈페이지">
+                                            <a href={shelter.homepage} target="_blank" rel="noreferrer" className="underline">{shelter.homepage}</a>
+                                        </Row>
+                                    )}
                                 </dl>
                             </div>
 
