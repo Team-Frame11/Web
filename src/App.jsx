@@ -1,7 +1,7 @@
 import { useLayoutEffect } from "react";
+import { Navigate, Outlet, Route, Routes, useNavigate, useLocation } from 'react-router-dom'
 import Home from './pages/Home.jsx'
 import Info from './pages/Info.jsx'
-import { Navigate ,Route, Routes, useNavigate, useLocation} from 'react-router-dom'
 import Login from './pages/Login.jsx'
 import Signup from './pages/Signup.jsx'
 import ResetPassword from './pages/ResetPassword.jsx'
@@ -18,11 +18,23 @@ import Header from './components/Header/Header.jsx'
 import Footer from './components/Footer/Footer.jsx'
 import Chat from './pages/Chat.jsx'
 import Survey from "./pages/Survey.jsx";
-
 import { login as loginApi, signup as signupApi } from './api/authApi'
 import { useAuth } from './auth/AuthContext'
 import AnimalHideLayout from "./pages/admin/AnimalHideLayout.jsx";
 import AnimalHideList from "./pages/admin/AnimalHideList.jsx";
+import NotFound from "./pages/NotFound.jsx";
+
+function SiteLayout({ header }) {
+    return (
+        <div className="flex flex-col min-h-screen">
+            {header}
+            <main className="flex-1">
+                <Outlet />
+            </main>
+            <Footer />
+        </div>
+    );
+}
 
 function App() {
     const location = useLocation();
@@ -35,11 +47,8 @@ function App() {
         navigate('/survey');
     }
 
-    const isAuthPage = location.pathname === '/login' || location.pathname === '/signup' || location.pathname === '/resetpassword' || location.pathname === '/reset-password' || location.pathname === '/chat' || location.pathname === '/survey' ;
-
     const pathname = location.pathname.replace(/\/+$/, '') || '/';
     const isInfoPage = pathname === '/' || pathname === '/info';
-    const showSiteChrome = !isAuthPage && !isInfoPage;
     const header = <Header isLoggedIn={isLoggedIn} userName={user?.name || ''} />;
     const infoPage = <Info header={header} footer={<Footer />} />;
 
@@ -50,40 +59,37 @@ function App() {
     }, [isInfoPage, pathname]);
 
     return (
-        <div className="flex flex-col min-h-screen">
-            {showSiteChrome && header}
+        <Routes>
+            <Route path="/" element={infoPage} />
+            <Route path="/info" element={infoPage} />
+            <Route path="/login" element={<Login onLogin={handleLogin} onSignup={() => navigate('/signup')} />} />
+            <Route path="/signup" element={<Signup onSignup={signupApi} />} />
+            <Route path="/resetpassword" element={<ResetPassword />} />
+            <Route path="/reset-password" element={<Navigate to="/resetpassword" replace />} />
+            <Route path="/chat" element={<Chat />} />
+            <Route path="/survey" element={<Survey />} />
 
-            <main className="flex-1">
-                <Routes>
-                    <Route path="/" element={infoPage} />
-                    <Route path="/info" element={infoPage} />
-                    <Route path="/home" element={<Home />} />
-                    <Route path="/login" element={<Login onLogin={handleLogin} onSignup={() => navigate('/signup')} />} />
-                    <Route path="/signup" element={<Signup onSignup={signupApi} />} />
-                    <Route path="/resetpassword" element={<ResetPassword />} />
-                    <Route path="/reset-password" element={<Navigate to="/resetpassword" replace />} />
-                    <Route path="/post" element={<Post />} />
-                    <Route path="/post/:id" element={<Post />} />
-                    <Route path="/admin/post-reports" element={<PostReportsLayout />}>
-                        <Route index element={<PostReportList />} />
-                        <Route path=":reportId" element={<PostReportDetail />} />
-                    </Route>
-                    <Route path="/profile" element={<Profile />} />
-                    <Route path="/adopt" element={<AdoptList />} />
-                    <Route path="/adopt/:id" element={<AdoptDetail />} />
-                    <Route path="/shelter/:id?" element={<ShelterList />} />
-                    <Route path="/chat" element={<Chat />} />
-                    <Route path="/survey" element={<Survey />} />
-                    <Route path="/match" element={<Match />} />
-                    <Route path="/admin/animalHide" element={<AnimalHideLayout />}>
-                        <Route index element={<AnimalHideList />} />
-                    </Route>
-                </Routes>
-            </main>
+            <Route element={<SiteLayout header={header} />}>
+                <Route path="/home" element={<Home />} />
+                <Route path="/post" element={<Post />} />
+                <Route path="/post/:id" element={<Post />} />
+                <Route path="/admin/post-reports" element={<PostReportsLayout />}>
+                    <Route index element={<PostReportList />} />
+                    <Route path=":reportId" element={<PostReportDetail />} />
+                </Route>
+                <Route path="/profile" element={<Profile />} />
+                <Route path="/adopt" element={<AdoptList />} />
+                <Route path="/adopt/:id" element={<AdoptDetail />} />
+                <Route path="/shelter/:id?" element={<ShelterList />} />
+                <Route path="/match" element={<Match />} />
+                <Route path="/admin/animalHide" element={<AnimalHideLayout />}>
+                    <Route index element={<AnimalHideList />} />
+                </Route>
+            </Route>
 
-            {showSiteChrome && <Footer />}
-        </div>
-    )
+            <Route path="*" element={<NotFound />} />
+        </Routes>
+    );
 }
 
 export default App;
