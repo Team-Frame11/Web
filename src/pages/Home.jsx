@@ -68,6 +68,23 @@ const QUICK_MENUS = [
     { label: "PBI 검사하기", to: "/survey", Icon: PawIcon },
 ];
 
+const SectionTitle = ({ children, size = "text-2xl md:text-[28px]" }) => (
+    <div className="mb-10 text-center">
+        <h2 className={`${size} font-bold text-[#333]`}>{children}</h2>
+        <span className="mx-auto mt-3 block h-1 w-10 rounded-full bg-[#FF8D1B]" />
+    </div>
+);
+
+const SkeletonCard = () => (
+    <li className="overflow-hidden rounded-2xl border border-gray-100 bg-white">
+        <div className="aspect-[190/184] w-full animate-pulse bg-gray-200" />
+        <div className="space-y-2 p-4">
+            <div className="h-4 w-2/3 animate-pulse rounded bg-gray-200" />
+            <div className="h-3 w-1/2 animate-pulse rounded bg-gray-100" />
+        </div>
+    </li>
+);
+
 const Home = () => {
     const [slide, setSlide] = useState(0);
     const [page, setPage] = useState(1);
@@ -88,9 +105,11 @@ const Home = () => {
         return () => clearInterval(timer);
     }, []);
 
+    const showSkeleton = isAuthLoading || (loading && !data);
+
     return (
         <div className="mx-auto max-w-[1200px] px-6 pt-14 pb-28 md:pt-20">
-            <div className="grid overflow-hidden rounded-[20px] border border-gray-200 md:grid-cols-[minmax(0,2fr)_minmax(290px,1fr)]">
+            <div className="grid overflow-hidden rounded-3xl border border-gray-200 shadow-sm md:grid-cols-[minmax(0,2fr)_minmax(290px,1fr)]">
                 <section aria-label="홈 배너" className="relative min-h-[260px] overflow-hidden bg-gray-100 md:min-h-[360px]">
                     {SLIDES.map((s, i) => (
                         <div
@@ -106,13 +125,9 @@ const Home = () => {
                                 className="h-full w-full object-cover"
                             />
 
-                            <h2
-                                className="absolute bottom-10 left-8 text-[32px] font-bold leading-[1.25] text-white md:bottom-14 md:left-10 md:text-[44px]"
-                                style={{
-                                    WebkitTextStroke: "1.5px rgba(70, 70, 70, 0.55)",
-                                    paintOrder: "stroke fill",
-                                }}
-                            >
+                            <div className="absolute inset-0 bg-black/20" />
+
+                            <h2 className="absolute bottom-10 left-8 text-[32px] font-bold leading-[1.25] text-white drop-shadow-md md:bottom-14 md:left-10 md:text-[44px]">
                                 {s.lines.map((line) => (
                                     <span key={line} className="block">
                                         {line}
@@ -122,15 +137,15 @@ const Home = () => {
                         </div>
                     ))}
 
-                    <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 gap-2">
+                    <div className="absolute bottom-4 left-1/2 flex -translate-x-1/2 items-center gap-2">
                         {SLIDES.map((s, i) => (
                             <button
                                 key={s.src}
                                 type="button"
                                 aria-label={`${i + 1}번 배너 보기`}
                                 onClick={() => setSlide(i)}
-                                className={`h-2.5 w-2.5 cursor-pointer rounded-full border border-white transition-colors ${
-                                    i === slide ? "bg-white" : "bg-transparent"
+                                className={`h-2.5 cursor-pointer rounded-full transition-all duration-300 ${
+                                    i === slide ? "w-7 bg-white" : "w-2.5 bg-white/50"
                                 }`}
                             />
                         ))}
@@ -139,23 +154,21 @@ const Home = () => {
                 <RecentPostPanel />
             </div>
 
-            <section className="mt-10">
-                <h2 className="mb-6 text-center text-xl font-medium">
-                    퀵메뉴
-                </h2>
+            <section className="mt-16">
+                <SectionTitle size="text-xl">퀵메뉴</SectionTitle>
 
-                <ul className="flex flex-wrap justify-center gap-10 md:gap-16">
+                <ul className="flex flex-wrap justify-center gap-8 md:gap-16">
                     {QUICK_MENUS.map(({ label, to, Icon }) => (
                         <li key={label}>
                             <Link
                                 to={to}
-                                className="flex w-24 flex-col items-center gap-3 text-inherit no-underline"
+                                className="group flex w-24 flex-col items-center gap-3 text-inherit no-underline"
                             >
-                                <span className="flex h-[76px] w-[76px] items-center justify-center rounded-full border border-[#8C95A1] text-[#FF8D1B] transition-colors hover:border-[#FF8D1B]">
+                                <span className="flex h-[84px] w-[84px] items-center justify-center rounded-full bg-[#FFF4E8] text-[#FF8D1B] shadow-sm transition-shadow duration-200 group-hover:shadow-md">
                                     <Icon />
                                 </span>
 
-                                <span className="text-center text-[13px] font-medium text-black">
+                                <span className="text-center text-sm font-semibold text-[#333]">
                                     {label}
                                 </span>
                             </Link>
@@ -165,20 +178,14 @@ const Home = () => {
             </section>
 
             <section className="mt-24">
-                <h2 className="mb-12 text-center text-[28px] font-medium">
-                    보호소에서 보호중인 아이들
-                </h2>
+                <SectionTitle>보호소에서 보호중인 아이들</SectionTitle>
 
-                {isAuthLoading && (
-                    <p className="py-20 text-center text-sm text-gray-500">
-                        로그인 정보를 확인하고 있어요...
-                    </p>
-                )}
-
-                {!isAuthLoading && loading && (
-                    <p className="py-20 text-center text-sm text-gray-500">
-                        불러오는 중...
-                    </p>
+                {showSkeleton && (
+                    <ul className="grid grid-cols-2 gap-x-6 gap-y-8 md:grid-cols-3 md:gap-x-10 md:gap-y-10">
+                        {Array.from({ length: 6 }).map((_, i) => (
+                            <SkeletonCard key={i} />
+                        ))}
+                    </ul>
                 )}
 
                 {!isAuthLoading && error && (
@@ -200,22 +207,24 @@ const Home = () => {
                                 <li key={p.id}>
                                     <Link
                                         to={`/adopt/${p.id}`}
-                                        className="block text-inherit no-underline"
+                                        className="block overflow-hidden rounded-2xl border border-gray-200 bg-white text-inherit no-underline shadow-sm transition duration-200 hover:-translate-y-1 hover:shadow-md"
                                     >
                                         <SafeImage
                                             src={p.thumbnail}
                                             alt={p.breed || p.name}
-                                            className="aspect-[190/184] w-full rounded-md border border-gray-300 object-cover"
+                                            className="aspect-[190/184] w-full object-cover"
                                             blurred={p.hide}
                                         />
 
-                                        <p className="mt-2.5 mb-1 text-base">
-                                            <b>{p.breed || p.name}</b>
-                                        </p>
+                                        <div className="p-4">
+                                            <p className="mb-1 text-base font-bold text-[#333]">
+                                                {p.breed || p.name}
+                                            </p>
 
-                                        <p className="text-xs text-gray-600">
-                                            {petSummary(p)}
-                                        </p>
+                                            <p className="text-xs text-gray-500">
+                                                {petSummary(p)}
+                                            </p>
+                                        </div>
                                     </Link>
                                 </li>
                             ))}
