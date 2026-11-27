@@ -1,5 +1,4 @@
 import client from "./client";
-import { shelters } from "../mocks/shelters";
 
 const TYPE_MAP = { all: undefined, dog: "개", cat: "고양이", etc: "기타" };
 
@@ -41,18 +40,12 @@ const toSummary = (a) => ({
     center: a.center,
     noticeNumber: a.noticeNumber,
     foundPlace: a.location,
-    state: a.state,
-    hide: a.hide === true,
+    state: a.status ?? a.state,
 });
-
-const findShelter = (center) => {
-    const s = shelters.find((x) => norm(x.name) === norm(center));
-    return s ? { id: s.id, name: s.name, logo: s.logo, address: s.address } : null;
-};
 
 const toDetail = (a) => ({
     ...toSummary(a),
-    shelter: findShelter(a.center),
+    shelter: a.center ? { id: a.center, name: a.center } : null,
     images: a.photoUrl ? [a.photoUrl] : [],
     color: a.color,
     foundPlace: a.location,
@@ -60,6 +53,14 @@ const toDetail = (a) => ({
     neutered: a.neutering ? "O" : "X",
     contact: a.centerNumber,
     vaccinated: vaccineText(a),
+});
+
+const toShelter = (s) => ({
+    id: s.shelterName,
+    name: s.shelterName,
+    address: s.address,
+    phone: s.shelterNumber,
+    images: [],
 });
 
 const request = async (promise) => {
@@ -92,36 +93,46 @@ export const fetchPets = async ({ species = "all", page = 1, size = 12 } = {}) =
 };
 
 export const fetchPet = async (id) => {
-    const data = await request(client.get(`/api/animals/${id}`, { optionalAuth: true }));
+    const data = await request(
+        client.get(`/api/searches/animals/${id}`, { optionalAuth: true })
+    );
     if (!data || typeof data !== "object" || data.animalId === undefined) throw new Error(INVALID_RESPONSE);
     return toDetail(data);
 };
 
-export const fetchAllPets = async () => {
+export const fetchShelterAnimals = async (center) => {
     const fetchPage = (p) =>
         request(
-            client.get("/api/animals", {
-                params: { page: p, size: 100 },
+            client.get("/api/searches/animals", {
+                params: { center, page: p, size: 100 },
                 optionalAuth: true,
             })
         );
 
-    const first = await fetchPage(1);
-    if (!Array.isArray(first?.items)) throw new Error(INVALID_RESPONSE);
+    const first = await fetchPage(0);
+    if (!Array.isArray(first?.content)) throw new Error(INVALID_RESPONSE);
 
-    const serverPages = Math.max(1, first.totalPages ?? 1);
+    const totalPages = Math.max(1, first.totalPages ?? 1);
     const rest = await Promise.all(
-        Array.from({ length: serverPages - 1 }, (_, i) => fetchPage(i + 2))
+        Array.from({ length: totalPages - 1 }, (_, i) => fetchPage(i + 1))
     );
 
-    return [first, ...rest].flatMap((d) => d.items ?? []).map(toSummary);
+    return [first, ...rest]
+        .flatMap((d) => d.content ?? [])
+        .map((a) => toSummary({ ...a, center }));
 };
 
-const wait = (v) => new Promise((r) => setTimeout(() => r(v), 200));
+export const fetchShelters = async () => {
+    const data = await request(
+        client.get("/api/searches/shelters", { optionalAuth: true })
+    );
+    if (!Array.isArray(data)) throw new Error(INVALID_RESPONSE);
+    return data.map(toShelter);
+};
 
-export const fetchShelters = () => wait(shelters);
-
-export const fetchShelter = (id) => {
-    const s = shelters.find((x) => x.id === Number(id));
-    return s ? wait(s) : Promise.reject(new Error("보호소를 찾을 수 없어요."));
+export const fetchShelter = async (id) => {
+    const list = await fetchShelters();
+    const s = list.find((x) => norm(x.name) === norm(id));
+    if (!s) throw new Error("보호소를 찾을 수 없어요.");
+    return s;
 };
