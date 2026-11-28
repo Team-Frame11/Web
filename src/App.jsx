@@ -1,4 +1,4 @@
-import { useLayoutEffect } from "react";
+import { useLayoutEffect, useState, useEffect, useRef } from "react";
 import Home from './pages/Home.jsx'
 import Info from './pages/Info.jsx'
 import { Navigate ,Route, Routes, useNavigate, useLocation} from 'react-router-dom'
@@ -28,6 +28,7 @@ function App() {
     const location = useLocation();
     const navigate = useNavigate();
     const { user, login, isLoggedIn } = useAuth();
+    const [canAccessChat, setCanAccessChat] = useState(false);
 
     async function handleLogin(credentials) {
         const userInfo = await loginApi(credentials);
@@ -38,6 +39,14 @@ function App() {
     const isAuthPage = location.pathname === '/login' || location.pathname === '/signup' || location.pathname === '/resetpassword' || location.pathname === '/reset-password' || location.pathname === '/chat' || location.pathname === '/survey' ;
 
     const pathname = location.pathname.replace(/\/+$/, '') || '/';
+    const prevPathnameRef = useRef(pathname);
+
+    useEffect(() => {
+        if (prevPathnameRef.current === '/chat' && pathname !== '/chat') {
+            setCanAccessChat(false);
+        }
+        prevPathnameRef.current = pathname;
+    }, [pathname]);
     const isInfoPage = pathname === '/' || pathname === '/info';
     const showSiteChrome = !isAuthPage && !isInfoPage;
     const header = <Header isLoggedIn={isLoggedIn} userName={user?.name || ''} />;
@@ -72,8 +81,14 @@ function App() {
                     <Route path="/adopt" element={<AdoptList />} />
                     <Route path="/adopt/:id" element={<AdoptDetail />} />
                     <Route path="/shelter/:id?" element={<ShelterList />} />
-                    <Route path="/chat" element={<Chat />} />
-                    <Route path="/survey" element={<Survey />} />
+                    <Route
+                        path="/chat"
+                        element={canAccessChat ? <Chat /> : <Navigate to="/survey" replace />}
+                    />
+                    <Route
+                        path="/survey"
+                        element={<Survey onAllowChatAccess={() => setCanAccessChat(true)} />}
+                    />
                     <Route path="/match" element={<Match />} />
                     <Route path="/admin/animalHide" element={<AnimalHideLayout />}>
                         <Route index element={<AnimalHideList />} />

@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect, memo, useCallback } from 'react'
-import { useNavigate, useLocation } from 'react-router-dom'
+import { useNavigate, useLocation, Navigate } from 'react-router-dom'
 import Arrow from "../assets/ui/arrow.svg"
 import Logo from '../assets/ui/Logo.svg'
 import Message from '../components/Message/Message.jsx'
@@ -97,6 +97,8 @@ export default function Chat() {
   const location = useLocation()
   const { user } = useAuth()
 
+  const hasValidSurveySuccess = Boolean(location.state?.surveyData?.total)
+
   const searchParams = new URLSearchParams(location.search)
   const initialAssessmentId =
     location.state?.assessment_id ||
@@ -108,6 +110,8 @@ export default function Chat() {
   const [assessmentId, setAssessmentId] = useState(initialAssessmentId)
 
   useEffect(() => {
+    if (!hasValidSurveySuccess) return
+
     const passedId =
       location.state?.assessment_id ||
       location.state?.assessmentId ||
@@ -117,13 +121,13 @@ export default function Chat() {
     if (passedId && passedId !== assessmentId) {
       setAssessmentId(passedId)
     }
-  }, [location.state, location.search])
+  }, [hasValidSurveySuccess, location.state, location.search])
 
   useEffect(() => {
-    if (assessmentId) {
+    if (hasValidSurveySuccess && assessmentId) {
       sessionStorage.setItem('assessment_id', assessmentId)
     }
-  }, [assessmentId])
+  }, [hasValidSurveySuccess, assessmentId])
   const [messages, setMessages] = useState([])
   const [previousTurns, setPreviousTurns] = useState([])
   const [currentQuestion, setCurrentQuestion] = useState(null)
@@ -374,6 +378,10 @@ export default function Chat() {
   }, [assessmentId, currentQuestion, isLoading, isInterviewEnded, previousTurns])
 
   const inputDisabled = (!isExamStarted && !isOverlayDismissed) || isLoading || isInterviewEnded
+
+  if (!hasValidSurveySuccess) {
+    return <Navigate to="/survey" replace />
+  }
 
   return (
     <div className="relative flex h-dvh w-full flex-col bg-white font-sans text-[#333] select-none">
