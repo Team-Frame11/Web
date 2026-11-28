@@ -13,8 +13,7 @@ const CompleteSuccess = ({ userName = "OO",
     const handleNavigate = () => {
         if (onNavigateMatch) {
             onNavigateMatch();
-        } else {
-            navigate("/chat");
+            return;
         }
 
         const targetAssessmentId =

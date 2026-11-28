@@ -63,8 +63,19 @@ const Survey = ({ onAllowChatAccess }) => {
                     userName={user?.name || "OO"}
                     onNavigateMatch={() => {
                         if (surveyData?.total) {
+                            const targetAssessmentId =
+                                surveyData?.assessment_id ||
+                                surveyData?.assessmentId ||
+                                sessionStorage.getItem("assessment_id");
+
                             onAllowChatAccess?.();
-                            navigate("/chat", { state: surveyData });
+                            navigate("/chat", {
+                                state: {
+                                    assessment_id: targetAssessmentId,
+                                    assessmentId: targetAssessmentId,
+                                    surveyData,
+                                },
+                            });
                         }
                     }}
                     onNavigateMain={() => navigate("/home")}
