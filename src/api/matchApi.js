@@ -273,6 +273,37 @@ export async function getMatchResult(paramsOrData, options = {}) {
   return result;
 }
 
+export async function getRecommendationStatus() {
+  try {
+    const { data } = await client.get("/api/searches/animals/recommendation/status");
+    const completed =
+      typeof data === "boolean"
+        ? data
+        : Boolean(
+            data?.completed ??
+              data?.isCompleted ??
+              data?.hasRecommendation ??
+              data?.status ??
+              data?.done ??
+              false
+          );
+    return {
+      completed,
+      raw: data,
+    };
+  } catch (error) {
+    const status = error.response?.status;
+    const message =
+      error.response?.data?.message ??
+      STATUS_MESSAGES[status] ??
+      "검사 완료 여부 조회 중 오류가 발생했습니다.";
+    const err = new Error(message);
+    err.status = status;
+    err.response = error.response;
+    throw err;
+  }
+}
+
 export async function saveMatchResult(matchData) {
   const targetData = matchData || getSavedInterviewResult();
   if (targetData) {
@@ -289,6 +320,7 @@ const matchApi = {
   getDogBreeds,
   saveRecommendedBreed,
   getRecommendedAnimals,
+  getRecommendationStatus,
   getMatchResult,
   saveMatchResult,
   setCachedMatchInfo,

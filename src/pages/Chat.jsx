@@ -96,7 +96,7 @@ const ChatInput = memo(function ChatInput({ onSendMessage, disabled, isInterview
 export default function Chat() {
   const navigate = useNavigate()
   const location = useLocation()
-  const { user } = useAuth()
+  const { user, markPbiCompleted } = useAuth()
 
   const hasValidSurveySuccess = Boolean(location.state?.surveyData?.total)
 
@@ -201,6 +201,7 @@ export default function Chat() {
       try {
         if (recommendationData.total !== false) {
           await aiApi.sendRecommendationToServer(recommendationData, resolvedUserId)
+          markPbiCompleted?.()
         }
       } catch (saveErr) {
         console.warn('서버 매칭 결과 저장 건너뜀:', saveErr?.message)
