@@ -6,7 +6,7 @@ import SurveyGuide from "../components/Survey/SurveyGuide.jsx";
 import CompleteSurvey from "../components/Survey/CompleteSurvey.jsx";
 import { useAuth } from "../auth/AuthContext.jsx";
 
-const Survey = () => {
+const Survey = ({ onAllowChatAccess }) => {
     const navigate = useNavigate();
     const { user } = useAuth();
     const [surveyData, setSurveyData] = useState({});
@@ -61,7 +61,23 @@ const Survey = () => {
                 <CompleteSurvey
                     surveyData={surveyData}
                     userName={user?.name || "OO"}
-                    onNavigateMatch={() => navigate("/chat", { state: surveyData })}
+                    onNavigateMatch={() => {
+                        if (surveyData?.total) {
+                            const targetAssessmentId =
+                                surveyData?.assessment_id ||
+                                surveyData?.assessmentId ||
+                                sessionStorage.getItem("assessment_id");
+
+                            onAllowChatAccess?.();
+                            navigate("/chat", {
+                                state: {
+                                    assessment_id: targetAssessmentId,
+                                    assessmentId: targetAssessmentId,
+                                    surveyData,
+                                },
+                            });
+                        }
+                    }}
                     onNavigateMain={() => navigate("/home")}
                 />
             )}
