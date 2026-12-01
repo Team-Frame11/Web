@@ -1,6 +1,7 @@
-import { createContext, useContext, useEffect, useRef, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { getMe } from "../api/authApi";
 import { getProfile } from "../api/profileApi";
+import { getRecommendationStatus } from "../api/matchApi";
 import { refreshAccessToken } from "./refreshToken";
 import { tokenStore } from "./tokenStore";
 import { isExplicitlyLoggedOut, rememberLogout } from "./sessionPreference";
@@ -41,7 +42,21 @@ async function loadFullUser() {
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [isAuthLoading, setIsAuthLoading] = useState(true);
+  const [hasCompletedPbi, setHasCompletedPbi] = useState(false);
   const authVersion = useRef(0);
+
+  const refreshRecommendationStatus = useCallback(async () => {
+    const versionAtStart = authVersion.current;
+    try {
+      const { completed } = await getRecommendationStatus();
+      if (versionAtStart === authVersion.current) {
+        setHasCompletedPbi(Boolean(completed));
+      }
+      return Boolean(completed);
+    } catch {
+      return false;
+    }
+  }, []);
 
   useEffect(() => {
     let isActive = true;
@@ -52,15 +67,20 @@ export function AuthProvider({ children }) {
         if (isExplicitlyLoggedOut()) return;
         await refreshAccessToken();
         if (!isActive || versionAtStart !== authVersion.current) return;
-        const userInfo = await loadFullUser();
+        const [userInfo, statusResult] = await Promise.all([
+          loadFullUser(),
+          getRecommendationStatus().catch(() => ({ completed: false })),
+        ]);
 
         if (isActive && versionAtStart === authVersion.current) {
           setUser(userInfo);
+          setHasCompletedPbi(Boolean(statusResult?.completed));
         }
       } catch {
         if (isActive && versionAtStart === authVersion.current) {
           tokenStore.clear();
           setUser(null);
+          setHasCompletedPbi(false);
         }
       } finally {
         if (isActive && versionAtStart === authVersion.current) {
@@ -79,10 +99,15 @@ export function AuthProvider({ children }) {
     authVersion.current += 1;
     setUser(normalizeUser(userInfo));
     setIsAuthLoading(false);
+    refreshRecommendationStatus();
   }
 
   function updateUser(patch) {
     setUser((current) => (current ? normalizeUser({ ...current, ...patch }) : current));
+  }
+
+  function markPbiCompleted() {
+    setHasCompletedPbi(true);
   }
 
   function logout() {
@@ -90,6 +115,7 @@ export function AuthProvider({ children }) {
     tokenStore.clear();
     authVersion.current += 1;
     setUser(null);
+    setHasCompletedPbi(false);
     setIsAuthLoading(false);
   }
 
@@ -99,6 +125,9 @@ export function AuthProvider({ children }) {
             user,
             isLoggedIn: user !== null,
             isAuthLoading,
+            hasCompletedPbi,
+            refreshRecommendationStatus,
+            markPbiCompleted,
             login,
             updateUser,
             logout,

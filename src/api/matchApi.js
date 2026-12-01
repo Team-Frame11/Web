@@ -145,6 +145,80 @@ export async function getDogBreeds() {
   return data;
 }
 
+export async function saveRecommendedBreed(breedOrData) {
+  const rawBreed =
+    typeof breedOrData === "string"
+      ? breedOrData
+      : breedOrData?.breed ?? breedOrData?.recommendation ?? "";
+
+  const breed = rawBreed
+    .toString()
+    .trim()
+    .replace(/^\[.*?\]\s*/, "")
+    .slice(0, 255);
+
+  if (!breed || breed === "없음" || breed === "null" || breed === "undefined") {
+    throw new Error("저장할 추천 품종이 없습니다.");
+  }
+
+  try {
+    const { data } = await client.post("/api/searches/animals/recommendation", {
+      breed,
+    });
+    return data;
+  } catch (error) {
+    const status = error.response?.status;
+    const message =
+      error.response?.data?.message ??
+      STATUS_MESSAGES[status] ??
+      "추천 품종 저장 중 오류가 발생했습니다.";
+    const err = new Error(message);
+    err.status = status;
+    err.response = error.response;
+    throw err;
+  }
+}
+
+export async function getRecommendedAnimals(options = {}) {
+  const page = options.page ?? 0;
+  const size = options.size ?? 30;
+  const params = {
+    page,
+    size,
+    ...(options.sort ? { sort: options.sort } : {}),
+  };
+
+  try {
+    const { data } = await client.get("/api/searches/animals/recommendation", {
+      params,
+    });
+
+    const content = Array.isArray(data?.content) ? data.content : [];
+    return {
+      ...data,
+      content,
+      items: content,
+      page: data?.number ?? page,
+      size: data?.size ?? size,
+      totalElements: data?.totalElements ?? content.length,
+      totalPages: data?.totalPages ?? 1,
+      first: data?.first ?? true,
+      last: data?.last ?? true,
+      empty: data?.empty ?? content.length === 0,
+    };
+  } catch (error) {
+    const status = error.response?.status;
+    const message =
+      error.response?.data?.message ??
+      STATUS_MESSAGES[status] ??
+      "저장된 추천 품종 유기동물 조회 중 오류가 발생했습니다.";
+    const err = new Error(message);
+    err.status = status;
+    err.response = error.response;
+    throw err;
+  }
+}
+
 export async function getMatchResult(paramsOrData, options = {}) {
   let targetData = paramsOrData;
 
@@ -164,7 +238,6 @@ export async function getMatchResult(paramsOrData, options = {}) {
 
   let result = await searchAnimals(searchParams);
 
-
   if (result.empty || result.items.length === 0) {
     const breed = (searchParams.breed ?? searchParams.recommendation ?? "").toString().trim();
     if (breed && breed !== "없음") {
@@ -183,13 +256,59 @@ export async function getMatchResult(paramsOrData, options = {}) {
     }
   }
 
+  if (result.empty || result.items.length === 0) {
+    try {
+      const recommendedResult = await getRecommendedAnimals({
+        page: searchParams.page ?? 0,
+        size: searchParams.size ?? 30,
+        sort: searchParams.sort,
+      });
+      if (recommendedResult?.items?.length > 0) {
+        result = recommendedResult;
+      }
+    } catch {
+    }
+  }
+
   return result;
 }
 
+export async function getRecommendationStatus() {
+  try {
+    const { data } = await client.get("/api/searches/animals/recommendation/status");
+    const completed =
+      typeof data === "boolean"
+        ? data
+        : Boolean(
+            data?.completed ??
+              data?.isCompleted ??
+              data?.hasRecommendation ??
+              data?.status ??
+              data?.done ??
+              false
+          );
+    return {
+      completed,
+      raw: data,
+    };
+  } catch (error) {
+    const status = error.response?.status;
+    const message =
+      error.response?.data?.message ??
+      STATUS_MESSAGES[status] ??
+      "검사 완료 여부 조회 중 오류가 발생했습니다.";
+    const err = new Error(message);
+    err.status = status;
+    err.response = error.response;
+    throw err;
+  }
+}
+
 export async function saveMatchResult(matchData) {
-  let targetData = matchData || getSavedInterviewResult();
+  const targetData = matchData || getSavedInterviewResult();
   if (targetData) {
     setCachedMatchInfo(targetData);
+    await saveRecommendedBreed(targetData);
   }
   return targetData;
 }
@@ -199,6 +318,9 @@ const matchApi = {
   searchAnimals,
   getAnimalDetail,
   getDogBreeds,
+  saveRecommendedBreed,
+  getRecommendedAnimals,
+  getRecommendationStatus,
   getMatchResult,
   saveMatchResult,
   setCachedMatchInfo,
