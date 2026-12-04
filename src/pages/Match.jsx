@@ -33,7 +33,7 @@ const Match = () => {
         isEligible = Boolean(interviewResult.total);
     }
 
-    const { data: pets = [], loading: petLoading } = useFetch(async () => {
+    const { data: fetchedPets, loading: petLoading } = useFetch(async () => {
         if (!isEligible) return [];
         try {
             const res = await MatchApi.getMatchResult(interviewResult);
@@ -57,8 +57,10 @@ const Match = () => {
         }
     }, [isEligible]);
 
+    const pets = Array.isArray(fetchedPets) ? fetchedPets : [];
+
     const recommendedBreed = isEligible
-        ? (interviewResult?.recommendation || cachedMatch?.breed || pets[0]?.breed || "")
+        ? (interviewResult?.recommendation || cachedMatch?.breed || pets?.[0]?.breed || "")
         : "없음";
 
     const totalVerdict =
