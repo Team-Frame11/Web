@@ -46,7 +46,7 @@ function App() {
     async function handleLogin(credentials) {
         const userInfo = await loginApi(credentials);
         const completed = await login(userInfo);
-        navigate(completed ? '/match' : '/survey');
+        navigate(completed ? '/home' : '/survey');
     }
 
     const pathname = location.pathname.replace(/\/+$/, '') || '/';
