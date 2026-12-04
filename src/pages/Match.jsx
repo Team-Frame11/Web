@@ -33,43 +33,45 @@ const Match = () => {
         isEligible = Boolean(interviewResult.total);
     }
 
-    const { data: pet, loading: petLoading } = useFetch(async () => {
-        if (!isEligible) return null;
+    const { data: pets = [], loading: petLoading } = useFetch(async () => {
+        if (!isEligible) return [];
         try {
             const res = await MatchApi.getMatchResult(interviewResult);
-            const item = res?.items?.[0] ?? res?.content?.[0] ?? (Array.isArray(res) ? res[0] : res);
-            if (!item) return null;
+            const items = res?.items ?? res?.content ?? (Array.isArray(res) ? res : res ? [res] : []);
+            if (!Array.isArray(items) || items.length === 0) return [];
 
-            return {
-                id: item.id ?? item.animalId,
-                name: item.name ?? item.type ?? (item.breed ? item.breed.replace(/^\[.*?\]\s*/, "") : "반려동물"),
-                breed: item.breed ? item.breed.replace(/^\[.*?\]\s*/, "") : "",
-                gender: item.gender,
-                age: item.age,
-                thumbnail: item.thumbnail ?? item.photoUrl,
-                registeredAt: item.registeredAt,
-            };
+            return items
+                .filter(Boolean)
+                .map((item) => ({
+                    id: item.id ?? item.animalId,
+                    name: item.name ?? item.type ?? (item.breed ? item.breed.replace(/^\[.*?\]\s*/, "") : "반려동물"),
+                    breed: item.breed ? item.breed.replace(/^\[.*?\]\s*/, "") : "",
+                    gender: item.gender,
+                    age: item.age,
+                    thumbnail: item.thumbnail ?? item.photoUrl,
+                    registeredAt: item.registeredAt,
+                }));
         } catch (e) {
             console.warn("매칭 동물 정보 조회 건너뜀 또는 실패:", e?.message);
-            return null;
+            return [];
         }
     }, [isEligible]);
 
     const recommendedBreed = isEligible
-        ? (interviewResult?.recommendation || cachedMatch?.breed || pet?.breed || "")
+        ? (interviewResult?.recommendation || cachedMatch?.breed || pets[0]?.breed || "")
         : "없음";
 
     const totalVerdict =
         interviewResult?.total_verdict ||
         interviewResult?.verdict || "";
     return (
-        <div className="mx-auto max-w-170 px-6 py-12">
+        <div className="mx-auto max-w-4xl px-6 py-12">
             <header className="mb-8 text-center">
                 <h1 className="text-[32px] font-bold text-[#FF8D1B]">결과</h1>
                 <p className="mt-2 text-sm text-gray-500">나와 가장 잘 맞는 반려동물 찾기</p>
             </header>
 
-            <section className="rounded-[24px] border border-[#FFE7D1] bg-[#FFF9F2] px-6 py-8 text-center sm:px-10 sm:py-10">
+            <section className="mx-auto max-w-170 rounded-[24px] border border-[#FFE7D1] bg-[#FFF9F2] px-6 py-8 text-center sm:px-10 sm:py-10">
                 <h2 className="text-xl sm:text-[22px] font-bold text-[#5C320A]">
                     {isEligible
                         ? `${userName} 님의 성향과 잘 맞아요`
@@ -100,31 +102,42 @@ const Match = () => {
             {isEligible && (
                 <section className="mt-8 rounded-3xl border border-gray-200 bg-white px-6 py-8 shadow-xs sm:px-10 sm:py-10">
                     <h2 className="text-center text-xl font-bold text-[#5C320A]">
-                        이 아이는 어떠세요?
+                        이 아이들은 어떠세요?
+                        {!petLoading && pets.length > 0 && (
+                            <span className="ml-2 text-sm font-medium text-[#FF8D1B]">
+                                ({pets.length}마리)
+                            </span>
+                        )}
                     </h2>
 
                     {petLoading ? (
                         <p className="py-12 text-center text-sm text-gray-400">매칭 동물을 찾는 중입니다...</p>
-                    ) : pet ? (
-                        <div className="mt-6 flex flex-col items-center">
-                            <Link
-                                to={`/adopt/${pet.id}`}
-                                className="block w-85 max-w-full text-inherit no-underline"
-                            >
-                                <SafeImage
-                                    src={pet.thumbnail}
-                                    alt={pet.name}
-                                    className="aspect-square w-full rounded-2xl border border-gray-300 object-cover"
-                                />
-                                <p className="mt-3.5 mb-1 text-base">
-                                    <b>{pet.name}</b>
-                                    {pet.registeredAt && (
-                                        <time className="ml-2 text-xs text-gray-500">{pet.registeredAt}</time>
-                                    )}
-                                </p>
-                                <p className="text-xs text-gray-600">{petSummary(pet)}</p>
-                            </Link>
-                        </div>
+                    ) : pets.length > 0 ? (
+                        <ul className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3">
+                            {pets.map((pet) => (
+                                <li key={pet.id}>
+                                    <Link
+                                        to={`/adopt/${pet.id}`}
+                                        className="block overflow-hidden rounded-2xl border border-gray-200 bg-white text-inherit no-underline shadow-sm transition duration-200 hover:-translate-y-1 hover:shadow-md"
+                                    >
+                                        <SafeImage
+                                            src={pet.thumbnail}
+                                            alt={pet.name}
+                                            className="aspect-square w-full object-cover"
+                                        />
+                                        <div className="p-4">
+                                            <p className="mb-1 text-base">
+                                                <b>{pet.name}</b>
+                                                {pet.registeredAt && (
+                                                    <time className="ml-2 text-xs text-gray-500">{pet.registeredAt}</time>
+                                                )}
+                                            </p>
+                                            <p className="text-xs text-gray-600">{petSummary(pet)}</p>
+                                        </div>
+                                    </Link>
+                                </li>
+                            ))}
+                        </ul>
                     ) : (
                         <p className="py-12 text-center text-sm text-gray-500">매칭된 동물이 없어요.</p>
                     )}

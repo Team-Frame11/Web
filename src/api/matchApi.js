@@ -219,6 +219,33 @@ export async function getRecommendedAnimals(options = {}) {
   }
 }
 
+async function fetchAllPages(fetchPageFn, pageSize = 100) {
+  const firstPage = await fetchPageFn(0, pageSize);
+  const allItems = [...(firstPage?.items ?? firstPage?.content ?? [])];
+  const totalPages = firstPage?.totalPages ?? 1;
+
+  if (!firstPage?.last && totalPages > 1) {
+    const restPages = await Promise.all(
+      Array.from({ length: totalPages - 1 }, (_, index) =>
+        fetchPageFn(index + 1, pageSize).catch(() => null)
+      )
+    );
+    for (const pageResult of restPages) {
+      if (pageResult) {
+        allItems.push(...(pageResult.items ?? pageResult.content ?? []));
+      }
+    }
+  }
+
+  return {
+    ...firstPage,
+    content: allItems,
+    items: allItems,
+    totalElements: firstPage?.totalElements ?? allItems.length,
+    empty: allItems.length === 0,
+  };
+}
+
 export async function getMatchResult(paramsOrData, options = {}) {
   let targetData = paramsOrData;
 
@@ -236,18 +263,33 @@ export async function getMatchResult(paramsOrData, options = {}) {
     ...options,
   };
 
-  let result = await searchAnimals(searchParams);
+  const pageSize = searchParams.size ?? 100;
+  const rawBreed = (searchParams.breed ?? searchParams.recommendation ?? "")
+    .toString()
+    .trim()
+    .replace(/^\[.*?\]\s*/, "");
+  const hasBreed = Boolean(
+    rawBreed && rawBreed !== "없음" && rawBreed !== "null" && rawBreed !== "undefined"
+  );
 
-  if (result.empty || result.items.length === 0) {
-    const breed = (searchParams.breed ?? searchParams.recommendation ?? "").toString().trim();
-    if (breed && breed !== "없음") {
+  let result = { content: [], items: [], totalElements: 0, empty: true };
+
+  if (hasBreed) {
+    try {
+      result = await fetchAllPages(
+        (page, size) => searchAnimals({ ...searchParams, breed: rawBreed, page, size }),
+        pageSize
+      );
+    } catch {
+      result = { content: [], items: [], totalElements: 0, empty: true };
+    }
+
+    if (result.empty || result.items.length === 0) {
       try {
-        const fallbackParams = {
-          breed: breed.replace(/^\[.*?\]\s*/, ""),
-          page: 0,
-          size: searchParams.size ?? 30,
-        };
-        const fallbackResult = await searchAnimals(fallbackParams);
+        const fallbackResult = await fetchAllPages(
+          (page, size) => searchAnimals({ breed: rawBreed, page, size }),
+          pageSize
+        );
         if (fallbackResult?.items?.length > 0) {
           result = fallbackResult;
         }
@@ -258,11 +300,15 @@ export async function getMatchResult(paramsOrData, options = {}) {
 
   if (result.empty || result.items.length === 0) {
     try {
-      const recommendedResult = await getRecommendedAnimals({
-        page: searchParams.page ?? 0,
-        size: searchParams.size ?? 30,
-        sort: searchParams.sort,
-      });
+      const recommendedResult = await fetchAllPages(
+        (page, size) =>
+          getRecommendedAnimals({
+            page,
+            size,
+            sort: searchParams.sort,
+          }),
+        pageSize
+      );
       if (recommendedResult?.items?.length > 0) {
         result = recommendedResult;
       }
