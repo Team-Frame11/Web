@@ -12,7 +12,7 @@ import "./Info.css";
 
 export default function Info({ header, footer }) {
     const navigate = useNavigate();
-    const { isLoggedIn, isAuthLoading } = useAuth();
+    const { isLoggedIn, isAuthLoading, hasCompletedPbi } = useAuth();
     const loginDialogRef = useRef(null);
     const pageRef = useRef(null);
     const progressRef = useRef(null);
@@ -195,7 +195,7 @@ export default function Info({ header, footer }) {
                             type="button"
                             disabled={isAuthLoading}
                             onClick={() => {
-                                if (isLoggedIn) navigate("/survey");
+                                if (isLoggedIn) navigate(hasCompletedPbi ? "/match" : "/survey");
                                 else loginDialogRef.current?.showModal();
                             }}
                             className="mt-7 inline-flex cursor-pointer rounded-full bg-[#FF8D1B] px-6 py-3 font-semibold text-gray-950 hover:bg-orange-400 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-orange-600 disabled:cursor-wait disabled:opacity-60"

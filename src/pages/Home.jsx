@@ -89,7 +89,7 @@ const Home = () => {
     const [slide, setSlide] = useState(0);
     const [page, setPage] = useState(1);
 
-    const { user, isLoggedIn, isAuthLoading } = useAuth();
+    const { user, isLoggedIn, isAuthLoading, hasCompletedPbi } = useAuth();
 
     const { data, loading, error } = useFetch(
         () => fetchPets({ page, size: 6 }),
@@ -161,7 +161,7 @@ const Home = () => {
                     {QUICK_MENUS.map(({ label, to, Icon }) => (
                         <li key={label}>
                             <Link
-                                to={to}
+                                to={to === "/survey" && hasCompletedPbi ? "/match" : to}
                                 className="group flex w-24 flex-col items-center gap-3 text-inherit no-underline"
                             >
                                 <span className="flex h-[84px] w-[84px] items-center justify-center rounded-full bg-[#FFF4E8] text-[#FF8D1B] shadow-sm transition-shadow duration-200 group-hover:shadow-md">

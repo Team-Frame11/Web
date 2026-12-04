@@ -273,20 +273,41 @@ export async function getMatchResult(paramsOrData, options = {}) {
   return result;
 }
 
+function parseStatusFlag(value) {
+  if (typeof value === "boolean") return value;
+  if (typeof value === "number") return value === 1;
+  if (typeof value === "string") {
+    const normalized = value.trim().toLowerCase();
+    return normalized === "true" || normalized === "1" || normalized === "y" || normalized === "yes";
+  }
+  return false;
+}
+
 export async function getRecommendationStatus() {
   try {
     const { data } = await client.get("/api/searches/animals/recommendation/status");
-    const completed =
-      typeof data === "boolean"
-        ? data
-        : Boolean(
-            data?.completed ??
-              data?.isCompleted ??
-              data?.hasRecommendation ??
-              data?.status ??
-              data?.done ??
-              false
-          );
+    const payload =
+      data && typeof data === "object" && !Array.isArray(data) && data.data && typeof data.data === "object"
+        ? data.data
+        : data;
+
+    const rawFlag =
+      typeof payload === "object" && payload !== null
+        ? payload.isCheck ??
+          payload.ischeck ??
+          payload.is_check ??
+          payload.isChecked ??
+          payload.checked ??
+          payload.check ??
+          payload.completed ??
+          payload.isCompleted ??
+          payload.hasRecommendation ??
+          payload.status ??
+          payload.done ??
+          false
+        : payload;
+
+    const completed = parseStatusFlag(rawFlag);
     return {
       completed,
       raw: data,
