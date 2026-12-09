@@ -40,13 +40,13 @@ function SiteLayout({ header }) {
 function App() {
     const location = useLocation();
     const navigate = useNavigate();
-    const { user, login, isLoggedIn } = useAuth();
+    const { user, login, isLoggedIn, isAuthLoading, hasCompletedPbi } = useAuth();
     const [canAccessChat, setCanAccessChat] = useState(false);
 
     async function handleLogin(credentials) {
         const userInfo = await loginApi(credentials);
-        login(userInfo);
-        navigate('/survey');
+        const completed = await login(userInfo);
+        navigate(completed ? '/home' : '/survey');
     }
 
     const pathname = location.pathname.replace(/\/+$/, '') || '/';
@@ -78,11 +78,23 @@ function App() {
             <Route path="/reset-password" element={<Navigate to="/resetpassword" replace />} />
             <Route
                 path="/chat"
-                element={canAccessChat ? <Chat /> : <Navigate to="/survey" replace />}
+                element={
+                    isAuthLoading ? null : canAccessChat ? (
+                        <Chat />
+                    ) : (
+                        <Navigate to={hasCompletedPbi ? "/match" : "/survey"} replace />
+                    )
+                }
             />
             <Route
                 path="/survey"
-                element={<Survey onAllowChatAccess={() => setCanAccessChat(true)} />}
+                element={
+                    isAuthLoading ? null : hasCompletedPbi ? (
+                        <Navigate to="/match" replace />
+                    ) : (
+                        <Survey onAllowChatAccess={() => setCanAccessChat(true)} />
+                    )
+                }
             />
             <Route element={<SiteLayout header={header} />}>
                 <Route path="/home" element={<Home />} />

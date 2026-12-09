@@ -10,7 +10,7 @@ export default function PbiLoginDialog({ dialogRef }) {
             <button type="submit" aria-label="닫기" className="grid size-9 cursor-pointer place-items-center rounded-full text-2xl text-gray-600 hover:bg-gray-100">×</button>
         </form>
         <h2 id={titleId} className="text-xl font-semibold text-gray-900">로그인 후 이용해주세요</h2>
-        <Link to="/login" onClick={() => dialogRef.current?.close()} className="mt-6 block rounded-xl bg-[#FF8D1B] px-5 py-3.5 font-semibold text-gray-950 hover:bg-orange-400 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-orange-600">
+        <Link to="/login" onClick={() => dialogRef.current?.close()} className="mt-6 block rounded-xl bg-[#FF8D1B] px-5 py-3.5 font-semibold text-white hover:bg-orange-400 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-orange-600">
             로그인 하러가기
         </Link>
     </dialog>

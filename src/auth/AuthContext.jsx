@@ -99,7 +99,7 @@ export function AuthProvider({ children }) {
     authVersion.current += 1;
     setUser(normalizeUser(userInfo));
     setIsAuthLoading(false);
-    refreshRecommendationStatus();
+    return refreshRecommendationStatus();
   }
 
   function updateUser(patch) {

@@ -6,6 +6,7 @@ import useFetch from "../hooks/useFetch";
 import { fetchPets } from "../api/petApi";
 import { petSummary } from "../utils/formatPet";
 import pbiBannerDog from "../assets/pbi-banner-dog.png";
+import { useAuth } from "../auth/AuthContext";
 
 const FILTERS = [
     { label: "전체", value: "all" },
@@ -29,12 +30,13 @@ const AdoptList = () => {
     const [page, setPage] = useState(1);
     const { data, loading, error } = useFetch(() => fetchPets({ species, page }), [species, page]);
 
+    const { hasCompletedPbi } = useAuth();
     const showSkeleton = loading && !data;
 
     return (
         <div className="mx-auto max-w-[1200px] px-6 pt-12 pb-16">
             <Link
-                to="/survey"
+                to={hasCompletedPbi ? "/match" : "/survey"}
                 className="group relative flex h-72 flex-col items-start justify-end overflow-hidden rounded-3xl border-2 border-white px-5 pb-6 no-underline shadow-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-orange-500 sm:h-[320px] sm:px-8 sm:pb-10"
             >
                 <img
