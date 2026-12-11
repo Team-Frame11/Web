@@ -6,21 +6,22 @@
     display: none;
 }
 
-@media (prefers-reduced-motion: no-preference) and (min-width: 768px) and (min-height: 540px) {
-    :root:has(.match-page) {
-        scroll-snap-type: y mandatory;
-        scroll-padding-top: 4rem;
-    }
+.match-header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 50;
+    opacity: 0;
+    transform: translateY(-12px);
+    pointer-events: none;
+    transition: opacity 380ms ease, transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
 
-    .match-panel {
-        scroll-snap-align: start;
-        scroll-snap-stop: always;
-    }
-
-    :root:has(.match-page) footer {
-        scroll-snap-align: end;
-        scroll-snap-stop: always;
-    }
+.match-header.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
 }
 
 .match-progress {
@@ -34,7 +35,15 @@
     justify-content: space-between;
     width: 24px;
     height: 56svh;
+    opacity: 0;
+    transform: translateX(12px);
     pointer-events: none;
+    transition: opacity 380ms ease, transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.match-progress.is-visible {
+    opacity: 1;
+    transform: translateX(0);
 }
 
 .match-progress-track {
@@ -68,7 +77,7 @@
     border: none;
     padding: 0;
     cursor: pointer;
-    pointer-events: auto;
+    pointer-events: none;
     transform: scale(0.55);
     opacity: 0.55;
     box-shadow: 0 0 0 0 rgb(255 141 27 / 0%);
@@ -76,6 +85,10 @@
         transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
         opacity 240ms ease,
         box-shadow 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.match-progress.is-visible .match-progress-dot {
+    pointer-events: auto;
 }
 
 .match-progress-dot.is-active {
@@ -103,6 +116,21 @@
         transform: scale(1.65);
         opacity: 0;
     }
+}
+
+.match-road {
+    clip-path: polygon(34% 0%, 66% 0%, 96% 100%, 4% 100%);
+    background: linear-gradient(180deg, #FFF7EE 0%, #FFF2E3 100%);
+}
+
+@media (min-width: 768px) {
+    .match-road {
+        clip-path: polygon(43% 0%, 57% 0%, 88% 100%, 12% 100%);
+    }
+}
+
+.match-stage-layer {
+    will-change: transform, opacity, filter;
 }
 
 @media (prefers-reduced-motion: no-preference) {

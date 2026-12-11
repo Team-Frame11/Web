@@ -6,12 +6,23 @@ import MatchApi from "../api/matchApi.js";
 import Dog from "../assets/ui/dog.svg";
 import PeakingDog from "../assets/peaking_dog.png";
 import PeakingCat from "../assets/peaking_cat.png";
+import GroomingCat from "../assets/grooming_cat.png";
+import HandUpDog from "../assets/handUp_dog.png";
+import SleepPets from "../assets/sleep.png";
 import { getSavedInterviewResult } from "../api/aiApi.js";
 import { petSummary } from "../utils/formatPet.js";
 import { useAuth } from "../auth/AuthContext.jsx";
 import "./Match.css";
 
 const RETRY_COOLDOWN_MS = 720 * 60 * 60 * 1000;
+
+function clamp(min, max, value) {
+    return Math.min(max, Math.max(min, value));
+}
+
+function easeOutCubic(t) {
+    return 1 - Math.pow(1 - t, 3);
+}
 
 function formatRemainingTime(remainingMs) {
     if (remainingMs <= 0) return "00일 00시 00분";
@@ -28,19 +39,48 @@ function formatAvailableAt(timestamp) {
     const year = date.getFullYear();
     const month = date.getMonth() + 1;
     const day = date.getDate();
-    const hours = String(date.getHours()).padStart(2, "0");
-    const minutes = String(date.getMinutes()).padStart(2, "0");
-    return `${year}년 ${month}월 ${day}일 ${hours}:${minutes}`;
+    return `${year}년 ${month}월 ${day}일`;
 }
 
-const Match = () => {
+function TrapezoidCard({ children, className = "", points = "110,3 890,3 997,317 3,317" }) {
+    return (
+        <div className={`relative ${className}`}>
+            <svg
+                viewBox="0 0 1000 320"
+                preserveAspectRatio="none"
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 h-full w-full drop-shadow-[0_6px_20px_rgba(255,141,27,0.08)]"
+            >
+                <polygon
+                    points={points}
+                    fill="#ffffff"
+                    stroke="#FF8D1B"
+                    strokeWidth="2.5"
+                    vectorEffect="non-scaling-stroke"
+                />
+            </svg>
+            <div className="relative z-10">{children}</div>
+        </div>
+    );
+}
+
+const Match = ({ header, footer }) => {
     const location = useLocation();
     const { user, hasCompletedPbi, lastCompletedAt, refreshRecommendationStatus } = useAuth();
     const userName = user?.name || "사용자";
     const [now, setNow] = useState(() => Date.now());
     const [activePanelIndex, setActivePanelIndex] = useState(0);
+    const [chromeVisible, setChromeVisible] = useState(false);
+
     const pageRef = useRef(null);
+    const journeyRef = useRef(null);
+    const stageRef = useRef(null);
     const progressRef = useRef(null);
+    const hintRef = useRef(null);
+    const stage0Ref = useRef(null);
+    const stage1Ref = useRef(null);
+    const stage2Ref = useRef(null);
+    const stage3Ref = useRef(null);
 
     const completedTimestamp = lastCompletedAt ? Date.parse(lastCompletedAt) : NaN;
     const hasValidCompletedAt = Number.isFinite(completedTimestamp);
@@ -125,8 +165,12 @@ const Match = () => {
 
     useEffect(() => {
         const page = pageRef.current;
+        const journey = journeyRef.current;
+        const stage = stageRef.current;
         const bar = progressRef.current;
-        if (!page || !bar) return;
+        if (!page || !journey || !stage || !bar) return;
+
+        const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
         const observer = new IntersectionObserver(
             (entries) => {
@@ -142,18 +186,106 @@ const Match = () => {
         page.querySelectorAll(".match-panel").forEach((panel) => observer.observe(panel));
         page.classList.add("match-reveals-ready");
 
+        const applyLayerStyle = (el, { opacity, scale, ySvh, blurPx }) => {
+            if (!el) return;
+            el.style.opacity = String(opacity);
+            el.style.transform = `translate3d(0, ${ySvh}svh, 0) scale(${scale})`;
+            el.style.filter = blurPx > 0.05 ? `blur(${blurPx.toFixed(2)}px)` : "none";
+            el.style.pointerEvents = opacity > 0.15 ? "auto" : "none";
+        };
+
         let frame = null;
-        function updateProgress() {
+
+        function updateAll() {
             frame = null;
-            const distance = Math.max(1, page.offsetHeight - window.innerHeight);
-            const progress = Math.min(1, Math.max(0, -page.getBoundingClientRect().top / distance));
-            bar.style.setProperty("--match-progress", String(progress));
+
+            const journeyDistance = Math.max(1, journey.offsetHeight - stage.offsetHeight);
+            const p = reduceMotion
+                ? 1
+                : clamp(0, 1, -journey.getBoundingClientRect().top / journeyDistance);
+
+            setChromeVisible(p >= 0.78 || window.scrollY >= journeyDistance - 8);
+
+            if (hintRef.current) {
+                hintRef.current.style.opacity = String(clamp(0, 1, 1 - p / 0.06));
+            }
+
+            if (reduceMotion) {
+                applyLayerStyle(stage0Ref.current, { opacity: 0, scale: 0.5, ySvh: -30, blurPx: 0 });
+                applyLayerStyle(stage1Ref.current, { opacity: 0, scale: 0.5, ySvh: -30, blurPx: 0 });
+                applyLayerStyle(stage2Ref.current, { opacity: 0, scale: 0.5, ySvh: -30, blurPx: 0 });
+                applyLayerStyle(stage3Ref.current, { opacity: 1, scale: 1, ySvh: 0, blurPx: 0 });
+            } else {
+                // Stage 0: PBI 검사 (클로즈업에서 출발 -> 뒤로 멀어지며 흐려지고 사라짐)
+                const t0 = clamp(0, 1, p / 0.30);
+                const opacity0 = t0 < 0.45 ? 1 : clamp(0, 1, 1 - (t0 - 0.45) / 0.55);
+                applyLayerStyle(stage0Ref.current, {
+                    opacity: opacity0,
+                    scale: 1.06 - 0.64 * t0,
+                    ySvh: 5 - 38 * t0,
+                    blurPx: 8 * Math.pow(t0, 1.3),
+                });
+
+                // Stage 1: 1차 사용자의 성향 조사
+                const enter1 = easeOutCubic(clamp(0, 1, (p - 0.14) / 0.16));
+                const exit1 = clamp(0, 1, (p - 0.38) / 0.22);
+                const opacity1 =
+                    p < 0.14
+                        ? 0
+                        : p <= 0.38
+                        ? enter1
+                        : exit1 < 0.4
+                        ? 1
+                        : clamp(0, 1, 1 - (exit1 - 0.4) / 0.6);
+                applyLayerStyle(stage1Ref.current, {
+                    opacity: opacity1,
+                    scale: 1.16 - 0.16 * enter1 - 0.58 * exit1,
+                    ySvh: 14 * (1 - enter1) - 36 * exit1,
+                    blurPx: 4 * (1 - enter1) + 8 * Math.pow(exit1, 1.3),
+                });
+
+                // Stage 2: 2차 AI 대화
+                const enter2 = easeOutCubic(clamp(0, 1, (p - 0.44) / 0.16));
+                const exit2 = clamp(0, 1, (p - 0.68) / 0.20);
+                const opacity2 =
+                    p < 0.44
+                        ? 0
+                        : p <= 0.68
+                        ? enter2
+                        : exit2 < 0.4
+                        ? 1
+                        : clamp(0, 1, 1 - (exit2 - 0.4) / 0.6);
+                applyLayerStyle(stage2Ref.current, {
+                    opacity: opacity2,
+                    scale: 1.16 - 0.16 * enter2 - 0.58 * exit2,
+                    ySvh: 14 * (1 - enter2) - 36 * exit2,
+                    blurPx: 4 * (1 - enter2) + 8 * Math.pow(exit2, 1.3),
+                });
+
+                // Stage 3: 결과 (정착)
+                const enter3 = easeOutCubic(clamp(0, 1, (p - 0.74) / 0.14));
+                applyLayerStyle(stage3Ref.current, {
+                    opacity: p < 0.74 ? 0 : enter3,
+                    scale: 1.14 - 0.14 * enter3,
+                    ySvh: 10 * (1 - enter3),
+                    blurPx: 4 * (1 - enter3),
+                });
+            }
+
+            // Sidebar progress & active dot (starts at 결과 = journeyDistance)
+            const totalAfterJourney = Math.max(1, page.offsetHeight - window.innerHeight - journeyDistance);
+            const postProgress = clamp(0, 1, (window.scrollY - journeyDistance) / totalAfterJourney);
+            bar.style.setProperty("--match-progress", String(postProgress));
 
             const panels = Array.from(page.querySelectorAll(".match-panel"));
+            const points = [
+                journeyDistance,
+                ...panels.slice(1).map((panel) => Math.round(window.scrollY + panel.getBoundingClientRect().top - 64)),
+            ];
             let nextActive = 0;
             let bestDist = Infinity;
-            panels.forEach((panel, idx) => {
-                const dist = Math.abs(panel.getBoundingClientRect().top - 64);
+            points.forEach((pt, idx) => {
+                const dist = Math.abs(window.scrollY - pt);
                 if (dist < bestDist) {
                     bestDist = dist;
                     nextActive = idx;
@@ -162,44 +294,50 @@ const Match = () => {
             setActivePanelIndex(nextActive);
         }
 
-        function scheduleProgress() {
-            if (frame === null) frame = window.requestAnimationFrame(updateProgress);
+        function scheduleUpdate() {
+            if (frame === null) frame = window.requestAnimationFrame(updateAll);
         }
 
-        window.addEventListener("scroll", scheduleProgress, { passive: true });
-        window.addEventListener("resize", scheduleProgress);
-        updateProgress();
+        window.addEventListener("scroll", scheduleUpdate, { passive: true });
+        window.addEventListener("resize", scheduleUpdate);
+        updateAll();
 
         return () => {
             observer.disconnect();
             page.classList.remove("match-reveals-ready");
-            window.removeEventListener("scroll", scheduleProgress);
-            window.removeEventListener("resize", scheduleProgress);
+            window.removeEventListener("scroll", scheduleUpdate);
+            window.removeEventListener("resize", scheduleUpdate);
             if (frame !== null) window.cancelAnimationFrame(frame);
         };
     }, [isEligible, petLoading, pets.length]);
 
     useEffect(() => {
         const page = pageRef.current;
-        if (!page || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        const journey = journeyRef.current;
+        const stage = stageRef.current;
+        if (!page || !journey || !stage || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+            return;
+        }
 
         let settleTimer = null;
         let isAutoAligning = false;
 
         const alignNearestPanel = () => {
             if (isAutoAligning) return;
-            const panels = Array.from(page.querySelectorAll(".match-panel"));
-            if (panels.length === 0) return;
-
+            const journeyEndY = Math.max(0, journey.offsetHeight - stage.offsetHeight);
             const currentY = window.scrollY;
+
+            // 여정 구간(PBI검사 -> 1차 -> 2차 -> 결과) 안에서는 끊김 없이 자유롭게 스크롤
+            if (currentY < journeyEndY - 24) return;
+
+            const panels = Array.from(page.querySelectorAll(".match-panel"));
             const viewportHeight = window.innerHeight;
             const maxScrollY = Math.max(0, document.documentElement.scrollHeight - viewportHeight);
 
-            const snapPoints = [];
-            for (let i = 0; i < panels.length; i += 1) {
+            const snapPoints = [journeyEndY];
+            for (let i = 1; i < panels.length; i += 1) {
                 const panel = panels[i];
-                const startY =
-                    i === 0 ? 0 : Math.round(currentY + panel.getBoundingClientRect().top - 64);
+                const startY = Math.round(currentY + panel.getBoundingClientRect().top - 64);
                 const tallScrollRoom = panel.offsetHeight - (viewportHeight - 64);
 
                 if (tallScrollRoom > 24 && currentY >= startY - 2 && currentY <= startY + tallScrollRoom + 2) {
@@ -266,23 +404,39 @@ const Match = () => {
         "";
 
     const panelLabels = isEligible
-        ? ["결과 안내", "성향 및 추천 견종", "매칭 반려동물"]
-        : ["결과 안내", "성향 및 추천 견종"];
+        ? ["결과", "성향 및 추천 견종", "매칭 반려동물"]
+        : ["결과", "성향 및 추천 견종"];
 
     const scrollToPanel = (index) => {
         const page = pageRef.current;
-        if (!page) return;
+        const journey = journeyRef.current;
+        const stage = stageRef.current;
+        if (!page || !journey || !stage) return;
+
+        if (index === 0) {
+            const journeyEndY = Math.max(0, journey.offsetHeight - stage.offsetHeight);
+            window.scrollTo({ top: journeyEndY, behavior: "smooth" });
+            return;
+        }
+
         const panels = Array.from(page.querySelectorAll(".match-panel"));
         const target = panels[index];
         if (!target) return;
-        const top =
-            index === 0 ? 0 : Math.round(window.scrollY + target.getBoundingClientRect().top - 64);
+        const top = Math.round(window.scrollY + target.getBoundingClientRect().top - 64);
         window.scrollTo({ top, behavior: "smooth" });
     };
 
     return (
         <div ref={pageRef} className="match-page">
-            <nav ref={progressRef} className="match-progress" aria-label="섹션 이동">
+            <div className={`match-header ${chromeVisible ? "is-visible" : ""}`} inert={!chromeVisible}>
+                {header}
+            </div>
+
+            <nav
+                ref={progressRef}
+                className={`match-progress ${chromeVisible ? "is-visible" : ""}`}
+                aria-label="섹션 이동"
+            >
                 <div className="match-progress-track" aria-hidden="true">
                     <div className="match-progress-fill" />
                 </div>
@@ -301,40 +455,160 @@ const Match = () => {
                 })}
             </nav>
 
-            <section className="match-panel flex min-h-[calc(100svh-4rem)] flex-col justify-center bg-white px-6 py-12 pr-10 sm:px-10">
-                <header className="mx-auto max-w-2xl text-center">
-                    <h1 className="match-reveal match-reveal-up text-[32px] font-bold text-[#FF8D1B] sm:text-4xl">
-                        결과
-                    </h1>
-                    <p className="match-reveal match-reveal-up match-delay-1 mt-2 text-sm text-gray-500 sm:text-base">
-                        나와 가장 잘 맞는 반려동물 찾기
+            {/* 여정 섹션: PBI검사 -> 1차 -> 2차 -> 결과 */}
+            <section ref={journeyRef} className="match-panel relative h-[380svh] bg-white">
+                <div ref={stageRef} className="sticky top-0 h-svh overflow-hidden bg-white">
+                    {/* 원근감 있는 길 배경 */}
+                    <div className="match-road pointer-events-none absolute inset-0" aria-hidden="true" />
+                    <div
+                        className="pointer-events-none absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-white to-transparent"
+                        aria-hidden="true"
+                    />
+
+                    {/* Stage 0: PBI 검사 */}
+                    <div
+                        ref={stage0Ref}
+                        className="match-stage-layer absolute inset-0 flex flex-col items-center justify-center px-4"
+                    >
+                        <div className="relative mt-24 w-full max-w-4xl">
+                            <img
+                                src={PeakingDog}
+                                alt=""
+                                aria-hidden="true"
+                                className="pointer-events-none absolute top-0 left-1/2 z-20 w-52 -translate-x-1/2 -translate-y-[74%] select-none sm:w-72"
+                            />
+                            <TrapezoidCard className="px-10 py-10 text-center sm:px-20 sm:py-14">
+                                <h1 className="text-4xl font-extrabold tracking-tight text-[#FF8D1B] sm:text-6xl">
+                                    PBI검사
+                                </h1>
+                                <p className="mt-3 text-base font-medium text-gray-600 sm:text-xl">
+                                    나와 가장 잘 맞는 반려동물 찾기
+                                </p>
+                            </TrapezoidCard>
+                        </div>
+                    </div>
+
+                    {/* Stage 1: 1차 사용자의 성향 조사 */}
+                    <div
+                        ref={stage1Ref}
+                        className="match-stage-layer absolute inset-0 flex items-center justify-center px-4"
+                    >
+                        <div className="relative flex w-full max-w-4xl items-center justify-center">
+                            <img
+                                src={GroomingCat}
+                                alt=""
+                                aria-hidden="true"
+                                className="pointer-events-none hidden w-48 -mr-6 select-none md:block lg:w-64"
+                            />
+                            <TrapezoidCard
+                                className="w-full max-w-md px-8 py-9 text-center sm:max-w-lg sm:px-14 sm:py-12"
+                                points="145,3 855,3 997,317 3,317"
+                            >
+                                <span className="block text-2xl font-extrabold text-[#FF8D1B] sm:text-3xl">
+                                    1차
+                                </span>
+                                <h2 className="mt-2 text-lg font-bold text-[#FF8D1B] sm:text-xl">
+                                    사용자의 성향 조사
+                                </h2>
+                                <p className="mt-2 text-sm leading-relaxed text-gray-600 sm:text-base">
+                                    21문항을 통해 사용자 님의 특징을
+                                    <br />
+                                    조사했어요
+                                </p>
+                            </TrapezoidCard>
+                        </div>
+                    </div>
+
+                    {/* Stage 2: 2차 AI 대화 */}
+                    <div
+                        ref={stage2Ref}
+                        className="match-stage-layer absolute inset-0 flex items-center justify-center px-4"
+                    >
+                        <div className="relative flex w-full max-w-4xl items-center justify-center">
+                            <TrapezoidCard
+                                className="w-full max-w-md px-8 py-9 text-center sm:max-w-lg sm:px-14 sm:py-12"
+                                points="145,3 855,3 997,317 3,317"
+                            >
+                                <span className="block text-2xl font-extrabold text-[#FF8D1B] sm:text-3xl">
+                                    2차
+                                </span>
+                                <h2 className="mt-2 text-lg font-bold text-[#FF8D1B] sm:text-xl">
+                                    AI 대화
+                                </h2>
+                                <p className="mt-2 text-sm leading-relaxed text-gray-600 sm:text-base">
+                                    잇다 AI와의 대화를 통해 입양 적합성과
+                                    <br />
+                                    성향을 파악했어요
+                                </p>
+                            </TrapezoidCard>
+                            <img
+                                src={HandUpDog}
+                                alt=""
+                                aria-hidden="true"
+                                className="pointer-events-none hidden w-48 -ml-6 select-none md:block lg:w-64"
+                            />
+                        </div>
+                    </div>
+
+                    {/* Stage 3: 결과 */}
+                    <div
+                        ref={stage3Ref}
+                        className="match-stage-layer absolute inset-0 flex flex-col items-center justify-center px-4 pt-16"
+                    >
+                        <TrapezoidCard
+                            className="w-full max-w-lg px-8 py-8 text-center sm:max-w-xl sm:px-14 sm:py-10"
+                            points="145,3 855,3 997,317 3,317"
+                        >
+                            <h2 className="text-3xl font-extrabold text-[#FF8D1B] sm:text-4xl">
+                                결과
+                            </h2>
+                            {hasCompletedPbi && hasValidCompletedAt && remainingMs > 0 ? (
+                                <>
+                                    <p className="mt-3 text-sm font-semibold text-gray-900 sm:text-base">
+                                        다음 PBI 검사 가능 기간까지
+                                    </p>
+                                    <p className="mt-1 text-2xl font-bold text-[#FF8D1B] sm:text-3xl">
+                                        {formatRemainingTime(remainingMs)}
+                                    </p>
+                                    <p className="mt-2.5 text-xs text-gray-600 sm:text-sm">
+                                        앞선 모든 내용을 기반으로 매칭을 완료했어요!
+                                    </p>
+                                    <p className="mt-1.5 text-xs font-medium text-gray-400">
+                                        재검사 가능일 - {formatAvailableAt(nextAvailableTimestamp)}
+                                    </p>
+                                </>
+                            ) : (
+                                <>
+                                    <p className="mt-3 text-sm font-semibold text-gray-900 sm:text-base">
+                                        앞선 모든 내용을 기반으로 매칭을 완료했어요!
+                                    </p>
+                                    {hasCompletedPbi && (
+                                        <p className="mt-1.5 text-xs text-gray-500">
+                                            현재 재검사 대기 중입니다.
+                                        </p>
+                                    )}
+                                </>
+                            )}
+                        </TrapezoidCard>
+                        <img
+                            src={SleepPets}
+                            alt=""
+                            aria-hidden="true"
+                            className="pointer-events-none -mt-3 w-56 select-none sm:w-72"
+                        />
+                    </div>
+
+                    <p
+                        ref={hintRef}
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-x-0 bottom-7 z-30 mx-auto w-fit rounded-full bg-black/60 px-4 py-1.5 text-xs text-white sm:text-sm"
+                    >
+                        아래로 스크롤해 여정을 확인하세요 ↓
                     </p>
-                    {hasCompletedPbi && hasValidCompletedAt && remainingMs > 0 && (
-                        <div className="match-reveal match-reveal-up match-delay-2 mt-5">
-                            <p className="text-xs font-medium text-gray-500">
-                                재검사 가능일 · {formatAvailableAt(nextAvailableTimestamp)}
-                            </p>
-                            <p className="mt-1.5 text-sm font-semibold text-gray-900">
-                                다음 PBI 검사 가능 기간까지
-                            </p>
-                            <p className="mt-1 text-2xl font-bold text-[#FF8D1B]">
-                                {formatRemainingTime(remainingMs)}
-                            </p>
-                        </div>
-                    )}
-                    {hasCompletedPbi && !hasValidCompletedAt && (
-                        <div className="match-reveal match-reveal-up match-delay-2 mt-5">
-                            <p className="text-sm font-semibold text-gray-900">
-                                현재 재검사 대기 중입니다.
-                            </p>
-                            <p className="mt-1 text-xs text-gray-500">
-                                완료 기준일 정보가 없어 남은 기간을 표시할 수 없습니다.
-                            </p>
-                        </div>
-                    )}
-                </header>
+                </div>
             </section>
 
+            {/* Panel 2: 성향 및 추천 견종 */}
             <section className="match-panel flex min-h-[calc(100svh-4rem)] flex-col justify-center bg-[#fff9f1] px-6 pt-20 pb-10 pr-10 sm:px-10 sm:pt-24 sm:pb-12">
                 <div className="relative mx-auto w-full max-w-4xl rounded-[24px] border border-[#FFEAD5] bg-[#FFFCF8] px-6 py-5 text-center shadow-[0_4px_16px_rgba(0,0,0,0.06)] sm:px-10 sm:py-6">
                     <img
@@ -384,6 +658,7 @@ const Match = () => {
                 </div>
             </section>
 
+            {/* Panel 3: 매칭 반려동물 */}
             {isEligible && (
                 <section className="match-panel flex min-h-[calc(100svh-4rem)] flex-col justify-center bg-white px-6 pt-28 pb-16 pr-10 sm:px-10 sm:pt-32">
                     <div className="relative mx-auto w-full max-w-4xl rounded-3xl border border-gray-200/80 bg-white px-6 py-8 shadow-[0_4px_16px_rgba(0,0,0,0.06)] sm:px-10 sm:py-10">
@@ -440,6 +715,8 @@ const Match = () => {
                     </div>
                 </section>
             )}
+
+            {footer}
         </div>
     );
 };

@@ -61,9 +61,10 @@ function App() {
     const isInfoPage = pathname === '/' || pathname === '/info';
     const header = <Header isLoggedIn={isLoggedIn} userName={user?.name || ''} />;
     const infoPage = <Info header={header} footer={<Footer />} />;
+    const matchPage = <Match header={header} footer={<Footer />} />;
 
     useLayoutEffect(() => {
-        if (isInfoPage || pathname === '/home') {
+        if (isInfoPage || pathname === '/home' || pathname === '/match') {
             window.scrollTo({ top: 0, behavior: 'instant' });
         }
     }, [isInfoPage, pathname]);
@@ -72,6 +73,7 @@ function App() {
         <Routes>
             <Route path="/" element={infoPage} />
             <Route path="/info" element={infoPage} />
+            <Route path="/match" element={matchPage} />
             <Route path="/login" element={<Login onLogin={handleLogin} onSignup={() => navigate('/signup')} />} />
             <Route path="/signup" element={<Signup onSignup={signupApi} />} />
             <Route path="/resetpassword" element={<ResetPassword />} />
@@ -108,7 +110,6 @@ function App() {
                 <Route path="/adopt" element={<AdoptList />} />
                 <Route path="/adopt/:id" element={<AdoptDetail />} />
                 <Route path="/shelter/:id?" element={<ShelterList />} />
-                <Route path="/match" element={<Match />} />
                 <Route path="/admin/animalHide" element={<AnimalHideLayout />}>
                     <Route index element={<AnimalHideList />} />
                 </Route>
