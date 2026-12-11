@@ -43,14 +43,16 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [isAuthLoading, setIsAuthLoading] = useState(true);
   const [hasCompletedPbi, setHasCompletedPbi] = useState(false);
+  const [lastCompletedAt, setLastCompletedAt] = useState(null);
   const authVersion = useRef(0);
 
   const refreshRecommendationStatus = useCallback(async () => {
     const versionAtStart = authVersion.current;
     try {
-      const { completed } = await getRecommendationStatus();
+      const { completed, lastCompletedAt: nextCompletedAt } = await getRecommendationStatus();
       if (versionAtStart === authVersion.current) {
         setHasCompletedPbi(Boolean(completed));
+        setLastCompletedAt(nextCompletedAt ?? null);
       }
       return Boolean(completed);
     } catch {
@@ -69,18 +71,20 @@ export function AuthProvider({ children }) {
         if (!isActive || versionAtStart !== authVersion.current) return;
         const [userInfo, statusResult] = await Promise.all([
           loadFullUser(),
-          getRecommendationStatus().catch(() => ({ completed: false })),
+          getRecommendationStatus().catch(() => ({ completed: false, lastCompletedAt: null })),
         ]);
 
         if (isActive && versionAtStart === authVersion.current) {
           setUser(userInfo);
           setHasCompletedPbi(Boolean(statusResult?.completed));
+          setLastCompletedAt(statusResult?.lastCompletedAt ?? null);
         }
       } catch {
         if (isActive && versionAtStart === authVersion.current) {
           tokenStore.clear();
           setUser(null);
           setHasCompletedPbi(false);
+          setLastCompletedAt(null);
         }
       } finally {
         if (isActive && versionAtStart === authVersion.current) {
@@ -106,8 +110,9 @@ export function AuthProvider({ children }) {
     setUser((current) => (current ? normalizeUser({ ...current, ...patch }) : current));
   }
 
-  function markPbiCompleted() {
+  function markPbiCompleted(completedAt) {
     setHasCompletedPbi(true);
+    setLastCompletedAt(completedAt ?? new Date().toISOString());
   }
 
   function logout() {
@@ -116,6 +121,7 @@ export function AuthProvider({ children }) {
     authVersion.current += 1;
     setUser(null);
     setHasCompletedPbi(false);
+    setLastCompletedAt(null);
     setIsAuthLoading(false);
   }
 
@@ -126,6 +132,7 @@ export function AuthProvider({ children }) {
             isLoggedIn: user !== null,
             isAuthLoading,
             hasCompletedPbi,
+            lastCompletedAt,
             refreshRecommendationStatus,
             markPbiCompleted,
             login,

@@ -185,8 +185,14 @@ export async function getRecommendationStatus() {
         : payload;
 
     const completed = parseStatusFlag(rawFlag);
+    const lastCompletedAt =
+      typeof payload === "object" && payload !== null
+        ? payload.lastCompletedAt ?? payload.last_completed_at ?? null
+        : null;
+
     return {
       completed,
+      lastCompletedAt,
       raw: data,
     };
   } catch (error) {

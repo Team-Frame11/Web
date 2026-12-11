@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import SafeImage from "../components/SafeImage/SafeImage.jsx";
 import useFetch from "../hooks/useFetch.js";
@@ -7,10 +8,43 @@ import { getSavedInterviewResult } from "../api/aiApi.js";
 import { petSummary } from "../utils/formatPet.js";
 import { useAuth } from "../auth/AuthContext.jsx";
 
+const RETRY_COOLDOWN_MS = 720 * 60 * 60 * 1000;
+
+function formatRemainingTime(remainingMs) {
+    if (remainingMs <= 0) return "00일 00시 00분";
+    const totalMinutes = Math.ceil(remainingMs / (60 * 1000));
+    const days = Math.floor(totalMinutes / (24 * 60));
+    const hours = Math.floor((totalMinutes % (24 * 60)) / 60);
+    const minutes = totalMinutes % 60;
+    const pad = (value) => String(value).padStart(2, "0");
+    return `${pad(days)}일 ${pad(hours)}시 ${pad(minutes)}분`;
+}
+
 const Match = () => {
     const location = useLocation();
-    const { user } = useAuth();
+    const { user, hasCompletedPbi, lastCompletedAt, refreshRecommendationStatus } = useAuth();
     const userName = user?.name || "사용자";
+    const [now, setNow] = useState(() => Date.now());
+
+    const completedTimestamp = lastCompletedAt ? Date.parse(lastCompletedAt) : NaN;
+    const hasValidCompletedAt = Number.isFinite(completedTimestamp);
+    const remainingMs = hasValidCompletedAt
+        ? completedTimestamp + RETRY_COOLDOWN_MS - now
+        : null;
+
+    useEffect(() => {
+        if (!hasCompletedPbi || !hasValidCompletedAt) return;
+        const timer = window.setInterval(() => {
+            setNow(Date.now());
+        }, 15000);
+        return () => window.clearInterval(timer);
+    }, [hasCompletedPbi, hasValidCompletedAt]);
+
+    useEffect(() => {
+        if (hasCompletedPbi && remainingMs !== null && remainingMs <= 0) {
+            refreshRecommendationStatus();
+        }
+    }, [hasCompletedPbi, remainingMs, refreshRecommendationStatus]);
 
     const interviewResult =
         location.state?.interviewResult ||
@@ -71,6 +105,26 @@ const Match = () => {
             <header className="mb-8 text-center">
                 <h1 className="text-[32px] font-bold text-[#FF8D1B]">결과</h1>
                 <p className="mt-2 text-sm text-gray-500">나와 가장 잘 맞는 반려동물 찾기</p>
+                {hasCompletedPbi && hasValidCompletedAt && remainingMs > 0 && (
+                    <div className="mt-4">
+                        <p className="text-sm font-semibold text-gray-900">
+                            다음 PBI 검사 가능 기간까지
+                        </p>
+                        <p className="mt-1 text-2xl font-bold text-[#FF8D1B]">
+                            {formatRemainingTime(remainingMs)}
+                        </p>
+                    </div>
+                )}
+                {hasCompletedPbi && !hasValidCompletedAt && (
+                    <div className="mt-4">
+                        <p className="text-sm font-semibold text-gray-900">
+                            현재 재검사 대기 중입니다.
+                        </p>
+                        <p className="mt-1 text-xs text-gray-500">
+                            완료 기준일 정보가 없어 남은 기간을 표시할 수 없습니다.
+                        </p>
+                    </div>
+                )}
             </header>
 
             <section className="mx-auto max-w-170 rounded-[24px] border border-[#FFE7D1] bg-[#FFF9F2] px-6 py-8 text-center sm:px-10 sm:py-10">
