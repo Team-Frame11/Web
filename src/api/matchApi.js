@@ -185,8 +185,14 @@ export async function getRecommendationStatus() {
         : payload;
 
     const completed = parseStatusFlag(rawFlag);
+    const lastCompletedAt =
+      typeof payload === "object" && payload !== null
+        ? payload.lastCompletedAt ?? payload.last_completed_at ?? null
+        : null;
+
     return {
       completed,
+      lastCompletedAt,
       raw: data,
     };
   } catch (error) {
@@ -202,11 +208,85 @@ export async function getRecommendationStatus() {
   }
 }
 
-export async function saveMatchResult(matchData) {
+export async function saveUserAnalysis(userId, content) {
+  const numericUserId = Number(userId);
+  const normalizedContent = typeof content === "string" ? content.trim() : "";
+
+  if (!Number.isInteger(numericUserId) || numericUserId <= 0) {
+    throw new Error("분석 결과를 저장할 사용자 ID가 올바르지 않습니다.");
+  }
+
+  if (!normalizedContent) {
+    throw new Error("저장할 AI 분석 결과 내용이 비어 있습니다.");
+  }
+
+  try {
+    const { data } = await client.post(
+      "/api/analyses",
+      {
+        userId: numericUserId,
+        content: normalizedContent,
+      },
+      { skipAuth: true }
+    );
+    return data;
+  } catch (error) {
+    const status = error.response?.status;
+    const message =
+      error.response?.data?.message ??
+      (status === 404
+        ? "사용자를 찾을 수 없습니다."
+        : STATUS_MESSAGES[status] ?? "AI 분석 결과 저장 중 오류가 발생했습니다.");
+    const err = new Error(message);
+    err.status = status;
+    err.response = error.response;
+    throw err;
+  }
+}
+
+export async function getUserAnalysis(userId) {
+  const numericUserId = Number(userId);
+
+  if (!Number.isInteger(numericUserId) || numericUserId <= 0) {
+    throw new Error("조회할 사용자 ID가 올바르지 않습니다.");
+  }
+
+  try {
+    const { data } = await client.get(`/api/analyses/${numericUserId}`, {
+      skipAuth: true,
+    });
+    return data;
+  } catch (error) {
+    const status = error.response?.status;
+    if (status === 404) {
+      return null;
+    }
+    const message =
+      error.response?.data?.message ??
+      STATUS_MESSAGES[status] ??
+      "AI 분석 결과 조회 중 오류가 발생했습니다.";
+    const err = new Error(message);
+    err.status = status;
+    err.response = error.response;
+    throw err;
+  }
+}
+
+export async function saveMatchResult(matchData, userId) {
   const targetData = matchData || getSavedInterviewResult();
   if (targetData) {
     setCachedMatchInfo(targetData);
     await saveRecommendedBreed(targetData);
+
+    const targetUserId = userId ?? targetData.userId ?? targetData.user_id;
+    const analysisContent = targetData.total_verdict ?? targetData.verdict ?? "";
+    if (targetUserId && typeof analysisContent === "string" && analysisContent.trim()) {
+      try {
+        await saveUserAnalysis(targetUserId, analysisContent);
+      } catch (analysisError) {
+        console.warn("AI 분석 결과 서버 저장 건너뜀:", analysisError?.message);
+      }
+    }
   }
   return targetData;
 }
@@ -217,6 +297,8 @@ const matchApi = {
   getRecommendationStatus,
   getMatchResult,
   saveMatchResult,
+  saveUserAnalysis,
+  getUserAnalysis,
   setCachedMatchInfo,
   getCachedMatchInfo,
 };
