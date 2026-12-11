@@ -1,34 +1,5 @@
 import aiClient from "./aiClient.js";
 
-let savedInterviewResult = null;
-
-export function setSavedInterviewResult(data) {
-  savedInterviewResult = data;
-  if (typeof window !== "undefined" && window.sessionStorage && data) {
-    try {
-      window.sessionStorage.setItem("interview_result", JSON.stringify(data));
-    } catch {
-      // Keep using the in-memory result if browser storage is unavailable.
-    }
-  }
-}
-
-export function getSavedInterviewResult() {
-  if (savedInterviewResult) return savedInterviewResult;
-  if (typeof window !== "undefined" && window.sessionStorage) {
-    try {
-      const stored = window.sessionStorage.getItem("interview_result");
-      if (stored) {
-        savedInterviewResult = JSON.parse(stored);
-        return savedInterviewResult;
-      }
-    } catch {
-      // Keep using the in-memory result if browser storage is unavailable.
-    }
-  }
-  return null;
-}
-
 export async function getFirstQuestion(params) {
   const payload =
     typeof params === "string"
@@ -75,7 +46,6 @@ export async function getInterviewResult(params) {
         };
 
   const { data } = await aiClient.post("/api/ai/interview/result", payload);
-  setSavedInterviewResult(data);
   return data;
 }
 
@@ -85,19 +55,11 @@ export async function analyzeBreed(params) {
   return data;
 }
 
-export async function sendRecommendationToServer(recommendationData, userId) {
-  const { saveMatchResult } = await import("./matchApi.js");
-  return saveMatchResult(recommendationData, userId);
-}
-
 const aiApi = {
   getFirstQuestion,
   getFollowUpQuestion,
   getInterviewResult,
   analyzeBreed,
-  sendRecommendationToServer,
-  setSavedInterviewResult,
-  getSavedInterviewResult,
 };
 
 export default aiApi;

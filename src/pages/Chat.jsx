@@ -4,6 +4,7 @@ import Arrow from "../assets/ui/arrow.svg"
 import Logo from '../assets/ui/Logo.svg'
 import Message from '../components/Message.jsx'
 import aiApi from '../api/aiApi.js'
+import { saveRecommendedBreed } from '../api/matchApi.js'
 import { useAuth } from '../auth/AuthContext.jsx'
 
 function checkIsLastQuestion(res) {
@@ -97,34 +98,11 @@ export default function Chat() {
   const location = useLocation()
   const { user } = useAuth()
 
-  const searchParams = new URLSearchParams(location.search)
-  const initialAssessmentId =
-    location.state?.assessment_id ||
-    location.state?.assessmentId ||
-    searchParams.get('assessment_id') ||
-    sessionStorage.getItem('assessment_id') ||
-      '5d657edf-21c8-484e-91ed-b1cec5dc174e'
-
-  const [assessmentId, setAssessmentId] = useState(initialAssessmentId)
-
-  useEffect(() => {
-    const passedId =
-      location.state?.assessment_id ||
-      location.state?.assessmentId ||
-      searchParams.get('assessment_id') ||
-      sessionStorage.getItem('assessment_id')
-
-    if (passedId && passedId !== assessmentId) {
-      setAssessmentId(passedId)
-    }
-  }, [location.state, location.search])
-
-  useEffect(() => {
-    if (assessmentId) {
-      sessionStorage.setItem('assessment_id', assessmentId)
-    }
-  }, [assessmentId])
+  const [assessmentId, setAssessmentId] = useState(location.state.assessment_id)
   const [messages, setMessages] = useState([])
+  const [saveError, setSaveError] = useState("")
+  const [savingResult, setSavingResult] = useState(false)
+  const isSavingResult = useRef(false)
   const [previousTurns, setPreviousTurns] = useState([])
   const [currentQuestion, setCurrentQuestion] = useState(null)
   const [isInterviewEnded, setIsInterviewEnded] = useState(false)
@@ -162,6 +140,39 @@ export default function Chat() {
     navigate('/match', { state: latestResultRef.current })
   }, [navigate])
 
+  const publishInterviewResult = async (result) => {
+    if (isSavingResult.current) return
+    isSavingResult.current = true
+    setSavingResult(true)
+    setSaveError("")
+
+    try {
+      if (result.total !== false) await saveRecommendedBreed(result.recommendation)
+
+      latestResultRef.current = result
+      try {
+        sessionStorage.setItem('interview_result', JSON.stringify(result))
+      } catch {
+        // The current result remains available through router state.
+      }
+      setMessages((prev) => [
+        ...prev,
+        createMessage('ai', '아래의 버튼을 통해 결과 확인 페이지로 넘어가세요.', { type: 'result' }),
+      ])
+    } catch (error) {
+      if (error.response?.status === 409) {
+        navigate('/survey', { replace: true })
+        return
+      }
+      setSaveError('검사 결과를 저장하지 못했어요. 다시 저장해 주세요.')
+    } finally {
+      isSavingResult.current = false
+      setSavingResult(false)
+    }
+  }
+
+  const pendingResultRef = useRef(null)
+
   const fetchAndAppendInterviewResult = async (targetAssessmentId) => {
     if (hasRequestedResultRef.current) return
     hasRequestedResultRef.current = true
@@ -170,43 +181,8 @@ export default function Chat() {
 
     try {
       const result = await aiApi.getInterviewResult(targetAssessmentId)
-
-      const resolvedUserId =
-        user?.userId ??
-        location.state?.userId ??
-        location.state?.user_id ??
-        sessionStorage.getItem('userId')
-
-      const recommendationData = {
-        ...result,
-        userId: resolvedUserId,
-        recommendation: result?.recommendation,
-        gender: result?.gender,
-        min_age: result?.min_age,
-        max_age: result?.max_age,
-        min_weight: result?.min_weight,
-        max_weight: result?.max_weight,
-      }
-      sessionStorage.setItem('interview_result', JSON.stringify(recommendationData))
-      latestResultRef.current = recommendationData
-      aiApi.setSavedInterviewResult(recommendationData)
-
-      try {
-        if (recommendationData.total !== false) {
-          await aiApi.sendRecommendationToServer(recommendationData, resolvedUserId)
-        }
-      } catch (saveErr) {
-        console.warn('서버 매칭 결과 저장 건너뜀:', saveErr?.message)
-      }
-
-      setMessages((prev) => [
-        ...prev,
-        createMessage(
-          'ai',
-          '아래의 버튼을 통해 결과 확인 페이지로 넘어가세요.',
-          { type: 'result' }
-        ),
-      ])
+      pendingResultRef.current = { ...result, userId: user?.userId }
+      await publishInterviewResult(pendingResultRef.current)
     } catch (resultErr) {
       console.error('면접 결과 조회 실패:', resultErr)
       setMessages((prev) => [
@@ -224,14 +200,8 @@ export default function Chat() {
       setIsLoading(true)
 
       try {
-        const activeAssessmentId =
-          assessmentId ||
-          location.state?.assessment_id ||
-          location.state?.assessmentId ||
-          sessionStorage.getItem('assessment_id')
-
         const res = await aiApi.getFirstQuestion({
-          assessment_id: activeAssessmentId,
+          assessment_id: assessmentId,
           answers: location.state?.answers || location.state?.surveyData,
           profile: location.state?.profile,
         })
@@ -280,7 +250,7 @@ export default function Chat() {
     }, 700)
   }
 
-  const handleSendMessage = useCallback(async (trimmed) => {
+  const handleSendMessage = async (trimmed) => {
     if (
       !trimmed ||
       isSubmittingRef.current ||
@@ -371,7 +341,7 @@ export default function Chat() {
     } finally {
       setIsLoading(false)
     }
-  }, [assessmentId, currentQuestion, isLoading, isInterviewEnded, previousTurns])
+  }
 
   const inputDisabled = (!isExamStarted && !isOverlayDismissed) || isLoading || isInterviewEnded
 
@@ -407,7 +377,7 @@ export default function Chat() {
               />
             ))}
 
-            {isLoading && (
+            {(isLoading || savingResult) && (
               <div className="flex items-start gap-3 justify-start">
                 <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-gray-200 bg-white shadow-xs">
                   <img src={Logo} alt="잇다 AI" className="h-5 w-auto object-contain" />
@@ -421,6 +391,19 @@ export default function Chat() {
               </div>
             )}
 
+            {saveError && (
+              <div role="alert" className="space-y-2 rounded-xl bg-orange-50 px-4 py-3 text-sm">
+                <p>{saveError}</p>
+                <button
+                  type="button"
+                  onClick={() => publishInterviewResult(pendingResultRef.current)}
+                  disabled={savingResult}
+                  className="cursor-pointer font-semibold text-orange-800 underline"
+                >
+                  결과 다시 저장하기
+                </button>
+              </div>
+            )}
             <div ref={messagesEndRef} />
           </div>
         </div>

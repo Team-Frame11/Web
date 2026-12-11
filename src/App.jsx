@@ -18,6 +18,7 @@ import Header from './components/Header/Header.jsx'
 import Footer from './components/Footer/Footer.jsx'
 import Chat from './pages/Chat.jsx'
 import Survey from "./pages/Survey.jsx";
+import PbiEntry from "./components/PbiEntry.jsx";
 
 import { login as loginApi, signup as signupApi } from './api/authApi'
 import { useAuth } from './auth/AuthContext'
@@ -40,6 +41,7 @@ function App() {
     const pathname = location.pathname.replace(/\/+$/, '') || '/';
     const isInfoPage = pathname === '/' || pathname === '/info';
     const showSiteChrome = !isAuthPage && !isInfoPage;
+    const hasAssessment = Boolean(location.state?.assessment_id);
     const header = <Header isLoggedIn={isLoggedIn} userName={user?.name || ''} />;
     const infoPage = <Info header={header} footer={<Footer />} />;
 
@@ -72,8 +74,11 @@ function App() {
                     <Route path="/adopt" element={<AdoptList />} />
                     <Route path="/adopt/:id" element={<AdoptDetail />} />
                     <Route path="/shelter/:id?" element={<ShelterList />} />
-                    <Route path="/chat" element={<Chat />} />
-                    <Route path="/survey" element={<Survey />} />
+                    <Route
+                        path="/chat"
+                        element={<PbiEntry key="chat">{hasAssessment ? <Chat /> : <Navigate to="/survey" replace />}</PbiEntry>}
+                    />
+                    <Route path="/survey" element={<PbiEntry key="survey"><Survey /></PbiEntry>} />
                     <Route path="/match" element={<Match />} />
                     <Route path="/admin/animalHide" element={<AnimalHideLayout />}>
                         <Route index element={<AnimalHideList />} />
