@@ -216,82 +216,109 @@ const Match = ({ header, footer }) => {
                 applyLayerStyle(stage2Ref.current, { opacity: 0, scale: 0.5, ySvh: -30, blurPx: 0 });
                 applyLayerStyle(stage3Ref.current, { opacity: 1, scale: 1, ySvh: 0, blurPx: 0 });
             } else {
-                // Stage 0: PBI 검사 (클로즈업에서 출발 -> 뒤로 멀어지며 흐려지고 사라짐)
-                const t0 = clamp(0, 1, p / 0.30);
-                const opacity0 = t0 < 0.45 ? 1 : clamp(0, 1, 1 - (t0 - 0.45) / 0.55);
+                // Stage 0: PBI 검사 (클로즈업에서 출발 -> 길을 따라 상단 소실점(-50svh)까지 작아지며 사라짐)
+                const t0 = clamp(0, 1, p / 0.34);
+                const z0 = 12 * Math.pow(t0, 1.35);
+                const persp0 = 1 / (1 + z0);
+                const opacity0 = t0 < 0.88 ? 1 : clamp(0, 1, 1 - (t0 - 0.88) / 0.12);
                 applyLayerStyle(stage0Ref.current, {
                     opacity: opacity0,
-                    scale: 1.06 - 0.64 * t0,
-                    ySvh: 5 - 38 * t0,
-                    blurPx: 8 * Math.pow(t0, 1.3),
+                    scale: 1.06 * persp0,
+                    ySvh: 4 * persp0 - 50 * (1 - persp0),
+                    blurPx: 0,
                 });
 
                 // Stage 1: 1차 사용자의 성향 조사
-                const enter1 = easeOutCubic(clamp(0, 1, (p - 0.14) / 0.16));
-                const exit1 = clamp(0, 1, (p - 0.38) / 0.22);
+                const enter1 = easeOutCubic(clamp(0, 1, (p - 0.16) / 0.16));
+                const exit1 = clamp(0, 1, (p - 0.38) / 0.28);
+                const z1 = 12 * Math.pow(exit1, 1.35);
+                const persp1 = 1 / (1 + z1);
                 const opacity1 =
-                    p < 0.14
+                    p < 0.16
                         ? 0
                         : p <= 0.38
-                        ? enter1
-                        : exit1 < 0.4
+                        ? clamp(0, 1, enter1 * 2.2)
+                        : exit1 < 0.88
                         ? 1
-                        : clamp(0, 1, 1 - (exit1 - 0.4) / 0.6);
+                        : clamp(0, 1, 1 - (exit1 - 0.88) / 0.12);
                 applyLayerStyle(stage1Ref.current, {
                     opacity: opacity1,
-                    scale: 1.16 - 0.16 * enter1 - 0.58 * exit1,
-                    ySvh: 14 * (1 - enter1) - 36 * exit1,
-                    blurPx: 4 * (1 - enter1) + 8 * Math.pow(exit1, 1.3),
+                    scale: (1 + 0.22 * (1 - enter1)) * persp1,
+                    ySvh: 34 * (1 - enter1) - 50 * (1 - persp1),
+                    blurPx: 0,
                 });
 
                 // Stage 2: 2차 AI 대화
-                const enter2 = easeOutCubic(clamp(0, 1, (p - 0.44) / 0.16));
-                const exit2 = clamp(0, 1, (p - 0.68) / 0.20);
+                const enter2 = easeOutCubic(clamp(0, 1, (p - 0.46) / 0.16));
+                const exit2 = clamp(0, 1, (p - 0.68) / 0.24);
+                const z2 = 12 * Math.pow(exit2, 1.35);
+                const persp2 = 1 / (1 + z2);
                 const opacity2 =
-                    p < 0.44
+                    p < 0.46
                         ? 0
                         : p <= 0.68
-                        ? enter2
-                        : exit2 < 0.4
+                        ? clamp(0, 1, enter2 * 2.2)
+                        : exit2 < 0.88
                         ? 1
-                        : clamp(0, 1, 1 - (exit2 - 0.4) / 0.6);
+                        : clamp(0, 1, 1 - (exit2 - 0.88) / 0.12);
                 applyLayerStyle(stage2Ref.current, {
                     opacity: opacity2,
-                    scale: 1.16 - 0.16 * enter2 - 0.58 * exit2,
-                    ySvh: 14 * (1 - enter2) - 36 * exit2,
-                    blurPx: 4 * (1 - enter2) + 8 * Math.pow(exit2, 1.3),
+                    scale: (1 + 0.22 * (1 - enter2)) * persp2,
+                    ySvh: 34 * (1 - enter2) - 50 * (1 - persp2),
+                    blurPx: 0,
                 });
 
                 // Stage 3: 결과 (정착)
-                const enter3 = easeOutCubic(clamp(0, 1, (p - 0.74) / 0.14));
+                const enter3 = easeOutCubic(clamp(0, 1, (p - 0.76) / 0.14));
                 applyLayerStyle(stage3Ref.current, {
-                    opacity: p < 0.74 ? 0 : enter3,
-                    scale: 1.14 - 0.14 * enter3,
-                    ySvh: 10 * (1 - enter3),
-                    blurPx: 4 * (1 - enter3),
+                    opacity: p < 0.76 ? 0 : clamp(0, 1, enter3 * 2.2),
+                    scale: 1 + 0.18 * (1 - enter3),
+                    ySvh: 28 * (1 - enter3),
+                    blurPx: 0,
                 });
             }
 
-            // Sidebar progress & active dot (starts at 결과 = journeyDistance)
-            const totalAfterJourney = Math.max(1, page.offsetHeight - window.innerHeight - journeyDistance);
-            const postProgress = clamp(0, 1, (window.scrollY - journeyDistance) / totalAfterJourney);
-            bar.style.setProperty("--match-progress", String(postProgress));
-
+            // Sidebar progress & active dot (aligned 1:1 with 결과 -> 성향/견종 -> 매칭 동물)
             const panels = Array.from(page.querySelectorAll(".match-panel"));
             const points = [
                 journeyDistance,
                 ...panels.slice(1).map((panel) => Math.round(window.scrollY + panel.getBoundingClientRect().top - 64)),
             ];
+
             let nextActive = 0;
-            let bestDist = Infinity;
-            points.forEach((pt, idx) => {
-                const dist = Math.abs(window.scrollY - pt);
-                if (dist < bestDist) {
-                    bestDist = dist;
-                    nextActive = idx;
-                }
-            });
+            if (points.length > 1 && window.scrollY >= points[points.length - 1]) {
+                nextActive = points.length - 1;
+            } else {
+                let bestDist = Infinity;
+                points.forEach((pt, idx) => {
+                    const dist = Math.abs(window.scrollY - pt);
+                    if (dist < bestDist) {
+                        bestDist = dist;
+                        nextActive = idx;
+                    }
+                });
+            }
             setActivePanelIndex(nextActive);
+
+            let barProgress = 0;
+            if (points.length > 1) {
+                const currentScroll = window.scrollY;
+                if (currentScroll <= points[0]) {
+                    barProgress = 0;
+                } else if (currentScroll >= points[points.length - 1]) {
+                    barProgress = 1;
+                } else {
+                    for (let i = 0; i < points.length - 1; i += 1) {
+                        if (currentScroll >= points[i] && currentScroll <= points[i + 1]) {
+                            const segLen = Math.max(1, points[i + 1] - points[i]);
+                            const segRatio = clamp(0, 1, (currentScroll - points[i]) / segLen);
+                            barProgress = (i + segRatio) / (points.length - 1);
+                            break;
+                        }
+                    }
+                }
+            }
+            bar.style.setProperty("--match-progress", String(barProgress));
         }
 
         function scheduleUpdate() {
@@ -456,7 +483,7 @@ const Match = ({ header, footer }) => {
             </nav>
 
             {/* 여정 섹션: PBI검사 -> 1차 -> 2차 -> 결과 */}
-            <section ref={journeyRef} className="match-panel relative h-[380svh] bg-white">
+            <section ref={journeyRef} className="match-panel relative h-[520svh] bg-white">
                 <div ref={stageRef} className="sticky top-0 h-svh overflow-hidden bg-white">
                     {/* 원근감 있는 길 배경 */}
                     <div className="match-road pointer-events-none absolute inset-0" aria-hidden="true" />
@@ -470,12 +497,12 @@ const Match = ({ header, footer }) => {
                         ref={stage0Ref}
                         className="match-stage-layer absolute inset-0 flex flex-col items-center justify-center px-4"
                     >
-                        <div className="relative mt-24 w-full max-w-4xl">
+                        <div className="relative mt-28 w-full max-w-4xl sm:mt-32">
                             <img
                                 src={PeakingDog}
                                 alt=""
                                 aria-hidden="true"
-                                className="pointer-events-none absolute top-0 left-1/2 z-20 w-52 -translate-x-1/2 -translate-y-[74%] select-none sm:w-72"
+                                className="pointer-events-none absolute top-0 left-1/2 z-20 w-64 -translate-x-1/2 -translate-y-[79%] select-none sm:w-96"
                             />
                             <TrapezoidCard className="px-10 py-10 text-center sm:px-20 sm:py-14">
                                 <h1 className="text-4xl font-extrabold tracking-tight text-[#FF8D1B] sm:text-6xl">
@@ -553,10 +580,10 @@ const Match = ({ header, footer }) => {
                     {/* Stage 3: 결과 */}
                     <div
                         ref={stage3Ref}
-                        className="match-stage-layer absolute inset-0 flex flex-col items-center justify-center px-4 pt-16"
+                        className="match-stage-layer absolute inset-0 flex flex-col items-center justify-center px-4 pt-14"
                     >
                         <TrapezoidCard
-                            className="w-full max-w-lg px-8 py-8 text-center sm:max-w-xl sm:px-14 sm:py-10"
+                            className="w-full max-w-lg px-8 py-7 text-center sm:max-w-xl sm:px-14 sm:py-8"
                             points="145,3 855,3 997,317 3,317"
                         >
                             <h2 className="text-3xl font-extrabold text-[#FF8D1B] sm:text-4xl">
@@ -594,7 +621,7 @@ const Match = ({ header, footer }) => {
                             src={SleepPets}
                             alt=""
                             aria-hidden="true"
-                            className="pointer-events-none -mt-3 w-56 select-none sm:w-72"
+                            className="pointer-events-none -mt-3 w-72 select-none sm:w-[26rem]"
                         />
                     </div>
 
@@ -603,13 +630,13 @@ const Match = ({ header, footer }) => {
                         aria-hidden="true"
                         className="pointer-events-none absolute inset-x-0 bottom-7 z-30 mx-auto w-fit rounded-full bg-black/60 px-4 py-1.5 text-xs text-white sm:text-sm"
                     >
-                        아래로 스크롤해 여정을 확인하세요 ↓
+                        아래로 스크롤 하세요 ↓
                     </p>
                 </div>
             </section>
 
             {/* Panel 2: 성향 및 추천 견종 */}
-            <section className="match-panel flex min-h-[calc(100svh-4rem)] flex-col justify-center bg-[#fff9f1] px-6 pt-20 pb-10 pr-10 sm:px-10 sm:pt-24 sm:pb-12">
+            <section className="match-panel flex min-h-[calc(100svh-4rem)] flex-col justify-center bg-[#FFF2E3] px-6 pt-20 pb-10 pr-10 sm:px-10 sm:pt-24 sm:pb-12">
                 <div className="relative mx-auto w-full max-w-4xl rounded-[24px] border border-[#FFEAD5] bg-[#FFFCF8] px-6 py-5 text-center shadow-[0_4px_16px_rgba(0,0,0,0.06)] sm:px-10 sm:py-6">
                     <img
                         src={PeakingDog}

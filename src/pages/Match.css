@@ -119,13 +119,13 @@
 }
 
 .match-road {
-    clip-path: polygon(34% 0%, 66% 0%, 96% 100%, 4% 100%);
+    clip-path: polygon(45% 0%, 55% 0%, 98% 100%, 2% 100%);
     background: linear-gradient(180deg, #FFF7EE 0%, #FFF2E3 100%);
 }
 
 @media (min-width: 768px) {
     .match-road {
-        clip-path: polygon(43% 0%, 57% 0%, 88% 100%, 12% 100%);
+        clip-path: polygon(47% 0%, 53% 0%, 92% 100%, 8% 100%);
     }
 }
 
