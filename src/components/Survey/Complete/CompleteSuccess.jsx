@@ -1,37 +1,6 @@
-import React from "react";
-import { useNavigate } from "react-router-dom";
 import arrowIcon from "../../../assets/ui/arrow.svg";
 
-const CompleteSuccess = ({ userName = "OO",
-                             assessmentId,
-                             surveyData,
-                             onNavigateMatch,
-                             onNavigateMain
-}) => {
-    const navigate = useNavigate();
-
-    const handleNavigate = () => {
-        if (onNavigateMatch) {
-            onNavigateMatch();
-        } else {
-            navigate("/chat");
-        }
-
-        const targetAssessmentId =
-            assessmentId ||
-            surveyData?.assessment_id ||
-            surveyData?.assessmentId ||
-            sessionStorage.getItem("assessment_id");
-
-        navigate("/chat", {
-            state: {
-                assessment_id: targetAssessmentId,
-                assessmentId: targetAssessmentId,
-                surveyData,
-            },
-        });
-    };
-
+const CompleteSuccess = ({ userName = "OO", assessmentId, onNavigateMatch }) => {
     return (
         <div className="min-h-screen w-full flex flex-col items-center justify-center select-none px-4 bg-[radial-gradient(ellipse_120%_100%_at_80%_85%,#FEE0C8_0%,#FFF8F2_40%,#FFFFFF_80%)]">
             <div className="flex flex-col items-center text-center max-w-xl">
@@ -59,7 +28,8 @@ const CompleteSuccess = ({ userName = "OO",
                 <div className="flex flex-col sm:flex-row items-center gap-3 w-full justify-center">
                     <button
                         type="button"
-                        onClick={handleNavigate}
+                        onClick={onNavigateMatch}
+                        disabled={!assessmentId}
                         className="w-56 h-[52px] bg-[#FF8D1B] hover:bg-[#FF9F13] active:bg-[#EA7D12] text-white text-base sm:text-[17px] font-medium rounded-[10px] cursor-pointer shadow-xs transition-all duration-150 flex items-center justify-center gap-2"
                     >
                         <span>AI 채팅 시작하기</span>

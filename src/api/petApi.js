@@ -1,5 +1,4 @@
 import client from "./client";
-import { shelters } from "../mocks/shelters";
 
 const TYPE_MAP = { all: undefined, dog: "개", cat: "고양이", etc: "기타" };
 
@@ -15,7 +14,7 @@ const INVALID_RESPONSE = "서버 응답 형식이 올바르지 않아요. 서버
 
 const breedName = (breed) => (breed ?? "").replace(/^\[.*?\]\s*/, "");
 
-export const norm = (s) => (s ?? "").replace(/\s+/g, "");
+const norm = (s) => (s ?? "").replace(/\s+/g, "");
 
 const vaccineText = (a) => {
     const items = [
@@ -45,14 +44,9 @@ const toSummary = (a) => ({
     hide: a.hide === true,
 });
 
-const findShelter = (center) => {
-    const s = shelters.find((x) => norm(x.name) === norm(center));
-    return s ? { id: s.id, name: s.name, logo: s.logo, address: s.address } : null;
-};
-
 const toDetail = (a) => ({
     ...toSummary(a),
-    shelter: findShelter(a.center),
+    shelter: a.center ? { id: a.center, name: a.center } : null,
     images: a.photoUrl ? [a.photoUrl] : [],
     color: a.color,
     foundPlace: a.location,
@@ -97,31 +91,38 @@ export const fetchPet = async (id) => {
     return toDetail(data);
 };
 
-export const fetchAllPets = async () => {
-    const fetchPage = (p) =>
-        request(
-            client.get("/api/animals", {
-                params: { page: p, size: 100 },
-                optionalAuth: true,
-            })
-        );
+export const fetchShelterAnimals = async (center, page, size) => {
+    const data = await request(client.get("/api/searches/animals", {
+        params: { center, page: page - 1, size },
+        optionalAuth: true,
+    }));
+    if (!Array.isArray(data?.content)) throw new Error(INVALID_RESPONSE);
 
-    const first = await fetchPage(1);
-    if (!Array.isArray(first?.items)) throw new Error(INVALID_RESPONSE);
-
-    const serverPages = Math.max(1, first.totalPages ?? 1);
-    const rest = await Promise.all(
-        Array.from({ length: serverPages - 1 }, (_, i) => fetchPage(i + 2))
-    );
-
-    return [first, ...rest].flatMap((d) => d.items ?? []).map(toSummary);
+    return {
+        items: data.content.map(toSummary),
+        totalPages: Math.max(1, data.totalPages ?? 1),
+    };
 };
 
-const wait = (v) => new Promise((r) => setTimeout(() => r(v), 200));
+export const shelterListQuery = {
+    queryKey: ["shelters"],
+    queryFn: async () => {
+        const data = await request(client.get("/api/searches/shelters", { optionalAuth: true }));
+        if (!Array.isArray(data)) throw new Error(INVALID_RESPONSE);
 
-export const fetchShelters = () => wait(shelters);
-
-export const fetchShelter = (id) => {
-    const s = shelters.find((x) => x.id === Number(id));
-    return s ? wait(s) : Promise.reject(new Error("보호소를 찾을 수 없어요."));
+        return data.map((shelter) => ({
+            id: shelter.shelterName,
+            name: shelter.shelterName,
+            address: shelter.address,
+            phone: shelter.shelterNumber,
+        }));
+    },
 };
+
+export function findShelter(shelters, id) {
+    return shelters?.find((shelter) => norm(shelter.id) === norm(id));
+}
+
+export function shelterPath(id) {
+    return `/shelter/${encodeURIComponent(id)}`;
+}

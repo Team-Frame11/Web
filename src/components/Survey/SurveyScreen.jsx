@@ -58,11 +58,8 @@ const SurveyScreen = ({ onComplete }) => {
             const data = await createAssessment(targetAnswers);
             const receivedAssessmentId = data?.assessment_id || data?.assessmentId;
 
-            if (data?.session_id) {
-                sessionStorage.setItem("assessment_session_id", data.session_id);
-            }
-            if (receivedAssessmentId) {
-                sessionStorage.setItem("assessment_id", receivedAssessmentId);
+            if (data?.total && !receivedAssessmentId) {
+                throw new Error("면접 정보를 받지 못했어요. 설문을 다시 제출해 주세요.");
             }
 
             if (onComplete) {

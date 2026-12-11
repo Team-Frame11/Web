@@ -29,7 +29,9 @@ const Survey = () => {
                 <CompleteSurvey
                     surveyData={surveyData}
                     userName={user?.name || "OO"}
-                    onNavigateMatch={() => navigate("/chat", { state: surveyData })}
+                    onNavigateMatch={() => navigate("/chat", {
+                        state: { assessment_id: surveyData.assessment_id, surveyData },
+                    })}
                     onNavigateMain={() => navigate("/home")}
                 />
             )}

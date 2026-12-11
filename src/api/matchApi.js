@@ -1,208 +1,30 @@
 import client from "./client";
-import { getSavedInterviewResult } from "./aiApi";
 
-const STATUS_MESSAGES = {
-  400: "요청 값을 확인해 주세요.",
-  401: "로그인이 필요해요. 다시 로그인해 주세요.",
-  403: "접근 권한이 없어요.",
-  404: "정보를 찾을 수 없어요.",
-  500: "서버에 문제가 생겼어요. 잠시 후 다시 시도해 주세요.",
-};
+const RECOMMENDATION_PATH = "/api/searches/animals/recommendation";
 
-let cachedMatchInfo = null;
-
-export function setCachedMatchInfo(info) {
-  cachedMatchInfo = info;
-  if (typeof window !== "undefined" && window.sessionStorage && info) {
-    try {
-      window.sessionStorage.setItem("match", JSON.stringify(info));
-    } catch {}
+export async function getRecommendationStatus() {
+  const { data } = await client.get(`${RECOMMENDATION_PATH}/status`);
+  if (typeof data?.isCheck !== "boolean") {
+    throw new Error("검사 상태 응답을 확인할 수 없어요.");
   }
+  return { isCheck: data.isCheck, lastCompletedAt: data.lastCompletedAt ?? null };
 }
 
-export function getCachedMatchInfo() {
-  if (cachedMatchInfo) return cachedMatchInfo;
-  if (typeof window !== "undefined" && window.sessionStorage) {
-    try {
-      const stored = window.sessionStorage.getItem("match");
-      if (stored) {
-        cachedMatchInfo = JSON.parse(stored);
-        return cachedMatchInfo;
-      }
-    } catch {}
+export async function saveRecommendedBreed(recommendation) {
+  const breed = recommendation?.replace(/^\[.*?\]\s*/, "").trim();
+  if (!breed || ["없음", "null", "undefined"].includes(breed)) {
+    throw new Error("저장할 추천 품종이 없어요.");
   }
-  return null;
+  await client.post(RECOMMENDATION_PATH, { breed });
 }
 
-/**
- * AI 인터뷰 결과 또는 전달받은 정보로부터 다중 검색 파라미터를 생성합니다.
- * 값이 존재하는 항목만 유연하게 query param으로 구성합니다.
- */
-export function buildSearchParams(raw = {}) {
-  if (!raw || typeof raw !== "object") return {};
-
-  const params = {};
-
-  // 1. 품종 (recommendation 또는 breed)
-  const breed = (raw.breed ?? raw.recommendation ?? "").toString().trim();
-  if (breed && breed !== "없음" && breed !== "null" && breed !== "undefined") {
-    params.breed = breed.replace(/^\[.*?\]\s*/, "");
-  }
-
-  // 2. 성별
-  const gender = (raw.gender ?? "").toString().trim();
-  if (gender && gender !== "null" && gender !== "undefined") {
-    params.gender = gender;
-  }
-
-  // 3. 나이 범위 (minAge, maxAge / min_age, max_age)
-  const minAge = raw.minAge ?? raw.min_age;
-  if (minAge !== undefined && minAge !== null && minAge !== "" && !Number.isNaN(Number(minAge))) {
-    params.minAge = Math.floor(Number(minAge));
-  }
-
-  const maxAge = raw.maxAge ?? raw.max_age;
-  if (maxAge !== undefined && maxAge !== null && maxAge !== "" && !Number.isNaN(Number(maxAge))) {
-    params.maxAge = Math.floor(Number(maxAge));
-  }
-
-  // 4. 몸무게 범위 (minWeight, maxWeight / min_weight, max_weight)
-  const minWeight = raw.minWeight ?? raw.min_weight;
-  if (minWeight !== undefined && minWeight !== null && minWeight !== "" && !Number.isNaN(Number(minWeight))) {
-    params.minWeight = Number(minWeight);
-  }
-
-  const maxWeight = raw.maxWeight ?? raw.max_weight;
-  if (maxWeight !== undefined && maxWeight !== null && maxWeight !== "" && !Number.isNaN(Number(maxWeight))) {
-    params.maxWeight = Number(maxWeight);
-  }
-
-  // 5. 기타 선택적 필터 (기관, 보호센터, 상태, 페이징 등)
-  if (raw.organ) params.organ = String(raw.organ).trim();
-  if (raw.center) params.center = String(raw.center).trim();
-  if (raw.state) params.state = String(raw.state).trim();
-
-  if (raw.page !== undefined && !Number.isNaN(Number(raw.page))) {
-    params.page = Number(raw.page);
-  }
-  if (raw.size !== undefined && !Number.isNaN(Number(raw.size))) {
-    params.size = Number(raw.size);
-  }
-  if (raw.sort) {
-    params.sort = raw.sort;
-  }
-
-  return params;
-}
-
-export async function searchAnimals(filterParams = {}, options = {}) {
-  const queryParams = {
-    ...buildSearchParams(filterParams),
-    page: filterParams.page ?? options.page ?? 0,
-    size: filterParams.size ?? options.size ?? 30,
-    ...(filterParams.sort ? { sort: filterParams.sort } : {}),
-  };
-
+export async function getRecommendedAnimals(page, size) {
   try {
-    const { data } = await client.get("/api/searches/animals", {
-      params: queryParams,
-    });
-
-    const content = Array.isArray(data?.content) ? data.content : [];
-    return {
-      ...data,
-      content,
-      items: content,
-      page: data?.number ?? queryParams.page,
-      size: data?.size ?? queryParams.size,
-      totalElements: data?.totalElements ?? content.length,
-      totalPages: data?.totalPages ?? 1,
-      first: data?.first ?? true,
-      last: data?.last ?? true,
-      empty: data?.empty ?? (content.length === 0),
-    };
+    const { data } = await client.get(RECOMMENDATION_PATH, { params: { page: page - 1, size } });
+    if (!Array.isArray(data?.content)) throw new Error("추천 동물 응답을 확인할 수 없어요.");
+    return { items: data.content, totalPages: Math.max(1, data.totalPages ?? 1) };
   } catch (error) {
-    const status = error.response?.status;
-    const message =
-      error.response?.data?.message ??
-      STATUS_MESSAGES[status] ??
-      "유기동물 다중 조건 검색 중 오류가 발생했습니다.";
-    const err = new Error(message);
-    err.status = status;
-    err.response = error.response;
-    throw err;
+    if (error.response?.status === 404) return null;
+    throw error;
   }
 }
-
-export async function getAnimalDetail(animalId) {
-  if (!animalId) throw new Error("animalId가 필요합니다.");
-  const { data } = await client.get(`/api/searches/animals/${encodeURIComponent(animalId)}`);
-  return data;
-}
-
-export async function getDogBreeds() {
-  const { data } = await client.get("/api/searches/animals/breeds");
-  return data;
-}
-
-export async function getMatchResult(paramsOrData, options = {}) {
-  let targetData = paramsOrData;
-
-  if (
-    !targetData ||
-    typeof targetData !== "object" ||
-    (typeof targetData === "object" && Object.keys(targetData).length === 1 && targetData.userId)
-  ) {
-    targetData = getSavedInterviewResult() || getCachedMatchInfo() || {};
-  }
-
-  const searchParams = {
-    ...targetData,
-    ...(typeof paramsOrData === "object" ? paramsOrData : {}),
-    ...options,
-  };
-
-  let result = await searchAnimals(searchParams);
-
-
-  if (result.empty || result.items.length === 0) {
-    const breed = (searchParams.breed ?? searchParams.recommendation ?? "").toString().trim();
-    if (breed && breed !== "없음") {
-      try {
-        const fallbackParams = {
-          breed: breed.replace(/^\[.*?\]\s*/, ""),
-          page: 0,
-          size: searchParams.size ?? 30,
-        };
-        const fallbackResult = await searchAnimals(fallbackParams);
-        if (fallbackResult?.items?.length > 0) {
-          result = fallbackResult;
-        }
-      } catch {
-      }
-    }
-  }
-
-  return result;
-}
-
-export async function saveMatchResult(matchData) {
-  let targetData = matchData || getSavedInterviewResult();
-  if (targetData) {
-    setCachedMatchInfo(targetData);
-  }
-  return targetData;
-}
-
-const matchApi = {
-  buildSearchParams,
-  searchAnimals,
-  getAnimalDetail,
-  getDogBreeds,
-  getMatchResult,
-  saveMatchResult,
-  setCachedMatchInfo,
-  getCachedMatchInfo,
-};
-
-export default matchApi;
