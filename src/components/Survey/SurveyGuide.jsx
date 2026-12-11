@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import surveyData from "../../mocks/surveyData.js";
+import surveyData from "../../data/surveyQuestions.js";
 
 const EXAM_NOTICES = [
     {
