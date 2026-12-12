@@ -1,4 +1,4 @@
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
 import ShelterModal from "../components/ShelterModal/ShelterModal";
 import useFetch from "../hooks/useFetch";
 import { fetchShelters } from "../api/petApi";
@@ -16,12 +16,16 @@ const initialOf = (name) => (name ?? "").replace(/[^가-힣A-Za-z0-9]/g, "").cha
 const ShelterList = () => {
     const { id } = useParams();
     const navigate = useNavigate();
-    const { data: shelters, loading, error } = useFetch(() => fetchShelters(), []);
+    const { data: shelters, isPending, error } = useQuery(shelterListQuery);
+
+    if (id && /^\d+$/.test(id)) return <Navigate to="/shelter" replace />;
 
     return (
         <div className="mx-auto max-w-[1100px] px-6 pt-24 pb-[120px]">
-            {loading && <p className="py-20 text-center text-sm text-gray-500">불러오는 중...</p>}
+            {isPending && <p className="py-20 text-center text-sm text-gray-500">불러오는 중...</p>}
             {error && <p className="py-20 text-center text-sm text-gray-500">{error.message}</p>}
+
+            {shelters?.length === 0 && <p className="py-20 text-center text-sm text-gray-500">등록된 보호소가 없어요.</p>}
 
             <ul className="grid grid-cols-1 gap-x-14 gap-y-7 md:grid-cols-2">
                 {shelters?.map((s) => (
@@ -43,7 +47,7 @@ const ShelterList = () => {
                 ))}
             </ul>
 
-            {id && <ShelterModal shelterId={id} onClose={() => navigate("/shelter")} />}
+            {id && <ShelterModal key={id} shelterId={id} onClose={() => navigate("/shelter")} />}
         </div>
     );
 };

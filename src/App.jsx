@@ -18,6 +18,7 @@ import Header from './components/Header/Header.jsx'
 import Footer from './components/Footer/Footer.jsx'
 import Chat from './pages/Chat.jsx'
 import Survey from "./pages/Survey.jsx";
+import PbiEntry from "./components/PbiEntry.jsx";
 
 import { login as loginApi, signup as signupApi } from './api/authApi'
 import { useAuth } from './auth/AuthContext'

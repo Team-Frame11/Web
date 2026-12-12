@@ -5,6 +5,7 @@ import Logo from '../assets/ui/Logo.svg'
 import Message from '../components/Message/Message.jsx'
 import AiGuide from '../components/Ai/AiGuide.jsx'
 import aiApi from '../api/aiApi.js'
+import { saveRecommendedBreed } from '../api/matchApi.js'
 import { useAuth } from '../auth/AuthContext.jsx'
 
 function checkIsLastQuestion(res) {
@@ -130,6 +131,9 @@ export default function Chat() {
     }
   }, [hasValidSurveySuccess, assessmentId])
   const [messages, setMessages] = useState([])
+  const [saveError, setSaveError] = useState("")
+  const [savingResult, setSavingResult] = useState(false)
+  const isSavingResult = useRef(false)
   const [previousTurns, setPreviousTurns] = useState([])
   const [currentQuestion, setCurrentQuestion] = useState(null)
   const [isInterviewEnded, setIsInterviewEnded] = useState(false)
@@ -169,6 +173,43 @@ export default function Chat() {
     navigate('/match', { state: latestResultRef.current })
   }, [navigate])
 
+  const publishInterviewResult = async (result) => {
+    if (isSavingResult.current) return
+    isSavingResult.current = true
+    setSavingResult(true)
+    setSaveError("")
+
+    try {
+      if (result.total !== false) await saveRecommendedBreed(result.recommendation)
+
+      latestResultRef.current = result
+      try {
+        sessionStorage.setItem('interview_result', JSON.stringify(result))
+        if (result.total !== false) {
+          await aiApi.sendRecommendationToServer(result, user?.userId)
+          markPbiCompleted?.()
+        }
+      } catch (saveErr) {
+        console.warn('서버 매칭 결과 저장 건너뜀:', saveErr?.message)
+      }
+      setMessages((prev) => [
+        ...prev,
+        createMessage('ai', '아래의 버튼을 통해 결과 확인 페이지로 넘어가세요.', { type: 'result' }),
+      ])
+    } catch (error) {
+      if (error.response?.status === 409) {
+        navigate('/survey', { replace: true })
+        return
+      }
+      setSaveError('검사 결과를 저장하지 못했어요. 다시 저장해 주세요.')
+    } finally {
+      isSavingResult.current = false
+      setSavingResult(false)
+    }
+  }
+
+  const pendingResultRef = useRef(null)
+
   const fetchAndAppendInterviewResult = async (targetAssessmentId) => {
     if (hasRequestedResultRef.current) return
     hasRequestedResultRef.current = true
@@ -177,44 +218,8 @@ export default function Chat() {
 
     try {
       const result = await aiApi.getInterviewResult(targetAssessmentId)
-
-      const resolvedUserId =
-        user?.userId ??
-        location.state?.userId ??
-        location.state?.user_id ??
-        sessionStorage.getItem('userId')
-
-      const recommendationData = {
-        ...result,
-        userId: resolvedUserId,
-        recommendation: result?.recommendation,
-        gender: result?.gender,
-        min_age: result?.min_age,
-        max_age: result?.max_age,
-        min_weight: result?.min_weight,
-        max_weight: result?.max_weight,
-      }
-      sessionStorage.setItem('interview_result', JSON.stringify(recommendationData))
-      latestResultRef.current = recommendationData
-      aiApi.setSavedInterviewResult(recommendationData)
-
-      try {
-        if (recommendationData.total !== false) {
-          await aiApi.sendRecommendationToServer(recommendationData, resolvedUserId)
-          markPbiCompleted?.()
-        }
-      } catch (saveErr) {
-        console.warn('서버 매칭 결과 저장 건너뜀:', saveErr?.message)
-      }
-
-      setMessages((prev) => [
-        ...prev,
-        createMessage(
-          'ai',
-          '아래의 버튼을 통해 결과 확인 페이지로 넘어가세요.',
-          { type: 'result' }
-        ),
-      ])
+      pendingResultRef.current = { ...result, userId: user?.userId }
+      await publishInterviewResult(pendingResultRef.current)
     } catch (resultErr) {
       console.error('면접 결과 조회 실패:', resultErr)
       setMessages((prev) => [
@@ -299,7 +304,7 @@ export default function Chat() {
     }, 700)
   }
 
-  const handleSendMessage = useCallback(async (trimmed) => {
+  const handleSendMessage = async (trimmed) => {
     if (
       !trimmed ||
       isSubmittingRef.current ||
@@ -390,7 +395,7 @@ export default function Chat() {
     } finally {
       setIsLoading(false)
     }
-  }, [assessmentId, currentQuestion, isLoading, isInterviewEnded, previousTurns])
+  }
 
   const inputDisabled = (!isExamStarted && !isOverlayDismissed) || isLoading || isInterviewEnded
 

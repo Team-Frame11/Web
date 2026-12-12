@@ -14,7 +14,7 @@ const INVALID_RESPONSE = "서버 응답 형식이 올바르지 않아요. 서버
 
 const breedName = (breed) => (breed ?? "").replace(/^\[.*?\]\s*/, "");
 
-export const norm = (s) => (s ?? "").replace(/\s+/g, "");
+const norm = (s) => (s ?? "").replace(/\s+/g, "");
 
 const vaccineText = (a) => {
     const items = [
