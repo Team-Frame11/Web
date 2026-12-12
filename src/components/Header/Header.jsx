@@ -18,7 +18,8 @@ const NAV_ITEMS = [
 
 const Header = () => {
     const location = useLocation();
-    const { user, isLoggedIn, isAuthLoading, logout } = useAuth();
+    const { user, isLoggedIn, isAuthLoading, hasCompletedPbi, logout } = useAuth();
+    const pbiTargetPath = hasCompletedPbi ? "/match" : "/survey";
 
     const userName = user?.name ?? user?.nickname ?? "";
     const profileSrc = user?.profileImage ?? user?.profileImageUrl ?? profileImg;
@@ -31,11 +32,13 @@ const Header = () => {
     const [menuLocation, setMenuLocation] = useState(null);
     const mobileMenuOpen = menuLocation === location.pathname;
 
-    const activeIndex = NAV_ITEMS.findIndex(item =>
-        item.path === "/home"
-            ? location.pathname === "/home"
-            : location.pathname.startsWith(item.path)
-    );
+    const activeIndex = NAV_ITEMS.findIndex(item => {
+        if (item.path === "/home") return location.pathname === "/home";
+        if (item.path === "/survey") {
+            return location.pathname.startsWith("/survey") || location.pathname.startsWith("/match");
+        }
+        return location.pathname.startsWith(item.path);
+    });
 
     const updateUnderline = useCallback(() => {
         const navEl = navRef.current;
@@ -115,7 +118,7 @@ const Header = () => {
                             ) : (
                                 <NavLink
                                     key={item.path}
-                                    to={item.path}
+                                    to={item.path === "/survey" ? pbiTargetPath : item.path}
                                     onClick={(event) => handleNavClick(event, item)}
                                     ref={el => {
                                         itemRefs.current[index] = el;
@@ -230,7 +233,7 @@ const Header = () => {
                             ) : (
                                 <NavLink
                                     key={item.path}
-                                    to={item.path}
+                                    to={item.path === "/survey" ? pbiTargetPath : item.path}
                                     onClick={(event) => handleNavClick(event, item)}
                                     className={({ isActive }) =>
                                         `text-[16px] font-medium no-underline py-1 transition-colors ${

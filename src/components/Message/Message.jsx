@@ -1,6 +1,6 @@
 import { useEffect, useState, memo } from 'react'
 import { useNavigate } from 'react-router-dom'
-import Logo from '../assets/ui/Logo.svg'
+import Logo from '../../assets/ui/Logo.svg'
 
 function Message({
   sender = 'ai',

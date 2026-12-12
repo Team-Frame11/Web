@@ -2,36 +2,82 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import SurveyScreen from "../components/Survey/SurveyScreen.jsx";
 import WelcomeSurvey from "../components/Survey/WelcomeSurvey.jsx";
+import SurveyGuide from "../components/Survey/SurveyGuide.jsx";
 import CompleteSurvey from "../components/Survey/CompleteSurvey.jsx";
 import { useAuth } from "../auth/AuthContext.jsx";
 
-const Survey = () => {
+const Survey = ({ onAllowChatAccess }) => {
     const navigate = useNavigate();
     const { user } = useAuth();
     const [surveyData, setSurveyData] = useState({});
     const [pageStep, setPageStep] = useState("start");
+    const [isTransitioningToSurvey, setIsTransitioningToSurvey] = useState(false);
+
+    const handleStartSurvey = () => {
+        if (isTransitioningToSurvey) return;
+        setIsTransitioningToSurvey(true);
+        setPageStep("survey");
+    };
 
     return (
-        <div>
+        <div className="relative w-full min-h-screen overflow-x-hidden">
             {pageStep === "start" && (
-                <WelcomeSurvey onStart={() => setPageStep("survey")} />
+                <WelcomeSurvey onStart={() => setPageStep("guide")} onNavigateMain={() => navigate("/home")} />
+            )}
+            {(pageStep === "guide" || isTransitioningToSurvey) && (
+                <div
+                    className={
+                        isTransitioningToSurvey
+                            ? "fixed inset-0 z-10 pointer-events-none animate-page-out-left"
+                            : "w-full"
+                    }
+                >
+                    <SurveyGuide onStart={handleStartSurvey} onNavigateMain={() => navigate("/home")}/>
+                </div>
             )}
             {pageStep === "survey" && (
-                <SurveyScreen
-                    onComplete={(data) => {
-                        setSurveyData(data);
-                        setPageStep("complete");
+                <div
+                    className={
+                        isTransitioningToSurvey
+                            ? "relative z-20 min-h-screen w-full bg-white animate-page-in-right"
+                            : "w-full"
+                    }
+                    onAnimationEnd={(e) => {
+                        if (e.target === e.currentTarget && isTransitioningToSurvey) {
+                            setIsTransitioningToSurvey(false);
+                        }
                     }}
-                />
+                >
+                    <SurveyScreen
+                        onComplete={(data) => {
+                            setSurveyData(data);
+                            setPageStep("complete");
+                        }}
+                    />
+                </div>
             )}
 
             {pageStep === "complete" && (
                 <CompleteSurvey
                     surveyData={surveyData}
                     userName={user?.name || "OO"}
-                    onNavigateMatch={() => navigate("/chat", {
-                        state: { assessment_id: surveyData.assessment_id, surveyData },
-                    })}
+                    onNavigateMatch={() => {
+                        if (surveyData?.total) {
+                            const targetAssessmentId =
+                                surveyData?.assessment_id ||
+                                surveyData?.assessmentId ||
+                                sessionStorage.getItem("assessment_id");
+
+                            onAllowChatAccess?.();
+                            navigate("/chat", {
+                                state: {
+                                    assessment_id: targetAssessmentId,
+                                    assessmentId: targetAssessmentId,
+                                    surveyData,
+                                },
+                            });
+                        }
+                    }}
                     onNavigateMain={() => navigate("/home")}
                 />
             )}

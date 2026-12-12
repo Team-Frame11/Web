@@ -20,7 +20,7 @@ const Home = () => {
     const navigate = useNavigate();
     const [page, setPage] = useState(1);
 
-    const { user, isLoggedIn, isAuthLoading } = useAuth();
+    const { user, isLoggedIn, isAuthLoading, hasCompletedPbi } = useAuth();
 
     const { data, loading, error } = useFetch(
         () => fetchPets({ page, size: 6 }),
@@ -47,7 +47,7 @@ const Home = () => {
                             <button
                                 type="button"
                                 disabled={isAuthLoading}
-                                onClick={() => isLoggedIn ? navigate("/survey") : loginDialogRef.current?.showModal()}
+                                onClick={() => isLoggedIn ? navigate(hasCompletedPbi ? "/match" : "/survey") : loginDialogRef.current?.showModal()}
                                 className="cursor-pointer rounded-full bg-[#ff8d1b] px-5 py-2.5 font-bold text-[#ffffff] hover:bg-orange-400 disabled:opacity-60"
                             >
                                 AI 상담하러 가기 →

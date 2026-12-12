@@ -40,8 +40,7 @@ const toSummary = (a) => ({
     center: a.center,
     noticeNumber: a.noticeNumber,
     foundPlace: a.location,
-    state: a.state,
-    hide: a.hide === true,
+    state: a.status ?? a.state,
 });
 
 const toDetail = (a) => ({
@@ -54,6 +53,14 @@ const toDetail = (a) => ({
     neutered: a.neutering ? "O" : "X",
     contact: a.centerNumber,
     vaccinated: vaccineText(a),
+});
+
+const toShelter = (s) => ({
+    id: s.shelterName,
+    name: s.shelterName,
+    address: s.address,
+    phone: s.shelterNumber,
+    images: [],
 });
 
 const request = async (promise) => {
@@ -86,43 +93,46 @@ export const fetchPets = async ({ species = "all", page = 1, size = 12 } = {}) =
 };
 
 export const fetchPet = async (id) => {
-    const data = await request(client.get(`/api/animals/${id}`, { optionalAuth: true }));
+    const data = await request(
+        client.get(`/api/searches/animals/${id}`, { optionalAuth: true })
+    );
     if (!data || typeof data !== "object" || data.animalId === undefined) throw new Error(INVALID_RESPONSE);
     return toDetail(data);
 };
 
-export const fetchShelterAnimals = async (center, page, size) => {
-    const data = await request(client.get("/api/searches/animals", {
-        params: { center, page: page - 1, size },
-        optionalAuth: true,
-    }));
-    if (!Array.isArray(data?.content)) throw new Error(INVALID_RESPONSE);
+export const fetchShelterAnimals = async (center) => {
+    const fetchPage = (p) =>
+        request(
+            client.get("/api/searches/animals", {
+                params: { center, page: p, size: 100 },
+                optionalAuth: true,
+            })
+        );
 
-    return {
-        items: data.content.map(toSummary),
-        totalPages: Math.max(1, data.totalPages ?? 1),
-    };
+    const first = await fetchPage(0);
+    if (!Array.isArray(first?.content)) throw new Error(INVALID_RESPONSE);
+
+    const totalPages = Math.max(1, first.totalPages ?? 1);
+    const rest = await Promise.all(
+        Array.from({ length: totalPages - 1 }, (_, i) => fetchPage(i + 1))
+    );
+
+    return [first, ...rest]
+        .flatMap((d) => d.content ?? [])
+        .map((a) => toSummary({ ...a, center }));
 };
 
-export const shelterListQuery = {
-    queryKey: ["shelters"],
-    queryFn: async () => {
-        const data = await request(client.get("/api/searches/shelters", { optionalAuth: true }));
-        if (!Array.isArray(data)) throw new Error(INVALID_RESPONSE);
-
-        return data.map((shelter) => ({
-            id: shelter.shelterName,
-            name: shelter.shelterName,
-            address: shelter.address,
-            phone: shelter.shelterNumber,
-        }));
-    },
+export const fetchShelters = async () => {
+    const data = await request(
+        client.get("/api/searches/shelters", { optionalAuth: true })
+    );
+    if (!Array.isArray(data)) throw new Error(INVALID_RESPONSE);
+    return data.map(toShelter);
 };
 
-export function findShelter(shelters, id) {
-    return shelters?.find((shelter) => norm(shelter.id) === norm(id));
-}
-
-export function shelterPath(id) {
-    return `/shelter/${encodeURIComponent(id)}`;
-}
+export const fetchShelter = async (id) => {
+    const list = await fetchShelters();
+    const s = list.find((x) => norm(x.name) === norm(id));
+    if (!s) throw new Error("보호소를 찾을 수 없어요.");
+    return s;
+};
