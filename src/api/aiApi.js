@@ -1,14 +1,43 @@
 import aiClient from "./aiClient.js";
 
+let savedInterviewResult = null;
+
+export function setSavedInterviewResult(data) {
+  savedInterviewResult = data;
+  if (typeof window !== "undefined" && window.sessionStorage && data) {
+    try {
+      window.sessionStorage.setItem("interview_result", JSON.stringify(data));
+    } catch {
+      // Keep using the in-memory result if browser storage is unavailable.
+    }
+  }
+}
+
+export function getSavedInterviewResult() {
+  if (savedInterviewResult) return savedInterviewResult;
+  if (typeof window !== "undefined" && window.sessionStorage) {
+    try {
+      const stored = window.sessionStorage.getItem("interview_result");
+      if (stored) {
+        savedInterviewResult = JSON.parse(stored);
+        return savedInterviewResult;
+      }
+    } catch {
+      // Keep using the in-memory result if browser storage is unavailable.
+    }
+  }
+  return null;
+}
+
 export async function getFirstQuestion(params) {
   const payload =
-    typeof params === "string"
-      ? { assessment_id: params }
-      : {
-          assessment_id: params?.assessment_id ?? params?.assessmentId,
-          ...(params?.answers ? { answers: params.answers } : {}),
-          ...(params?.profile !== undefined ? { profile: params.profile } : {}),
-        };
+      typeof params === "string"
+          ? { assessment_id: params }
+          : {
+            assessment_id: params?.assessment_id ?? params?.assessmentId,
+            ...(params?.answers ? { answers: params.answers } : {}),
+            ...(params?.profile !== undefined ? { profile: params.profile } : {}),
+          };
 
   const { data } = await aiClient.post("/api/ai/interview/questions/first", payload);
   return data;
@@ -22,8 +51,8 @@ export async function getFollowUpQuestion(params, answer, previousTurns) {
       assessment_id: params.assessment_id ?? params.assessmentId,
       answer: params.answer ?? null,
       ...(params.previous_turns ?? params.previousTurns !== undefined
-        ? { previous_turns: params.previous_turns ?? params.previousTurns }
-        : {}),
+          ? { previous_turns: params.previous_turns ?? params.previousTurns }
+          : {}),
     };
   } else {
     payload = {
@@ -39,13 +68,14 @@ export async function getFollowUpQuestion(params, answer, previousTurns) {
 
 export async function getInterviewResult(params) {
   const payload =
-    typeof params === "string"
-      ? { assessment_id: params }
-      : {
-          assessment_id: params?.assessment_id ?? params?.assessmentId,
-        };
+      typeof params === "string"
+          ? { assessment_id: params }
+          : {
+            assessment_id: params?.assessment_id ?? params?.assessmentId,
+          };
 
   const { data } = await aiClient.post("/api/ai/interview/result", payload);
+  setSavedInterviewResult(data);
   return data;
 }
 
@@ -55,11 +85,19 @@ export async function analyzeBreed(params) {
   return data;
 }
 
+export async function sendRecommendationToServer(recommendationData, userId) {
+  const { saveMatchResult } = await import("./matchApi.js");
+  return saveMatchResult(recommendationData, userId);
+}
+
 const aiApi = {
   getFirstQuestion,
   getFollowUpQuestion,
   getInterviewResult,
   analyzeBreed,
+  sendRecommendationToServer,
+  setSavedInterviewResult,
+  getSavedInterviewResult,
 };
 
 export default aiApi;

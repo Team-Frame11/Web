@@ -221,14 +221,10 @@ export async function saveUserAnalysis(userId, content) {
   }
 
   try {
-    const { data } = await client.post(
-      "/api/analyses",
-      {
-        userId: numericUserId,
-        content: normalizedContent,
-      },
-      { skipAuth: true }
-    );
+    const { data } = await client.post("/api/analyses", {
+      userId: numericUserId,
+      content: normalizedContent,
+    });
     return data;
   } catch (error) {
     const status = error.response?.status;
@@ -252,9 +248,7 @@ export async function getUserAnalysis(userId) {
   }
 
   try {
-    const { data } = await client.get(`/api/analyses/${numericUserId}`, {
-      skipAuth: true,
-    });
+    const { data } = await client.get(`/api/analyses/${numericUserId}`);
     return data;
   } catch (error) {
     const status = error.response?.status;

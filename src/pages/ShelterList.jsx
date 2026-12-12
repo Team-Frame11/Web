@@ -16,13 +16,13 @@ const initialOf = (name) => (name ?? "").replace(/[^가-힣A-Za-z0-9]/g, "").cha
 const ShelterList = () => {
     const { id } = useParams();
     const navigate = useNavigate();
-    const { data: shelters, isPending, error } = useQuery(shelterListQuery);
+    const { data: shelters, loading, error } = useFetch(() => fetchShelters(), []);
 
     if (id && /^\d+$/.test(id)) return <Navigate to="/shelter" replace />;
 
     return (
         <div className="mx-auto max-w-[1100px] px-6 pt-24 pb-[120px]">
-            {isPending && <p className="py-20 text-center text-sm text-gray-500">불러오는 중...</p>}
+            {loading && <p className="py-20 text-center text-sm text-gray-500">불러오는 중...</p>}
             {error && <p className="py-20 text-center text-sm text-gray-500">{error.message}</p>}
 
             {shelters?.length === 0 && <p className="py-20 text-center text-sm text-gray-500">등록된 보호소가 없어요.</p>}
