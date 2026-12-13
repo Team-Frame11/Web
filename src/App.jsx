@@ -72,7 +72,10 @@ function App() {
 
     return (
         <Routes>
-            <Route path="/" element={infoPage} />
+            <Route
+                path="/"
+                element={isAuthLoading ? null : isLoggedIn ? <Navigate to="/home" replace /> : infoPage}
+            />
             <Route path="/info" element={infoPage} />
             <Route path="/match" element={matchPage} />
             <Route path="/login" element={<Login onLogin={handleLogin} onSignup={() => navigate('/signup')} />} />
