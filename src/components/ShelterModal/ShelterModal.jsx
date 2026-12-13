@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useQueries, useQuery } from "@tanstack/react-query";
+import ImageCarousel from "../ImageCarousel/ImageCarousel";
 import Pagination from "../Pagination/Pagination";
 import SafeImage from "../SafeImage/SafeImage";
 import { ShelterMapFrame } from "../AdoptionLocationMap.jsx";
@@ -29,7 +30,7 @@ const ShelterModal = ({ shelterId, onClose }) => {
     const { data: matched } = useQuery({
         queryKey: ["shelterAnimals", shelter?.name],
         queryFn: () => fetchShelterAnimals(shelter.name),
-        enabled: !!shelter,
+        enabled: !!shelter && !shelter.photoOnly,
         staleTime: STALE,
     });
 
@@ -81,6 +82,22 @@ const ShelterModal = ({ shelterId, onClose }) => {
                     {shelter && (
                         <>
                             <div className="mx-auto w-[min(720px,80%)]">
+                                {shelter.images.length > 0 && (
+                                    <div className="mb-8">
+                                        <ImageCarousel
+                                            images={shelter.images}
+                                            alt={`${shelter.name} ${shelter.roadviewUrl ? "건물 외관 로드뷰" : "시설 사진"}`}
+                                            frameClassName="aspect-[3/2] w-full rounded-2xl"
+                                            imgClassName="object-contain bg-gray-50"
+                                        />
+                                        {shelter.roadviewUrl && (
+                                            <a href={shelter.roadviewUrl} target="_blank" rel="noopener noreferrer"
+                                               className="mt-2 block text-right text-sm text-gray-500 underline">
+                                                카카오맵 로드뷰에서 보기 ↗
+                                            </a>
+                                        )}
+                                    </div>
+                                )}
                                 <h2 className="mb-6 text-[32px] font-bold">{shelter.name}</h2>
                                 <dl className="mb-7 grid gap-3.5 text-base">
                                     <div className="grid grid-cols-[3.5rem_minmax(0,1fr)] gap-x-10 gap-y-3">
