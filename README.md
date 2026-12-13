@@ -1,19 +1,13 @@
-# React + Vite
+# 잇다 (Itda)
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+> 사람과 동물의 관계를 잇는 AI 기반 유기동물 입양 매칭 웹 서비스
 
-Currently, two official plugins are available:
+사용자의 성향 설문과 AI 대화 면접을 바탕으로 입양 적합성을 분석하고, 성향에 맞는 품종과 보호소의 유기동물을 연결해 주는 플랫폼입니다.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## 주요 기능
+- **PBI 성향 검사 & AI 면접**: 21문항 성향 설문과 AI 대화를 통해 사용자의 생활 패턴과 성향을 분석합니다.
+- **맞춤 반려동물 매칭**: 분석 결과를 기반으로 어울리는 추천 품종과 실제 보호 중인 유기동물을 매칭해 줍니다.
+- **유기동물·보호소 조회 및 커뮤니티**: 보호 동물 상세 정보, 보호소 위치 확인, 게시글 소통 기능을 제공합니다.
 
 ## AI 서버 연결
 
