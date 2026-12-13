@@ -1,4 +1,5 @@
 import client from "./client";
+import { getShelterPhotos, localPhotoFacilities, getRoadviewUrl } from "./shelterPhotos";
 
 const TYPE_MAP = { all: undefined, dog: "개", cat: "고양이", etc: "기타" };
 
@@ -60,7 +61,8 @@ const toShelter = (s) => ({
     name: s.shelterName,
     address: s.address,
     phone: s.shelterNumber,
-    images: [],
+    roadviewUrl: getRoadviewUrl(s.shelterName),
+    images: getShelterPhotos(s.shelterName),
 });
 
 const request = async (promise) => {
@@ -127,7 +129,9 @@ export const fetchShelters = async () => {
         client.get("/api/searches/shelters", { optionalAuth: true })
     );
     if (!Array.isArray(data)) throw new Error(INVALID_RESPONSE);
-    return data.map(toShelter);
+    const shelters = data.map(toShelter);
+    const names = new Set(shelters.map((shelter) => norm(shelter.name)));
+    return [...shelters, ...localPhotoFacilities.filter((shelter) => !names.has(norm(shelter.name)))];
 };
 
 export const fetchShelter = async (id) => {
