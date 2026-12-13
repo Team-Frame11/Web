@@ -28,8 +28,8 @@ const ShelterModal = ({ shelterId, onClose }) => {
     });
 
     const { data: matched } = useQuery({
-        queryKey: ["shelterAnimals", shelter?.name],
-        queryFn: () => fetchShelterAnimals(shelter.name),
+        queryKey: ["shelterAnimals", shelter?.centerNames],
+        queryFn: () => fetchShelterAnimals(shelter.centerNames),
         enabled: !!shelter && !shelter.photoOnly,
         staleTime: STALE,
     });
