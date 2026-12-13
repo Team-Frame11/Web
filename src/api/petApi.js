@@ -17,6 +17,11 @@ const breedName = (breed) => (breed ?? "").replace(/^\[.*?\]\s*/, "");
 
 const norm = (s) => (s ?? "").replace(/\s+/g, "");
 
+// 같은 시설이 두 이름으로 등록되어 있어 동물 조회에는 원래 이름을 유지한다.
+const DAEGU_CENTER = "대구유기동물보호센터";
+const DAEGU_ASSOCIATION = "대구유기동물보호협회";
+const shelterKey = (name) => norm(name) === DAEGU_ASSOCIATION ? DAEGU_CENTER : norm(name);
+
 const vaccineText = (a) => {
     const items = [
         ["심장사상충", a.heart],
@@ -102,7 +107,7 @@ export const fetchPet = async (id) => {
     return toDetail(data);
 };
 
-export const fetchShelterAnimals = async (center) => {
+const fetchAnimalsByCenter = async (center) => {
     const fetchPage = (p) =>
         request(
             client.get("/api/searches/animals", {
@@ -124,19 +129,31 @@ export const fetchShelterAnimals = async (center) => {
         .map((a) => toSummary({ ...a, center }));
 };
 
+export const fetchShelterAnimals = async (centers) => {
+    const groups = await Promise.all(centers.map(fetchAnimalsByCenter));
+    return [...new Map(groups.flat().map((animal) => [animal.id, animal])).values()];
+};
+
 export const fetchShelters = async () => {
     const data = await request(
         client.get("/api/searches/shelters", { optionalAuth: true })
     );
     if (!Array.isArray(data)) throw new Error(INVALID_RESPONSE);
-    const shelters = data.map(toShelter);
+    const centers = data.filter((s) => shelterKey(s.shelterName) === DAEGU_CENTER);
+    const primary = centers.find((s) => norm(s.shelterName) === DAEGU_CENTER) ?? centers[0];
+    const shelters = data
+        .filter((s) => s === primary || shelterKey(s.shelterName) !== DAEGU_CENTER)
+        .map((s) => ({
+            ...toShelter(s),
+            centerNames: s === primary ? centers.map((item) => item.shelterName) : [s.shelterName],
+        }));
     const names = new Set(shelters.map((shelter) => norm(shelter.name)));
     return [...shelters, ...localPhotoFacilities.filter((shelter) => !names.has(norm(shelter.name)))];
 };
 
 export const fetchShelter = async (id) => {
     const list = await fetchShelters();
-    const s = list.find((x) => norm(x.name) === norm(id));
+    const s = list.find((x) => shelterKey(x.name) === shelterKey(id));
     if (!s) throw new Error("보호소를 찾을 수 없어요.");
     return s;
 };
