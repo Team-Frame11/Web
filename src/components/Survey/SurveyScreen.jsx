@@ -160,19 +160,23 @@ const SurveyScreen = ({ onComplete }) => {
                     onClick={handlePrev}
                     disabled={currentStep <= 1 || submitting}
                 />
-                {isAllAnswered && (
-                    <button
-                        type="button"
-                        onClick={() => handleComplete(answers)}
-                        disabled={submitting}
-                        className="animate-scale-in w-full max-w-120 h-15 bg-[#FF8D1B] hover:bg-[#FF9F13] text-white rounded-[10px] cursor-pointer disabled:opacity-60 transition-colors"
-                    >
-                        {submitting ? "제출 중…" : "제출하기"}
-                    </button>
-                )}
                 <Button
-                    text="다음으로"
-                    color={currentStep >= totalSteps || !isCurrentAnswered ? "#CDCDCD" : "#FF8D1B"}
+                    text={
+                        currentStep >= totalSteps
+                            ? submitting
+                                ? "제출 중…"
+                                : "제출하기"
+                            : "다음으로"
+                    }
+                    color={
+                        currentStep >= totalSteps
+                            ? isAllAnswered
+                                ? "#FF8D1B"
+                                : "#CDCDCD"
+                            : !isCurrentAnswered
+                                ? "#CDCDCD"
+                                : "#FF8D1B"
+                    }
                     arrowDirection="right"
                     currentStep={currentStep}
                     setCurrentStep={setCurrentStep}
@@ -181,7 +185,11 @@ const SurveyScreen = ({ onComplete }) => {
                     currentQuestion={currentQuestion}
                     setPopupText={setPopupText}
                     setShowPopup={setShowPopup}
-                    disabled={currentStep >= totalSteps || !isCurrentAnswered || submitting}
+                    onComplete={handleComplete}
+                    disabled={
+                        submitting ||
+                        (currentStep >= totalSteps ? !isAllAnswered : !isCurrentAnswered)
+                    }
                 />
             </div>
 
