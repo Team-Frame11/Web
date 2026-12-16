@@ -77,7 +77,10 @@ function App() {
                 element={isAuthLoading ? null : isLoggedIn ? <Navigate to="/home" replace /> : infoPage}
             />
             <Route path="/info" element={infoPage} />
-            <Route path="/match" element={matchPage} />
+            <Route
+                path="/match"
+                element={isAuthLoading ? null : isLoggedIn ? matchPage : <Navigate to="/login" replace />}
+            />
             <Route path="/login" element={<Login onLogin={handleLogin} onSignup={() => navigate('/signup')} />} />
             <Route path="/signup" element={<Signup onSignup={signupApi} />} />
             <Route path="/resetpassword" element={<ResetPassword />} />
@@ -85,7 +88,9 @@ function App() {
             <Route
                 path="/chat"
                 element={
-                    isAuthLoading ? null : canAccessChat ? (
+                    isAuthLoading ? null : !isLoggedIn ? (
+                        <Navigate to="/login" replace />
+                    ) : canAccessChat ? (
                         <Chat />
                     ) : (
                         <Navigate to={hasCompletedPbi ? "/match" : "/survey"} replace />
@@ -95,7 +100,9 @@ function App() {
             <Route
                 path="/survey"
                 element={
-                    isAuthLoading ? null : hasCompletedPbi ? (
+                    isAuthLoading ? null : !isLoggedIn ? (
+                        <Navigate to="/login" replace />
+                    ) : hasCompletedPbi ? (
                         <Navigate to="/match" replace />
                     ) : (
                         <Survey onAllowChatAccess={() => setCanAccessChat(true)} />

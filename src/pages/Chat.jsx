@@ -399,6 +399,7 @@ export default function Chat() {
 
   const inputDisabled = (!isExamStarted && !isOverlayDismissed) || isLoading || isInterviewEnded
 
+
   if (!hasValidSurveySuccess) {
     return <Navigate to="/survey" replace />
   }

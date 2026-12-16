@@ -1,3 +1,4 @@
+import { useNavigate } from "react-router-dom";
 import arrowIcon from "../../../assets/ui/arrow.svg";
 
 const CompleteSuccess = ({ userName = "OO",
