@@ -35,22 +35,12 @@ const singlePhotos = new Map([
 
 const normalize = (name) => name?.normalize("NFC").replace(/\s+/g, "");
 
-const roadviewPlaces = new Map([
-    ["gunwi", { id: "555724093", query: "대구 군위종합동물병원" }],
-    ["ipet", { id: "15378064", query: "대구 아이펫동물병원" }],
-    ["thepet", { id: "27271143", query: "대구 더펫동물병원" }],
-    ["dongsan", { id: "21682481", query: "대구 동산동물병원" }],
-    ["samdeok", { id: "9115324", query: "대구 삼덕동물병원" }],
-    ["pyeongri", { id: "583709562", query: "대구 평리동물병원" }],
-    ["daegu-rescue", { id: "354489839", query: "대구 대구유기동물보호센터" }],
-    ["shinsegye", { id: "1856497038", query: "대구 신세계동물병원" }],
-    ["iseo", { id: "1340024913", query: "대구 이서동물병원" }],
-    ["hwawon", { id: "24839497", query: "대구 화원연합동물병원" }],
+const roadviewPhotos = new Set([
+    "gunwi", "ipet", "thepet", "dongsan", "samdeok", "pyeongri", "daegu-rescue", "shinsegye", "iseo", "hwawon",
 ]);
 
-export function getRoadviewUrl(name) {
-    const place = roadviewPlaces.get(singlePhotos.get(normalize(name)));
-    return place ? `https://map.kakao.com/?q=${encodeURIComponent(place.query)}&srcid=${place.id}&confirmid=${place.id}&rv=on&from=total` : null;
+export function hasRoadviewPhoto(name) {
+    return roadviewPhotos.has(singlePhotos.get(normalize(name)));
 }
 
 export function getShelterPhotos(name) {
