@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import Logo from "../../assets/ui/Logo.svg";
 import Arrow from "../../assets/ui/arrow.svg";
+import ExitConfirmPopup from "../Popup/ExitConfirmPopup.jsx";
 
 const AI_EXAM_NOTICES = [
     {
@@ -168,6 +169,7 @@ const AiGuide = ({ onStart, onNavigateMain }) => {
     const isSnappingRef = useRef(false);
     const [activeSection, setActiveSection] = useState(0);
     const [secondVisible, setSecondVisible] = useState(false);
+    const [showExitPopup, setShowExitPopup] = useState(false);
 
     useEffect(() => {
         const container = containerRef.current;
@@ -326,7 +328,7 @@ const AiGuide = ({ onStart, onNavigateMain }) => {
                     </button>
                     {onNavigateMain && (
                         <span
-                            onClick={onNavigateMain}
+                            onClick={() => setShowExitPopup(true)}
                             className="text-[#909090] hover:cursor-pointer hover:underline hover:text-[#FF8D1B] active:text-[#FF9F13] mt-3 duration-400"
                         >
                             다음에 하기
@@ -334,6 +336,15 @@ const AiGuide = ({ onStart, onNavigateMain }) => {
                     )}
                 </div>
             </section>
+            {showExitPopup && (
+                <ExitConfirmPopup
+                    onCancel={() => setShowExitPopup(false)}
+                    onConfirm={() => {
+                        setShowExitPopup(false);
+                        onNavigateMain();
+                    }}
+                />
+            )}
         </div>
     );
 };

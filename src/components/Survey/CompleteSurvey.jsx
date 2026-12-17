@@ -38,6 +38,7 @@ const CompleteSurvey = ({
                     assessmentId={assessmentId}
                     surveyData={surveyData}
                     onNavigateMatch={onNavigateMatch || onNavigateMain}
+                    onNavigateMain={onNavigateMain}
                 />
             ) : (
                 <CompleteFailure userName={userName} onNavigateMain={onNavigateMain} />

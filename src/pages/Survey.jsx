@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import SurveyScreen from "../components/Survey/SurveyScreen.jsx";
 import WelcomeSurvey from "../components/Survey/WelcomeSurvey.jsx";
 import SurveyGuide from "../components/Survey/SurveyGuide.jsx";
@@ -10,10 +10,20 @@ import { useAuth } from "../auth/AuthContext.jsx";
 
 const Survey = ({ onAllowChatAccess }) => {
     const navigate = useNavigate();
+    const location = useLocation();
     const { user } = useAuth();
     const [surveyData, setSurveyData] = useState({});
-    const [pageStep, setPageStep] = useState("start");
+    const [pageStep, setPageStep] = useState(() =>
+        location.state?.initialStep === "guide" ? "guide" : "start"
+    );
     const [isTransitioningToSurvey, setIsTransitioningToSurvey] = useState(false);
+
+    useEffect(() => {
+        if (location.state?.initialStep === "guide") {
+            setPageStep("guide");
+            setIsTransitioningToSurvey(false);
+        }
+    }, [location.key, location.state]);
 
     const { showExitPopup, confirmExit, cancelExit } = useExamExitGuard(
         pageStep === "survey",
