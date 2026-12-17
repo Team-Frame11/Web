@@ -1,3 +1,4 @@
+import { shelterLocation } from "./shelterLocations";
 import client from "./client";
 import { getShelterPhotos, localPhotoFacilities, getRoadviewUrl } from "./shelterPhotos";
 
@@ -64,7 +65,7 @@ const toDetail = (a) => ({
 const toShelter = (s) => ({
     id: s.shelterName,
     name: s.shelterName,
-    address: s.address,
+    address: shelterLocation(s.shelterName, s.address)?.address || s.address,
     phone: s.shelterNumber,
     roadviewUrl: getRoadviewUrl(s.shelterName),
     images: getShelterPhotos(s.shelterName),
