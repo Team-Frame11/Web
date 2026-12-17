@@ -22,7 +22,7 @@ const NotFound = ({ header }) => {
 
                 <Link
                     to="/home"
-                    className="mt-8 inline-flex h-12 items-center justify-center gap-2 rounded-[24pxㅂ] bg-[#FF8D1B] px-8 text-base font-medium text-white no-underline shadow-xs transition-colors hover:bg-[#FF9F13] active:bg-[#EA7D12]"
+                    className="mt-8 inline-flex h-12 items-center justify-center gap-2 rounded-4xl bg-[#FF8D1B] px-8 text-base font-medium text-white no-underline shadow-xs transition-colors hover:bg-[#FF9F13] active:bg-[#EA7D12]"
                 >
                     <span>홈으로 가기</span>
                     <img src={arrowIcon} alt="" className="h-4 w-4 rotate-180" />
