@@ -435,8 +435,8 @@ const Match = ({ header, footer }) => {
         "";
 
     const panelLabels = isEligible
-        ? ["결과", "성향 및 추천 견종", "매칭 반려동물"]
-        : ["결과", "성향 및 추천 견종"];
+        ? ["결과", "성향 및 추천 동물", "매칭 반려동물"]
+        : ["결과", "성향 및 추천 동물"];
 
     const scrollToPanel = (index) => {
         const page = pageRef.current;
@@ -639,7 +639,7 @@ const Match = ({ header, footer }) => {
                 </div>
             </section>
 
-            {/* Panel 2: 성향 및 추천 견종 */}
+            {/* Panel 2: 성향 및 추천 동물 */}
             <section className="match-panel flex min-h-[calc(100svh-4rem)] flex-col justify-center bg-[#FFF2E3] px-6 pt-20 pb-10 pr-10 sm:px-10 sm:pt-24 sm:pb-12">
                 <div className="relative mx-auto w-full max-w-4xl rounded-[24px] border border-[#FFEAD5] bg-[#FFFCF8] px-6 py-5 text-center shadow-[0_4px_16px_rgba(0,0,0,0.06)] sm:px-10 sm:py-6">
                     <img
@@ -658,7 +658,7 @@ const Match = ({ header, footer }) => {
                         <div className="flex h-11 w-11 items-center justify-center rounded-full border border-[#FFB86C]/40 bg-[#FFF8F0]">
                             <img src={Dog} alt="" className="w-7" />
                         </div>
-                        <span className="mt-2 text-xs font-medium text-[#8C5E35]">추천 견종</span>
+                        <span className="mt-2 text-xs font-medium text-[#8C5E35]">추천 동물</span>
                         <span className="mt-0.5 text-2xl font-bold text-[#FFA94D]">
                             {isEligible ? (recommendedBreed || "추천 정보 없음") : "없음"}
                         </span>
