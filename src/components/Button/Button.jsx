@@ -73,15 +73,15 @@ const Button = ({
             type={type}
             onClick={handleClick}
             disabled={disabled}
-            className={`w-50 h-15 ${getColorClass()} disabled:cursor-not-allowed cursor-pointer text-white font-semibold rounded-2xl transition-colors ${className}`}
+            className={`flex-1 sm:flex-none sm:w-50 h-12 sm:h-15 text-sm sm:text-base ${getColorClass()} disabled:cursor-not-allowed cursor-pointer text-white font-semibold rounded-2xl transition-colors ${className}`}
         >
-            <div className="flex gap-4 justify-center items-center">
+            <div className="flex gap-2 sm:gap-4 justify-center items-center">
                 {hasArrow && direction === "left" && (
-                    <img src={arrowIcon} alt="" className="w-5 h-5" />
+                    <img src={arrowIcon} alt="" className="w-4 h-4 sm:w-5 sm:h-5" />
                 )}
                 <span>{text}</span>
                 {hasArrow && direction === "right" && (
-                    <img src={arrowIcon} alt="" className="w-5 h-5 rotate-180" />
+                    <img src={arrowIcon} alt="" className="w-4 h-4 sm:w-5 sm:h-5 rotate-180" />
                 )}
             </div>
         </button>

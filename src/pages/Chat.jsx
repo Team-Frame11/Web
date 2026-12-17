@@ -5,6 +5,8 @@ import Logo from '../assets/ui/Logo.svg'
 import Message from '../components/Message/Message.jsx'
 import AiGuide from '../components/Ai/AiGuide.jsx'
 import aiApi from '../api/aiApi.js'
+import ExitConfirmPopup from '../components/Popup/ExitConfirmPopup.jsx'
+import { useExamExitGuard } from '../hooks/useExamExitGuard.js'
 import { useAuth } from '../auth/AuthContext.jsx'
 
 function checkIsLastQuestion(res) {
@@ -138,6 +140,10 @@ export default function Chat() {
   const [isInterviewEnded, setIsInterviewEnded] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
   const [pageStep, setPageStep] = useState('guide')
+  const { showExitPopup, confirmExit, cancelExit } = useExamExitGuard(
+    pageStep === 'chat' && !isInterviewEnded,
+    '/home'
+  )
   const [isTransitioningToChat, setIsTransitioningToChat] = useState(false)
   const [isExamStarted, setIsExamStarted] = useState(false)
   const [isFadingOut, setIsFadingOut] = useState(false)
@@ -544,6 +550,10 @@ export default function Chat() {
             isLoading={isLoading}
           />
         </div>
+      )}
+
+      {showExitPopup && (
+        <ExitConfirmPopup onConfirm={confirmExit} onCancel={cancelExit} />
       )}
     </div>
   )

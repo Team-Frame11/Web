@@ -102,9 +102,8 @@ function App() {
                 element={
                     isAuthLoading ? null : !isLoggedIn ? (
                         <Navigate to="/login" replace />
-                    ) : hasCompletedPbi ? (
-                        <Navigate to="/match" replace />
                     ) : (
+                        // [임시] UI/팝업 확인용: hasCompletedPbi 체크 우회
                         <Survey onAllowChatAccess={() => setCanAccessChat(true)} />
                     )
                 }

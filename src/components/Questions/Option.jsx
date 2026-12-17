@@ -11,25 +11,25 @@ export const OptionItem = ({
     return (
         <button
             onClick={!disabled ? onClick : undefined}
-            className={`w-240 h-16 rounded-xl border-2 flex items-center justify-start gap-4 px-6 cursor-pointer select-none transition-all duration-150 ${
+            className={`w-full min-h-14 sm:h-16 py-3 sm:py-0 rounded-xl border-2 flex items-center justify-start gap-3 sm:gap-4 px-4 sm:px-6 cursor-pointer select-none transition-all duration-150 ${
                 selected
                     ? "bg-[#FFDDC3] border-[#FF8D1B]"   
                     : "bg-F4F4F4 border-[#E2E8F0] "
             } ${disabled ? "opacity-50 cursor-not-allowed" : ""} ${className}`}
         >
             <div
-                className={`w-6.25 h-6.25 shrink-0 rounded-full bg-white flex items-center justify-center shadow-xs border transition-colors duration-150 ${
+                className={`w-5.5 h-5.5 sm:w-6.25 sm:h-6.25 shrink-0 rounded-full bg-white flex items-center justify-center shadow-xs border transition-colors duration-150 ${
                     selected ? "border-[#FF8D1B]" : "border-[#DDDDDD]"
                 }`}
             >
                 <div
-                    className={`w-3.25 h-3.25 rounded-full bg-[#FF8D1B] transition-transform duration-150 ${
+                    className={`w-2.75 h-2.75 sm:w-3.25 sm:h-3.25 rounded-full bg-[#FF8D1B] transition-transform duration-150 ${
                         selected ? "scale-100" : "scale-0"
                     }`}
                 />
             </div>
 
-            <span className="text-[#1D1D1F] text-xl font-normal leading-none text-left">
+            <span className="text-[#1D1D1F] text-base sm:text-xl font-normal leading-snug sm:leading-none text-left break-keep">
                 {text}
             </span>
         </button>
@@ -43,8 +43,8 @@ const Option = ({
     text,
     onClick,
     disabled = false,
-    className = "h-100 justify-center",
-    gap = "gap-[15px]",
+    className = "min-h-0 sm:h-100 justify-center",
+    gap = "gap-3 sm:gap-[15px]",
 }) => {
 
     if (!options) {
@@ -90,7 +90,7 @@ const Option = ({
     };
 
     return (
-        <div className={`flex flex-col ${gap} ${className}`}>
+        <div className={`w-full flex flex-col ${gap} ${className}`}>
             {options.map((item, index) => {
                 const { id, label, value } = getItemInfo(item, index);
                 const isSelected = checkIsSelected(value);
