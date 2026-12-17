@@ -86,16 +86,11 @@ const ShelterModal = ({ shelterId, onClose }) => {
                                     <div className="mb-8">
                                         <ImageCarousel
                                             images={shelter.images}
-                                            alt={`${shelter.name} ${shelter.roadviewUrl ? "건물 외관 로드뷰" : "시설 사진"}`}
+                                            alt={`${shelter.name} ${shelter.isRoadviewPhoto ? "건물 외관 로드뷰" : "시설 사진"}`}
                                             frameClassName="aspect-[3/2] w-full rounded-2xl"
                                             imgClassName="object-contain bg-gray-50"
                                         />
-                                        {shelter.roadviewUrl && (
-                                            <a href={shelter.roadviewUrl} target="_blank" rel="noopener noreferrer"
-                                               className="mt-2 block text-right text-sm text-gray-500 underline">
-                                                카카오맵 로드뷰에서 보기 ↗
-                                            </a>
-                                        )}
+                                        {shelter.isRoadviewPhoto && <p className="mt-2 text-right text-xs text-gray-500">© Kakao 로드뷰</p>}
                                     </div>
                                 )}
                                 <h2 className="mb-6 text-[32px] font-bold">{shelter.name}</h2>
