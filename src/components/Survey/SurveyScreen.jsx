@@ -104,15 +104,15 @@ const SurveyScreen = ({ onComplete }) => {
     };
 
     return (
-        <div className="w-full h-full flex flex-col items-center">
-            <div className="flex items-center gap-1 pt-5 pb-12">
+        <div className="w-full h-full flex flex-col items-center px-4 sm:px-6 pb-8">
+            <div className="w-full max-w-240 flex items-center justify-center gap-1 pt-5 pb-8 sm:pb-12">
                 {Array.from({ length: totalSteps }).map((_, index) => {
                     const isFilled = index < answeredCount;
                     return (
                         <div
                             key={index}
                             onClick={() => setCurrentStep(index + 1)}
-                            className="relative w-10 h-1 rounded-xs bg-CDCDCD overflow-hidden cursor-pointer"
+                            className="relative flex-1 max-w-10 h-1.5 sm:h-1 rounded-xs bg-CDCDCD overflow-hidden cursor-pointer"
                         >
                             <div
                                 className={`h-full bg-linear-to-r from-[#FFCA77] to-[#FF8D1B] transition-[width] duration-300 ease-out ${
@@ -122,22 +122,22 @@ const SurveyScreen = ({ onComplete }) => {
                         </div>
                     );
                 })}
-                <span className="text-[#A0A0A0] text-sm font-normal ml-1">
+                <span className="text-[#A0A0A0] text-xs sm:text-sm font-normal ml-1 shrink-0">
                     {answeredCount}/{totalSteps}
                 </span>
             </div>
 
             {currentQuestion && (
-                <div className="w-240 overflow-hidden flex justify-center font-semibold">
+                <div className="w-full max-w-240 overflow-hidden flex justify-center font-semibold">
                     <div
                         key={currentQuestion.id}
-                        className={
+                        className={`w-full ${
                             slideDirection === "next"
                                 ? "animate-slide-next"
                                 : slideDirection === "prev"
                                     ? "animate-slide-prev"
                                     : ""
-                        }
+                        }`}
                     >
                         <Questions
                             question={currentQuestion.question}
@@ -152,7 +152,7 @@ const SurveyScreen = ({ onComplete }) => {
                 </div>
             )}
 
-            <div className="w-240 flex justify-between items-center mt-10">
+            <div className="w-full max-w-240 flex justify-between items-center gap-3 mt-8 sm:mt-10">
                 <Button
                     text="이전으로"
                     color={colorChange()}

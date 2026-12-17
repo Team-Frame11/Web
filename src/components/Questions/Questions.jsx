@@ -30,9 +30,9 @@ const Questions = ({
     };
 
     return (
-            <div className="flex flex-col items-start justify-center">
+            <div className="w-full flex flex-col items-start justify-center">
                 {question && (
-                    <h1 className="text-[27px] mb-10 text-center">
+                    <h1 className="w-full text-xl sm:text-[27px] leading-snug mb-6 sm:mb-10 text-left break-keep">
                         {question}
                     </h1>
                 )}

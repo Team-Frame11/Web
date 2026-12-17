@@ -150,18 +150,22 @@ const Match = ({ header, footer }) => {
         }
     }, [isEligible]);
 
+    const pets = Array.isArray(fetchedPets) ? fetchedPets : [];
+    const hasMatchData =
+        isEligible &&
+        (Boolean(interviewResult?.recommendation || cachedMatch?.breed) ||
+            (!petLoading && pets.length > 0));
+
     const { data: fetchedAnalysis, loading: analysisLoading } = useFetch(async () => {
         const targetUserId = user?.userId ?? interviewResult?.userId ?? interviewResult?.user_id;
-        if (!targetUserId) return null;
+        if (!targetUserId || !hasMatchData) return null;
         try {
             return await MatchApi.getUserAnalysis(targetUserId);
         } catch (e) {
             console.warn("AI 분석 결과 조회 건너뜀 또는 실패:", e?.message);
             return null;
         }
-    }, [user?.userId]);
-
-    const pets = Array.isArray(fetchedPets) ? fetchedPets : [];
+    }, [user?.userId, hasMatchData]);
 
     useEffect(() => {
         const page = pageRef.current;

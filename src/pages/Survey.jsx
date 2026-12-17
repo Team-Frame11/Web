@@ -4,6 +4,8 @@ import SurveyScreen from "../components/Survey/SurveyScreen.jsx";
 import WelcomeSurvey from "../components/Survey/WelcomeSurvey.jsx";
 import SurveyGuide from "../components/Survey/SurveyGuide.jsx";
 import CompleteSurvey from "../components/Survey/CompleteSurvey.jsx";
+import ExitConfirmPopup from "../components/Popup/ExitConfirmPopup.jsx";
+import { useExamExitGuard } from "../hooks/useExamExitGuard.js";
 import { useAuth } from "../auth/AuthContext.jsx";
 
 const Survey = ({ onAllowChatAccess }) => {
@@ -12,6 +14,11 @@ const Survey = ({ onAllowChatAccess }) => {
     const [surveyData, setSurveyData] = useState({});
     const [pageStep, setPageStep] = useState("start");
     const [isTransitioningToSurvey, setIsTransitioningToSurvey] = useState(false);
+
+    const { showExitPopup, confirmExit, cancelExit } = useExamExitGuard(
+        pageStep === "survey",
+        "/home"
+    );
 
     const handleStartSurvey = () => {
         if (isTransitioningToSurvey) return;
@@ -80,6 +87,10 @@ const Survey = ({ onAllowChatAccess }) => {
                     }}
                     onNavigateMain={() => navigate("/home")}
                 />
+            )}
+
+            {showExitPopup && (
+                <ExitConfirmPopup onConfirm={confirmExit} onCancel={cancelExit} />
             )}
         </div>
     )
