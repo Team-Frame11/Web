@@ -268,20 +268,25 @@ export async function getUserAnalysis(userId) {
 
 export async function saveMatchResult(matchData, userId) {
   const targetData = matchData || getSavedInterviewResult();
-  if (targetData) {
-    setCachedMatchInfo(targetData);
-    await saveRecommendedBreed(targetData);
+  if (!targetData) {
+    throw new Error("저장할 검사 결과가 없습니다.");
+  }
 
-    const targetUserId = userId ?? targetData.userId ?? targetData.user_id;
-    const analysisContent = targetData.total_verdict ?? targetData.verdict ?? "";
-    if (targetUserId && typeof analysisContent === "string" && analysisContent.trim()) {
-      try {
-        await saveUserAnalysis(targetUserId, analysisContent);
-      } catch (analysisError) {
-        console.warn("AI 분석 결과 서버 저장 건너뜀:", analysisError?.message);
-      }
+  setCachedMatchInfo(targetData);
+
+  const targetUserId = userId ?? targetData.userId ?? targetData.user_id;
+  const analysisContent = targetData.total_verdict ?? targetData.verdict ?? "";
+
+  try {
+    await saveUserAnalysis(targetUserId, analysisContent);
+  } catch (analysisError) {
+    // 재시도 시 분석 결과가 이미 저장되어 409가 난 경우에만 추천 견종 저장을 진행한다.
+    if (analysisError?.status !== 409) {
+      throw analysisError;
     }
   }
+
+  await saveRecommendedBreed(targetData);
   return targetData;
 }
 

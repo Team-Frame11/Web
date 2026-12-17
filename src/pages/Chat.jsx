@@ -5,7 +5,6 @@ import Logo from '../assets/ui/Logo.svg'
 import Message from '../components/Message/Message.jsx'
 import AiGuide from '../components/Ai/AiGuide.jsx'
 import aiApi from '../api/aiApi.js'
-import { saveRecommendedBreed } from '../api/matchApi.js'
 import { useAuth } from '../auth/AuthContext.jsx'
 
 function checkIsLastQuestion(res) {
@@ -180,17 +179,16 @@ export default function Chat() {
     setSaveError("")
 
     try {
-      if (result.total !== false) await saveRecommendedBreed(result.recommendation)
+      if (result.total !== false) {
+        await aiApi.sendRecommendationToServer(result, user?.userId)
+        markPbiCompleted?.()
+      }
 
       latestResultRef.current = result
       try {
         sessionStorage.setItem('interview_result', JSON.stringify(result))
-        if (result.total !== false) {
-          await aiApi.sendRecommendationToServer(result, user?.userId)
-          markPbiCompleted?.()
-        }
-      } catch (saveErr) {
-        console.warn('서버 매칭 결과 저장 건너뜀:', saveErr?.message)
+      } catch {
+        // Keep using the in-memory/router result if storage is unavailable.
       }
       setMessages((prev) => [
         ...prev,
@@ -462,17 +460,31 @@ export default function Chat() {
                   />
                 ))}
 
-                {isLoading && (
+                {(isLoading || savingResult) && (
                   <div className="flex items-start gap-3 justify-start">
                     <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-gray-200 bg-white shadow-xs">
                       <img src={Logo} alt="잇다 AI" className="h-5 w-auto object-contain" />
                     </div>
                     <div className="rounded-2xl bg-gray-100/90 px-4 py-3 text-sm text-gray-500">
                       <span className="inline-flex items-center gap-1">
-                        잇다 AI가 답변을 생각하고 있어요
+                        {savingResult ? '검사 결과를 저장하고 있어요' : '잇다 AI가 답변을 생각하고 있어요'}
                         <span className="animate-pulse">···</span>
                       </span>
                     </div>
+                  </div>
+                )}
+
+                {saveError && (
+                  <div role="alert" className="space-y-2 rounded-xl bg-orange-50 px-4 py-3 text-sm text-gray-800">
+                    <p>{saveError}</p>
+                    <button
+                      type="button"
+                      onClick={() => publishInterviewResult(pendingResultRef.current)}
+                      disabled={savingResult}
+                      className="cursor-pointer font-semibold text-orange-700 underline disabled:opacity-60"
+                    >
+                      결과 다시 저장하기
+                    </button>
                   </div>
                 )}
 
