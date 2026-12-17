@@ -119,6 +119,7 @@ const Header = () => {
                                 <NavLink
                                     key={item.path}
                                     to={item.path === "/survey" ? pbiTargetPath : item.path}
+                                    state={item.path === "/survey" && !hasCompletedPbi ? { initialStep: "guide" } : undefined}
                                     onClick={(event) => handleNavClick(event, item)}
                                     ref={el => {
                                         itemRefs.current[index] = el;
@@ -234,6 +235,7 @@ const Header = () => {
                                 <NavLink
                                     key={item.path}
                                     to={item.path === "/survey" ? pbiTargetPath : item.path}
+                                    state={item.path === "/survey" && !hasCompletedPbi ? { initialStep: "guide" } : undefined}
                                     onClick={(event) => handleNavClick(event, item)}
                                     className={({ isActive }) =>
                                         `text-[16px] font-medium no-underline py-1 transition-colors ${

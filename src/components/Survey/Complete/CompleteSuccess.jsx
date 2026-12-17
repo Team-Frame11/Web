@@ -1,5 +1,7 @@
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import arrowIcon from "../../../assets/ui/arrow.svg";
+import ExitConfirmPopup from "../../Popup/ExitConfirmPopup.jsx";
 
 const CompleteSuccess = ({ userName = "OO",
                              assessmentId,
@@ -8,6 +10,7 @@ const CompleteSuccess = ({ userName = "OO",
                              onNavigateMain
 }) => {
     const navigate = useNavigate();
+    const [showExitPopup, setShowExitPopup] = useState(false);
 
     const handleNavigate = () => {
         if (onNavigateMatch) {
@@ -28,6 +31,15 @@ const CompleteSuccess = ({ userName = "OO",
                 surveyData,
             },
         });
+    };
+
+    const handleConfirmExit = () => {
+        setShowExitPopup(false);
+        if (onNavigateMain) {
+            onNavigateMain();
+            return;
+        }
+        navigate("/home");
     };
 
     return (
@@ -62,7 +74,20 @@ const CompleteSuccess = ({ userName = "OO",
                     <span>다음 단계로</span>
                     <img src={arrowIcon} alt="" className="w-4 h-4 rotate-180" />
                 </button>
+                <span
+                    onClick={() => setShowExitPopup(true)}
+                    className="text-[#909090] hover:cursor-pointer hover:underline hover:text-[#FF8D1B] active:text-[#FF9F13] mt-3 duration-400"
+                >
+                    다음에 하기
+                </span>
             </div>
+
+            {showExitPopup && (
+                <ExitConfirmPopup
+                    onCancel={() => setShowExitPopup(false)}
+                    onConfirm={handleConfirmExit}
+                />
+            )}
         </div>
     );
 };
