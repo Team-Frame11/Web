@@ -133,7 +133,7 @@ const Match = ({ header, footer }) => {
             const items = res?.items ?? res?.content ?? (Array.isArray(res) ? res : res ? [res] : []);
             if (!Array.isArray(items) || items.length === 0) return [];
 
-            return items
+            const mapped = items
                 .filter(Boolean)
                 .map((item) => ({
                     id: item.id ?? item.animalId,
@@ -144,6 +144,13 @@ const Match = ({ header, footer }) => {
                     thumbnail: item.thumbnail ?? item.photoUrl,
                     registeredAt: item.registeredAt,
                 }));
+
+            for (let i = mapped.length - 1; i > 0; i -= 1) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [mapped[i], mapped[j]] = [mapped[j], mapped[i]];
+            }
+
+            return mapped.slice(0, 10);
         } catch (e) {
             console.warn("매칭 동물 정보 조회 건너뜀 또는 실패:", e?.message);
             return [];
@@ -701,11 +708,6 @@ const Match = ({ header, footer }) => {
                         />
                         <h2 className="match-reveal match-reveal-up text-center text-xl font-bold text-[#5C320A]">
                             이 아이들은 어떠세요?
-                            {!petLoading && pets.length > 0 && (
-                                <span className="ml-2 text-sm font-medium text-[#FF8D1B]">
-                                    ({pets.length}마리)
-                                </span>
-                            )}
                         </h2>
 
                         {petLoading ? (
