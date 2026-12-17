@@ -1,6 +1,6 @@
 import { shelterLocation } from "./shelterLocations";
 import client from "./client";
-import { getShelterPhotos, localPhotoFacilities, getRoadviewUrl } from "./shelterPhotos";
+import { getShelterPhotos, localPhotoFacilities, hasRoadviewPhoto } from "./shelterPhotos";
 
 const TYPE_MAP = { all: undefined, dog: "개", cat: "고양이", etc: "기타" };
 
@@ -67,7 +67,7 @@ const toShelter = (s) => ({
     name: s.shelterName,
     address: shelterLocation(s.shelterName, s.address)?.address || s.address,
     phone: s.shelterNumber,
-    roadviewUrl: getRoadviewUrl(s.shelterName),
+    isRoadviewPhoto: hasRoadviewPhoto(s.shelterName),
     images: getShelterPhotos(s.shelterName),
 });
 
